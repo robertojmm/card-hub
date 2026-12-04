@@ -19,9 +19,9 @@
           "level": "on",
           "options": {
             "groups": [
-              [":NODE:", ":PACKAGE:", "!@yomir/**"],
+              [":NODE:", ":PACKAGE:", "!@card-games/**"],
               ":BLANK_LINE:",
-              ["@yomir/**"],
+              ["@card-games/**"],
               ":BLANK_LINE:",
               [":ALIAS:"],
               ":BLANK_LINE:",

@@ -1,9 +1,8 @@
+import { AuthModule } from '@card-games/auth';
+import { DatabaseModule } from '@card-games/database';
 import { DynamicModule } from '@nestjs/common';
 import { TerminusModule } from '@nestjs/terminus';
 import { LoggerModule } from 'nestjs-pino';
-
-import { AuthModule } from '@yomir/auth';
-import { DatabaseModule } from '@yomir/database';
 
 import { APP_CONFIG, AppConfig } from '../app.config.js';
 import { HealthCheckController } from '../health-check.controller.js';

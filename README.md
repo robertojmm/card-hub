@@ -1,6 +1,6 @@
-# Yomir
+# Card Games
 
-Personal library
+Hub for different card games
 
 ## Run API
 
@@ -12,7 +12,7 @@ pnpm run start:api
 ```
 
 ## Admin account
-Default admin account uses following credentials. Please make sure to change them: `admin@yomir.com:Admin1234!`
+Default admin account uses following credentials. Please make sure to change them: `admin@card-games.com:Admin1234!`
 
 ## API Documentation (Swagger)
 Full API documentation can be found here: http://localhost:3000/api/docs
@@ -29,4 +29,4 @@ docker compose up -d
 
 Migrations run automatically during application startup.
 
-To create a future migration, run `pnpm --filter @yomir/database migrate:make  descriptive_name`. The migration files live in `libs/database/src/migrations`.
+To create a future migration, run `pnpm --filter @card-games/database migrate:make  descriptive_name`. The migration files live in `libs/database/src/migrations`.

@@ -1,9 +1,8 @@
+import { Database } from '@card-games/database';
 import { APIError, type Auth as BetterAuth, type BetterAuthOptions, betterAuth } from 'better-auth';
 import { createAuthMiddleware } from 'better-auth/api';
 import { type AccessControl, admin, openAPI } from 'better-auth/plugins';
 import type { Kysely } from 'kysely';
-
-import { Database } from '@yomir/database';
 
 import { roles } from './roles';
 import { accessControl } from './statements';

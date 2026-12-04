@@ -1,5 +1,5 @@
 {
-  "name": "@yomir/api",
+  "name": "@card-games/api",
   "private": true,
   "version": "0.1.0",
   "main": "./dist/main.js",
@@ -11,9 +11,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@yomir/auth": "workspace:*",
-    "@yomir/database": "workspace:*",
-    "@yomir/schema": "workspace:*",
+    "@card-games/auth": "workspace:*",
+    "@card-games/database": "workspace:*",
+    "@card-games/schema": "workspace:*",
 
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",

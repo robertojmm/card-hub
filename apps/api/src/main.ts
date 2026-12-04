@@ -1,11 +1,10 @@
 import 'reflect-metadata';
+import { AUTH, type Auth } from '@card-games/auth';
 import { Logger } from '@nestjs/common';
 import { NestApplication, NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { toNodeHandler } from 'better-auth/node';
 import { Logger as PinoLogger } from 'nestjs-pino';
-
-import { AUTH, type Auth } from '@yomir/auth';
 
 import { AppModule } from './app/app.module.js';
 import { AppConfig } from './app.config.js';

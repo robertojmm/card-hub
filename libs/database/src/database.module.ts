@@ -1,3 +1,4 @@
+import type { Nullish } from '@card-games/custom-types';
 import {
   DynamicModule,
   Inject,
@@ -8,8 +9,6 @@ import {
 } from '@nestjs/common';
 import { CamelCasePlugin, Kysely, PostgresDialect } from 'kysely';
 import { Pool } from 'pg';
-
-import type { Nullish } from '@yomir/custom-types';
 
 import type { Database } from './database.type.js';
 import { runMigrations } from './migration-runner.js';

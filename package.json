@@ -1,5 +1,5 @@
 {
-  "name": "yomir",
+  "name": "card-games",
   "private": true,
   "version": "0.1.0",
   "license": "MIT",
@@ -9,7 +9,7 @@
     "pnpm": ">=10"
   },
   "scripts": {
-    "start:api": "pnpm --filter @yomir/api dev",
+    "start:api": "pnpm --filter @card-games/api dev",
     "build": "pnpm -r --if-present build",
     "test": "pnpm -r --if-present test",
     "lint": "biome lint .",

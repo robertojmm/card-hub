@@ -1,7 +1,6 @@
+import type { UnknownAny } from '@card-games/custom-types';
 import { Static, type TSchema, Type } from '@sinclair/typebox';
 import { TypeCheck, TypeCompiler } from '@sinclair/typebox/compiler';
-
-import type { UnknownAny } from '@yomir/custom-types';
 
 export class Schema<T extends TSchema> {
   private compiled: TypeCheck<T>;

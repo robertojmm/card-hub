@@ -1,5 +1,5 @@
 {
-  "name": "@yomir/auth",
+  "name": "@card-games/auth",
   "private": true,
   "version": "0.1.0",
   "main": "./dist/index.js",
@@ -9,7 +9,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@yomir/database": "workspace:*",
+    "@card-games/database": "workspace:*",
 
     "better-auth": "catalog:",
     "kysely": "catalog:",
@@ -18,7 +18,7 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "@yomir/custom-types": "workspace:*",
+    "@card-games/custom-types": "workspace:*",
     "typescript": "catalog:"
   }
 }

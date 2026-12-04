@@ -80,6 +80,15 @@ importers:
 
   apps/api:
     dependencies:
+      '@card-games/auth':
+        specifier: workspace:*
+        version: link:../../libs/auth
+      '@card-games/database':
+        specifier: workspace:*
+        version: link:../../libs/database
+      '@card-games/schema':
+        specifier: workspace:*
+        version: link:../../libs/schema
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -98,15 +107,6 @@ importers:
       '@sinclair/typebox':
         specifier: 'catalog:'
         version: 0.34.52
-      '@yomir/auth':
-        specifier: workspace:*
-        version: link:../../libs/auth
-      '@yomir/database':
-        specifier: workspace:*
-        version: link:../../libs/database
-      '@yomir/schema':
-        specifier: workspace:*
-        version: link:../../libs/schema
       better-auth:
         specifier: 'catalog:'
         version: 1.7.10(pg@8.23.1)
@@ -153,15 +153,15 @@ importers:
 
   libs/auth:
     dependencies:
+      '@card-games/database':
+        specifier: workspace:*
+        version: link:../database
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
       '@nestjs/core':
         specifier: 'catalog:'
         version: 12.1.3(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.1.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@yomir/database':
-        specifier: workspace:*
-        version: link:../database
       better-auth:
         specifier: 'catalog:'
         version: 1.7.10(pg@8.23.1)
@@ -169,12 +169,12 @@ importers:
         specifier: 'catalog:'
         version: 0.29.6
     devDependencies:
+      '@card-games/custom-types':
+        specifier: workspace:*
+        version: link:../custom-types
       '@types/node':
         specifier: 'catalog:'
         version: 24.0.0
-      '@yomir/custom-types':
-        specifier: workspace:*
-        version: link:../custom-types
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
@@ -187,12 +187,12 @@ importers:
 
   libs/database:
     dependencies:
+      '@card-games/custom-types':
+        specifier: workspace:*
+        version: link:../custom-types
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
-      '@yomir/custom-types':
-        specifier: workspace:*
-        version: link:../custom-types
       kysely:
         specifier: 'catalog:'
         version: 0.29.6
@@ -213,13 +213,31 @@ importers:
         specifier: 'catalog:'
         version: 5.9.3
 
+  libs/domain-driven-design:
+    devDependencies:
+      '@card-games/custom-types':
+        specifier: workspace:*
+        version: link:../custom-types
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
+  libs/playing-cards:
+    devDependencies:
+      '@card-games/custom-types':
+        specifier: workspace:*
+        version: link:../custom-types
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
   libs/schema:
     dependencies:
       '@sinclair/typebox':
         specifier: 'catalog:'
         version: 0.34.52
     devDependencies:
-      '@yomir/custom-types':
+      '@card-games/custom-types':
         specifier: workspace:*
         version: link:../custom-types
       typescript:

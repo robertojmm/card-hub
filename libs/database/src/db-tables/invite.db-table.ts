@@ -1,6 +1,5 @@
+import { Nullish } from '@card-games/custom-types';
 import { ColumnType } from 'kysely';
-
-import { Nullish } from '@yomir/custom-types';
 
 export interface InviteTable {
   invite: InviteTuple;

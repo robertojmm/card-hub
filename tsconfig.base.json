@@ -13,7 +13,7 @@
     "sourceMap": true,
     "baseUrl": ".",
     "paths": {
-      "@yomir/*": ["libs/*/src/index.ts"]
+      "@card-games/*": ["libs/*/src/index.ts"]
     }
   }
 }

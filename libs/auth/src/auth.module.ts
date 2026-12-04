@@ -1,7 +1,6 @@
+import { DATABASE_CONNECTION, Database } from '@card-games/database';
 import { DynamicModule } from '@nestjs/common';
 import type { Kysely } from 'kysely';
-
-import { DATABASE_CONNECTION, Database } from '@yomir/database';
 
 import { createAuth } from './auth';
 import { AUTH } from './auth.constants';
