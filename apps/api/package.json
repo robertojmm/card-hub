@@ -1,0 +1,41 @@
+{
+  "name": "@yomir/api",
+  "private": true,
+  "version": "0.1.0",
+  "main": "./dist/main.js",
+  "scripts": {
+    "dev": "tsx watch --env-file=.local.env src/main.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "test": "tsx --test src/hello/hello.service.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@yomir/auth": "workspace:*",
+    "@yomir/database": "workspace:*",
+    "@yomir/schema": "workspace:*",
+
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/platform-express": "catalog:",
+    "@nestjs/swagger": "catalog:",
+    "@nestjs/terminus": "catalog:",
+    "nestjs-pino": "catalog:",
+    "pino": "catalog:",
+    "@sinclair/typebox": "catalog:",
+    "kysely": "catalog:",
+    "pg": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:",
+    "swagger-ui-express": "catalog:",
+    "better-auth": "catalog:"
+  },
+  "devDependencies": {
+    "pino-pretty": "catalog:",
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "@types/swagger-ui-express": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}

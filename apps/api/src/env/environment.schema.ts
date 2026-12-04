@@ -1,0 +1,28 @@
+import { Type } from '@sinclair/typebox';
+
+import { GetSchema, Schema } from '@yomir/schema';
+
+const WellKnownSchemas = {
+  NonEmptyString: Type.String({ minLength: 1 }),
+  NaturalNumber: Type.String({ pattern: '^[0-9]+$', minLength: 1 }),
+};
+
+export const EnvSchema = Schema.create(Type =>
+  Type.Object({
+    // environment
+    ENV: Type.Union([Type.Literal('dev'), Type.Literal('staging'), Type.Literal('prod')]),
+
+    // app
+    BACKEND_URL: WellKnownSchemas.NonEmptyString,
+    SECRET: WellKnownSchemas.NonEmptyString,
+
+    // database
+    DATABASE_USER: WellKnownSchemas.NonEmptyString,
+    DATABASE_PASSWORD: WellKnownSchemas.NonEmptyString,
+    DATABASE_HOST: WellKnownSchemas.NonEmptyString,
+    DATABASE_NAME: WellKnownSchemas.NonEmptyString,
+    DATABASE_PORT: WellKnownSchemas.NaturalNumber,
+  }),
+);
+
+export type EnvSchema = GetSchema<typeof EnvSchema>;

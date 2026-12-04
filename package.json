@@ -1,0 +1,23 @@
+{
+  "name": "yomir",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "packageManager": "pnpm@10.34.6",
+  "engines": {
+    "node": ">=22.20.0",
+    "pnpm": ">=10"
+  },
+  "scripts": {
+    "start:api": "pnpm --filter @yomir/api dev",
+    "build": "pnpm -r --if-present build",
+    "test": "pnpm -r --if-present test",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "check": "biome check .",
+    "typecheck": "pnpm -r --if-present typecheck"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:"
+  }
+}

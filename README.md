@@ -1,0 +1,32 @@
+# Yomir
+
+Personal library
+
+## Run API
+
+Requires Node.js 22.20.0 & pnpm 10.34.6.
+
+```sh
+pnpm install
+pnpm run start:api
+```
+
+## Admin account
+Default admin account uses following credentials. Please make sure to change them: `admin@yomir.com:Admin1234!`
+
+## API Documentation (Swagger)
+Full API documentation can be found here: http://localhost:3000/api/docs
+
+## Database (Postgres)
+
+The project already includes .local.env in each application folder. This contains the necessary configurations for dev environment. Feel free to change it in case it is needed.
+
+Default database points to `localhost:5432`.
+To start database, run the following command from the repository root:
+```sh
+docker compose up -d
+```
+
+Migrations run automatically during application startup.
+
+To create a future migration, run `pnpm --filter @yomir/database migrate:make  descriptive_name`. The migration files live in `libs/database/src/migrations`.
