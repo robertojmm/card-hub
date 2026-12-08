@@ -13,6 +13,7 @@
   "dependencies": {
     "@card-hub/custom-types": "workspace:*",
     "@nestjs/common": "catalog:",
+    "better-auth": "catalog:",
     "kysely": "catalog:",
     "pg": "catalog:"
   },

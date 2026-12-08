@@ -22,7 +22,9 @@ pnpm run start:web
 Cards come from [Public Domain Playing Cards](https://github.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards) (CC0).
 
 ## Admin account
-Default admin account uses following credentials. Please make sure to change them: `admin@card-hub.com:Admin1234!`
+In dev environment, the default admin account uses the following credentials: `admin@card-hub.com:Admin1234!`
+
+In any other environment, its password is taken from the `ADMIN_PASSWORD` environment variable the first time the API starts. Without it, nobody can sign in as admin.
 
 ## API Documentation (Swagger)
 Full API documentation can be found here: http://localhost:3000/api/docs
