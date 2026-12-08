@@ -42,16 +42,7 @@ export class AppModule {
           },
           { global: true },
         ),
-        DatabaseModule.forRoot(
-          {
-            database: config.database.name,
-            user: config.database.user,
-            password: config.database.password,
-            host: config.database.host,
-            port: config.database.port,
-          },
-          { global: true },
-        ),
+        DatabaseModule.forRoot({ url: config.databaseUrl }, { global: true }),
         TemporaryStoreModule.forRoot({ redisUrl: config.redisUrl }, { global: true }),
         GamesModule,
         SolitaireKlondikeModule,

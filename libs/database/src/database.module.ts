@@ -1,4 +1,3 @@
-import type { Nullish } from '@card-hub/custom-types';
 import {
   DynamicModule,
   Inject,
@@ -14,12 +13,7 @@ import type { Database } from './database.type.js';
 import { runMigrations } from './migration-runner.js';
 
 interface DatabaseConfiguration {
-  host: string;
-  port: number;
-  database: string;
-  user: string;
-  password: string;
-  ssl?: Nullish<false | { verify: boolean }>;
+  url: string;
 }
 
 export const DATABASE_CONNECTION = Symbol('DATABASE_CONNECTION');
@@ -39,11 +33,11 @@ export class DatabaseModule implements OnModuleInit, OnModuleDestroy {
     module: Partial<{ global: boolean }>,
   ): DynamicModule {
     const logger = new Logger('Database Module');
-    logger.log(`Opening connection to ${config.host}:${config.port}`);
+    logger.log(`Opening connection to ${new URL(config.url).host}`);
 
-    const pool = new Pool({
-      connectionString: `postgres://${config.user}:${config.password}@${config.host}:${config.port}/${config.database}`,
-    });
+    const pool = new Pool({ connectionString: config.url });
+    // Otherwise, the process would crash when the database closes an idle connection.
+    pool.on('error', error => logger.error(error.message));
 
     return {
       module: DatabaseModule,

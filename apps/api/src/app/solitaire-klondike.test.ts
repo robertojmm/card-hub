@@ -75,7 +75,7 @@ describe('Solitaire Klondike API', () => {
           version: 'test',
           backendUrl: BACKEND_URL,
           secret: '8f1c0e5b7a9d4c62b3e8f7a1d5c09e24',
-          database: { user: '', password: '', host: 'unused', name: '', port: 0 },
+          databaseUrl: 'postgres://unused',
         }),
       ],
     })

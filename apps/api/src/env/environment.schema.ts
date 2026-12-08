@@ -3,7 +3,6 @@ import { Type } from '@sinclair/typebox';
 
 const WellKnownSchemas = {
   NonEmptyString: Type.String({ minLength: 1 }),
-  NaturalNumber: Type.String({ pattern: '^[0-9]+$', minLength: 1 }),
 };
 
 export const EnvSchema = Schema.create(Type =>
@@ -16,11 +15,7 @@ export const EnvSchema = Schema.create(Type =>
     SECRET: WellKnownSchemas.NonEmptyString,
 
     // database
-    DATABASE_USER: WellKnownSchemas.NonEmptyString,
-    DATABASE_PASSWORD: WellKnownSchemas.NonEmptyString,
-    DATABASE_HOST: WellKnownSchemas.NonEmptyString,
-    DATABASE_NAME: WellKnownSchemas.NonEmptyString,
-    DATABASE_PORT: WellKnownSchemas.NaturalNumber,
+    DATABASE_URL: WellKnownSchemas.NonEmptyString,
 
     // redis
     REDIS_URL: Type.Optional(WellKnownSchemas.NonEmptyString),

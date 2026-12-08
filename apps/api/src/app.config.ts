@@ -4,13 +4,7 @@ export interface AppConfig {
   backendUrl: string;
   secret: string;
   redisUrl?: string;
-  database: {
-    user: string;
-    password: string;
-    host: string;
-    name: string;
-    port: number;
-  };
+  databaseUrl: string;
 }
 
 export const APP_CONFIG = Symbol('App Config');

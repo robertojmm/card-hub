@@ -21,12 +21,6 @@ export async function loadConfig(): Promise<AppConfig> {
     backendUrl: env.BACKEND_URL,
     secret: env.SECRET,
     redisUrl: env.REDIS_URL,
-    database: {
-      user: env.DATABASE_USER,
-      password: env.DATABASE_PASSWORD,
-      host: env.DATABASE_HOST,
-      name: env.DATABASE_NAME,
-      port: Number(env.DATABASE_PORT),
-    },
+    databaseUrl: env.DATABASE_URL,
   };
 }

@@ -1,10 +1,9 @@
-import * as fs from 'node:fs/promises';
-import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { inspect } from 'node:util';
 import { UnknownAny } from '@card-hub/custom-types';
 import { type Kysely } from 'kysely';
-import { FileMigrationProvider, Migrator } from 'kysely/migration';
+import { Migrator } from 'kysely/migration';
+
+import { MIGRATIONS } from './migrations';
 
 export async function runMigrations(
   db: Kysely<UnknownAny>,
@@ -12,27 +11,12 @@ export async function runMigrations(
     log(...args: unknown[]): void;
   },
 ) {
-  const migrationFolder = path.join(__dirname, './migrations');
-  const folderExists = await fs
-    .access(migrationFolder)
-    .then(() => true)
-    .catch(() => false);
-
-  if (!folderExists) {
-    throw new Error(`Cannot find migration folder '${migrationFolder}'`);
-  }
-
   const migrator = new Migrator({
     db,
     migrationTableName: '_migrations',
     migrationLockTableName: '_migration_lock',
 
-    provider: new FileMigrationProvider({
-      fs,
-      path,
-      migrationFolder,
-      import: modulePath => import(pathToFileURL(modulePath).href),
-    }),
+    provider: { getMigrations: async () => MIGRATIONS },
   });
 
   const migrationResult = await migrator.migrateToLatest();

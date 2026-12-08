@@ -22,6 +22,7 @@ export async function down(db: Kysely<unknown>): Promise<void> {
 `;
   await writeFile(file, template, { flag: 'wx' });
   console.log(`Created ${file}`);
+  console.log(`Now add it to ${path.join(folder, 'index.ts')}`);
 }
 
 main().catch((error: unknown) => {
