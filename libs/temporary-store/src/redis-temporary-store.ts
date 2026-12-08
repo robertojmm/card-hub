@@ -1,0 +1,49 @@
+import { Logger, type OnModuleDestroy } from '@nestjs/common';
+import { createClient } from 'redis';
+
+import type { Nullish } from '@card-games/custom-types';
+
+import { TemporaryStore } from './temporary-store';
+
+export class RedisTemporaryStore extends TemporaryStore implements OnModuleDestroy {
+  private readonly logger = new Logger(RedisTemporaryStore.name);
+  private readonly client;
+
+  constructor(url: string) {
+    super();
+    // Instead of retrying forever, which leaves requests hanging, each command connects if needed.
+    this.client = createClient({ url, socket: { reconnectStrategy: false } });
+    this.client.on('error', error => this.logger.error(error));
+  }
+
+  async get<Value>(key: string): Promise<Nullish<Value>> {
+    await this.connect();
+    const value = await this.client.get(key);
+
+    return value === null ? undefined : JSON.parse(value);
+  }
+
+  async set(key: string, value: unknown, ttlInSeconds: number): Promise<void> {
+    await this.connect();
+    await this.client.set(key, JSON.stringify(value), {
+      expiration: { type: 'EX', value: ttlInSeconds },
+    });
+  }
+
+  async delete(key: string): Promise<void> {
+    await this.connect();
+    await this.client.del(key);
+  }
+
+  onModuleDestroy(): void {
+    if (this.client.isOpen) {
+      this.client.destroy();
+    }
+  }
+
+  private async connect(): Promise<void> {
+    if (!this.client.isOpen) {
+      await this.client.connect();
+    }
+  }
+}

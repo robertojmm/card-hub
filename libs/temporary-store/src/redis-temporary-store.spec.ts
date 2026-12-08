@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import { afterEach, beforeEach, describe, test } from 'node:test';
+import { setTimeout } from 'node:timers/promises';
+import { Logger } from '@nestjs/common';
+
+import { RedisTemporaryStore } from './redis-temporary-store';
+import { startFakeRedis } from './test-support/fake-redis';
+
+Logger.overrideLogger(false);
+
+describe('RedisTemporaryStore', { timeout: 10_000 }, () => {
+  let redis: Awaited<ReturnType<typeof startFakeRedis>>;
+  let store: RedisTemporaryStore;
+
+  beforeEach(async () => {
+    redis = await startFakeRedis();
+    store = new RedisTemporaryStore(redis.url);
+  });
+
+  afterEach(() => {
+    store.onModuleDestroy();
+    redis.stop();
+  });
+
+  test('keeps values until they are deleted', async () => {
+    assert.equal(await store.get('a'), undefined);
+
+    await store.set('a', { value: 1 }, 60);
+    assert.deepEqual(await store.get('a'), { value: 1 });
+
+    await store.delete('a');
+    assert.equal(await store.get('a'), undefined);
+  });
+
+  test('makes values expire', async () => {
+    await store.set('a', 1, 60);
+
+    assert.deepEqual(redis.commands.at(-1), ['SET', 'a', '1', 'EX', '60']);
+  });
+
+  test('connects once for simultaneous commands', async () => {
+    await Promise.all([store.set('a', 1, 60), store.set('b', 2, 60)]);
+
+    assert.deepEqual(await Promise.all([store.get('a'), store.get('b')]), [1, 2]);
+  });
+
+  test('connects again after losing the connection', async () => {
+    await store.set('a', 1, 60);
+    redis.dropConnections();
+    await setTimeout(50);
+
+    assert.equal(await store.get('a'), 1);
+  });
+
+  test('fails instead of hanging when Redis is down, even once and again', async () => {
+    redis.stop();
+
+    await assert.rejects(store.get('a'));
+    await assert.rejects(store.get('a'));
+  });
+});
