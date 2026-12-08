@@ -1,10 +1,14 @@
-import { AuthModule } from '@card-games/auth';
-import { DatabaseModule } from '@card-games/database';
 import { DynamicModule } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
 import { TerminusModule } from '@nestjs/terminus';
 import { LoggerModule } from 'nestjs-pino';
 
+import { AuthModule } from '@card-games/auth';
+import { DatabaseModule } from '@card-games/database';
+import { SolitaireKlondikeModule } from '@card-games/solitaire-klondike-infrastructure';
+
 import { APP_CONFIG, AppConfig } from '../app.config.js';
+import { ExceptionFilter } from '../exception.filter.js';
 import { HealthCheckController } from '../health-check.controller.js';
 import { HelloModule } from './hello/index.js';
 
@@ -26,10 +30,13 @@ export class AppModule {
           },
         }),
         TerminusModule,
-        AuthModule.forRoot({
-          secret: config.secret,
-          url: config.backendUrl,
-        }),
+        AuthModule.forRoot(
+          {
+            secret: config.secret,
+            url: config.backendUrl,
+          },
+          { global: true },
+        ),
         DatabaseModule.forRoot(
           {
             database: config.database.name,
@@ -40,12 +47,17 @@ export class AppModule {
           },
           { global: true },
         ),
+        SolitaireKlondikeModule,
       ],
       controllers: [HealthCheckController],
       providers: [
         {
           provide: APP_CONFIG,
           useValue: config,
+        },
+        {
+          provide: APP_FILTER,
+          useClass: ExceptionFilter,
         },
       ],
     };

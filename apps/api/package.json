@@ -7,13 +7,16 @@
     "dev": "tsx watch --env-file=.local.env src/main.ts",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/main.js",
-    "test": "tsx --test src/hello/hello.service.test.ts",
+    "test": "tsx --test \"src/**/*.test.ts\"",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@card-games/auth": "workspace:*",
     "@card-games/database": "workspace:*",
+    "@card-games/domain-driven-design-application": "workspace:*",
+    "@card-games/domain-driven-design-domain": "workspace:*",
     "@card-games/schema": "workspace:*",
+    "@card-games/solitaire-klondike-infrastructure": "workspace:*",
 
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
@@ -31,6 +34,10 @@
     "better-auth": "catalog:"
   },
   "devDependencies": {
+    "@card-games/custom-types": "workspace:*",
+
+    "@electric-sql/pglite": "catalog:",
+    "@nestjs/testing": "catalog:",
     "pino-pretty": "catalog:",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",
