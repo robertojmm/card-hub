@@ -1,0 +1,558 @@
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
+
+import {
+  DomainException,
+  InvariantViolationException,
+} from '@card-games/domain-driven-design-domain';
+import { CardFactory, Suit } from '@card-games/playing-cards';
+
+import { IllegalMoveException } from './exceptions';
+import { type DrawCount, SolitaireKlondike } from './solitaire-klondike.game';
+import { createGame, gamePrimitives, look, NOW, STARTED_AT, startGame } from './test-support/game';
+
+/** Asserts that the move is rejected and nothing changes. */
+function assertRejected(
+  game: SolitaireKlondike,
+  move: () => void,
+  exception: typeof DomainException = IllegalMoveException,
+) {
+  const before = game.toPrimitives();
+  const eventsBefore = game.getEvents();
+
+  assert.throws(move, exception);
+  assert.deepEqual(game.toPrimitives(), before);
+  assert.deepEqual(game.getEvents(), eventsBefore);
+}
+
+/** Deterministic random source (mulberry32). */
+function seededRandom(seed: number) {
+  let state = seed;
+
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+describe('SolitaireKlondike', () => {
+  describe('initial deal', () => {
+    test('deals the columns, leaving the rest in the stock', () => {
+      const deck = CardFactory.createStandardDeck();
+
+      const game = startGame({}, deck);
+
+      const { columns, foundations, stock, waste, drawCount } = game.toPrimitives();
+      assert.deepEqual(
+        columns.map(column => column.faceDown.length),
+        [0, 1, 2, 3, 4, 5, 6],
+      );
+      assert.deepEqual(
+        columns.map(column => column.faceUp.length),
+        [1, 1, 1, 1, 1, 1, 1],
+      );
+      assert.ok(foundations.every(foundation => foundation.cards.length === 0));
+      assert.equal(stock.length, 24);
+      assert.equal(waste.length, 0);
+      assert.equal(drawCount, 1);
+      assert.equal(game.status, 'in-progress');
+      assert.ok(deck.isEmpty());
+    });
+
+    test('depends only on the random source', () => {
+      const deal = (seed: number) =>
+        look(
+          startGame({
+            random: seededRandom(seed),
+          }),
+        );
+
+      assert.deepEqual(deal(1), deal(1));
+      assert.notDeepEqual(deal(1), deal(2));
+    });
+
+    test('requires a full deck', () => {
+      const deck = CardFactory.createStandardDeck();
+      deck.drawNextCard();
+
+      assert.throws(() => startGame({}, deck), InvariantViolationException);
+    });
+
+    test('gives each game its own identity', () => {
+      const create = () => startGame();
+
+      assert.ok(!create().isEqualTo(create()));
+    });
+  });
+
+  describe('primitives', () => {
+    test('restore the same game', () => {
+      const game = startGame({
+        drawCount: 3,
+      });
+      game.drawFromStock();
+
+      const restored = SolitaireKlondike.fromPrimitives(game.toPrimitives());
+
+      assert.ok(restored.isEqualTo(game));
+      assert.deepEqual(restored.toPrimitives(), game.toPrimitives());
+    });
+
+    test('are rejected when they do not describe a valid game', () => {
+      const valid = gamePrimitives();
+      const invalid = {
+        'missing column': { columns: valid.columns.slice(1) },
+        'missing foundation': { foundations: valid.foundations.slice(1) },
+        'repeated foundation': {
+          foundations: [...valid.foundations.slice(1), valid.foundations[1]],
+        },
+        'missing card': { stock: valid.stock.slice(1) },
+        'repeated card': { stock: [...valid.stock.slice(1), valid.stock[1]] },
+        'unknown draw count': { drawCount: 2 as DrawCount },
+        'malformed id': { id: 'nope' },
+        'malformed player id': { playerId: 'nope' },
+        'negative score': { score: -1 },
+        'malformed start': { startedAt: 'nope' },
+        'malformed end': { finishedAt: 'nope' },
+        'ended before starting': { finishedAt: '2025-12-31T10:00:00.000Z' },
+        'complete but not ended': gamePrimitives({
+          foundations: { spades: 13, hearts: 13, diamonds: 13, clubs: 13 },
+        }),
+      };
+
+      assert.doesNotThrow(() => SolitaireKlondike.fromPrimitives(valid));
+      for (const [reason, change] of Object.entries(invalid)) {
+        assert.throws(
+          () => SolitaireKlondike.fromPrimitives({ ...valid, ...change }),
+          InvariantViolationException,
+          reason,
+        );
+      }
+    });
+  });
+
+  // Unless told otherwise, the stock of these games ends with JC QC KC, being KC the top card.
+  describe('stock and waste', () => {
+    test('draws one card', () => {
+      const game = createGame();
+
+      game.drawFromStock();
+
+      assert.equal(look(game).waste, 'KC');
+      assert.ok(look(game).stock.endsWith('JC QC'));
+    });
+
+    test('draws three cards, leaving the last one on top', () => {
+      const game = createGame({ drawCount: 3 });
+
+      game.drawFromStock();
+
+      assert.equal(look(game).waste, 'KC QC JC');
+      assert.ok(look(game).stock.endsWith('9C 10C'));
+    });
+
+    test('draws the cards left when there are fewer than three', () => {
+      const game = createGame({ drawCount: 3 });
+
+      for (let i = 0; i < 17; i++) {
+        game.drawFromStock();
+      }
+      assert.equal(look(game).stock, 'AS');
+
+      game.drawFromStock();
+
+      assert.equal(look(game).stock, '');
+      assert.ok(look(game).waste.endsWith(' AS'));
+    });
+
+    test('cannot draw from an empty stock', () => {
+      const game = createGame({ restTo: 'waste' });
+
+      assertRejected(game, () => game.drawFromStock());
+    });
+
+    test('recycles the waste so that cards come out in the same order', () => {
+      const game = createGame();
+      const initial = look(game);
+      for (let i = 0; i < 52; i++) {
+        game.drawFromStock();
+      }
+
+      game.recycleWaste();
+
+      assert.deepEqual(look(game), initial);
+    });
+
+    test('cannot recycle while there are cards in the stock', () => {
+      const game = createGame({ waste: 'AS' });
+
+      assertRejected(game, () => game.recycleWaste());
+    });
+
+    test('cannot recycle an empty waste', () => {
+      const game = createGame({
+        foundations: { spades: 13, hearts: 13, diamonds: 13, clubs: 12 },
+        columns: { 0: { faceUp: 'KC' } },
+      });
+
+      assertRejected(game, () => game.recycleWaste());
+    });
+  });
+
+  describe('waste to column', () => {
+    test('moves the top card of the waste', () => {
+      const game = createGame({ columns: { 0: { faceUp: '9S' } }, waste: '2C 8H' });
+
+      game.moveWasteToColumn(0);
+
+      assert.equal(look(game).columns[0], '|9S 8H');
+      assert.equal(look(game).waste, '2C');
+    });
+
+    test('is rejected when the card does not fit', () => {
+      const game = createGame({ columns: { 0: { faceUp: '9S' } }, waste: '8H 8C' });
+
+      assertRejected(game, () => game.moveWasteToColumn(0));
+    });
+
+    test('is rejected when the waste is empty', () => {
+      const game = createGame({ columns: { 0: { faceUp: '9S' } } });
+
+      assertRejected(game, () => game.moveWasteToColumn(0));
+    });
+  });
+
+  describe('waste to foundation', () => {
+    test('moves the top card to the foundation of its suit', () => {
+      const game = createGame({ foundations: { hearts: 1 }, waste: '2C 2H' });
+
+      game.moveWasteToFoundation(NOW);
+
+      assert.equal(look(game).foundations[Suit.Hearts], 2);
+      assert.equal(look(game).waste, '2C');
+    });
+
+    test('is rejected when the card does not fit', () => {
+      const game = createGame({ foundations: { hearts: 1 }, waste: '2D' });
+
+      assertRejected(game, () => game.moveWasteToFoundation(NOW));
+    });
+
+    test('is rejected when the waste is empty', () => {
+      const game = createGame();
+
+      assertRejected(game, () => game.moveWasteToFoundation(NOW));
+    });
+  });
+
+  describe('column to column', () => {
+    test('moves one card by default', () => {
+      const game = createGame({ columns: { 0: { faceUp: '9S 8H' }, 1: { faceUp: '9C' } } });
+
+      game.moveColumnToColumn(0, 1);
+
+      assert.deepEqual(look(game).columns.slice(0, 2), ['|9S', '|9C 8H']);
+    });
+
+    test('moves a sequence, turning over the uncovered card', () => {
+      const game = createGame({
+        columns: { 0: { faceDown: 'AS 4D', faceUp: '8H 7C 6D' }, 6: { faceUp: '9C' } },
+      });
+
+      game.moveColumnToColumn(0, 6, 3);
+
+      assert.equal(look(game).columns[0], 'AS|4D');
+      assert.equal(look(game).columns[6], '|9C 8H 7C 6D');
+    });
+
+    test('moves a king to an empty column', () => {
+      const game = createGame({ columns: { 0: { faceDown: 'AS', faceUp: 'KH QS' } } });
+
+      game.moveColumnToColumn(0, 1, 2);
+
+      assert.deepEqual(look(game).columns.slice(0, 2), ['|AS', '|KH QS']);
+    });
+
+    test('is rejected when the cards do not fit', () => {
+      const game = createGame({
+        columns: { 0: { faceDown: 'AS', faceUp: '8H 7C' }, 1: { faceUp: '9C' } },
+      });
+
+      assertRejected(game, () => game.moveColumnToColumn(0, 1, 1));
+      assertRejected(game, () => game.moveColumnToColumn(0, 2, 2));
+    });
+
+    test('is rejected when there are not enough face up cards', () => {
+      const game = createGame({
+        columns: { 0: { faceDown: '8D', faceUp: '7C' }, 1: { faceUp: '9C' } },
+      });
+
+      assertRejected(game, () => game.moveColumnToColumn(0, 1, 2));
+      assertRejected(game, () => game.moveColumnToColumn(2, 1));
+    });
+
+    test('is rejected onto the same column', () => {
+      const game = createGame({ columns: { 0: { faceUp: 'KH QS' } } });
+
+      assertRejected(game, () => game.moveColumnToColumn(0, 0, 1));
+      assertRejected(game, () => game.moveColumnToColumn(0, 0, 2));
+    });
+
+    test('is rejected when a column does not exist', () => {
+      const game = createGame({ columns: { 0: { faceUp: 'KH' } } });
+
+      for (const index of [-1, 7, 0.5]) {
+        assertRejected(game, () => game.moveColumnToColumn(0, index), DomainException);
+        assertRejected(game, () => game.moveColumnToColumn(index, 1), DomainException);
+      }
+    });
+  });
+
+  describe('column to foundation', () => {
+    test('moves the top card, turning over the uncovered one', () => {
+      const game = createGame({ columns: { 3: { faceDown: '9D 5C', faceUp: 'AH' } } });
+
+      game.moveColumnToFoundation(3, NOW);
+
+      assert.equal(look(game).foundations[Suit.Hearts], 1);
+      assert.equal(look(game).columns[3], '9D|5C');
+    });
+
+    test('is rejected when the card does not fit', () => {
+      const game = createGame({ columns: { 3: { faceUp: '2H' } } });
+
+      assertRejected(game, () => game.moveColumnToFoundation(3, NOW));
+    });
+
+    test('is rejected when the column is empty', () => {
+      const game = createGame();
+
+      assertRejected(game, () => game.moveColumnToFoundation(3, NOW));
+    });
+  });
+
+  describe('foundation to column', () => {
+    test('moves the top card back', () => {
+      const game = createGame({ foundations: { hearts: 2 }, columns: { 0: { faceUp: '3S' } } });
+
+      game.moveFoundationToColumn(Suit.Hearts, 0);
+
+      assert.equal(look(game).foundations[Suit.Hearts], 1);
+      assert.equal(look(game).columns[0], '|3S 2H');
+    });
+
+    test('is rejected when the card does not fit', () => {
+      const game = createGame({ foundations: { hearts: 2 }, columns: { 0: { faceUp: '4S' } } });
+
+      assertRejected(game, () => game.moveFoundationToColumn(Suit.Hearts, 0));
+    });
+
+    test('is rejected when the foundation is empty', () => {
+      const game = createGame({ columns: { 0: { faceUp: '4S' } } });
+
+      assertRejected(game, () => game.moveFoundationToColumn(Suit.Hearts, 0));
+    });
+
+    test('is rejected when the foundation does not exist', () => {
+      const game = createGame();
+
+      assertRejected(game, () => game.moveFoundationToColumn('cups' as Suit, 0), DomainException);
+    });
+  });
+
+  describe('victory', () => {
+    test('is reached when the last card gets to its foundation', () => {
+      const game = createGame({
+        foundations: { spades: 13, hearts: 13, diamonds: 13, clubs: 12 },
+        columns: { 0: { faceUp: 'KC' } },
+      });
+      assert.equal(game.status, 'in-progress');
+
+      game.moveColumnToFoundation(0, NOW);
+
+      assert.equal(game.status, 'won');
+    });
+
+    test('cannot be undone', () => {
+      const game = createGame({
+        foundations: { spades: 13, hearts: 13, diamonds: 13, clubs: 13 },
+        finishedAt: NOW,
+      });
+
+      assertRejected(game, () => game.moveFoundationToColumn(Suit.Clubs, 0));
+      assert.equal(game.status, 'won');
+    });
+  });
+
+  describe('score', () => {
+    test('starts at zero', () => {
+      assert.equal(startGame().score, 0);
+    });
+
+    test('grows with moves and turned over cards', () => {
+      const game = createGame({
+        columns: { 0: { faceDown: '5C', faceUp: 'AH' }, 1: { faceUp: '9S' } },
+        waste: '2H 8D',
+      });
+
+      game.moveWasteToColumn(1);
+      assert.equal(game.score, 5);
+
+      game.moveColumnToFoundation(0, NOW);
+      assert.equal(game.score, 20);
+
+      game.moveWasteToFoundation(NOW);
+      assert.equal(game.score, 30);
+    });
+
+    test('grows when moving between columns only if a card is turned over', () => {
+      const game = createGame({
+        columns: {
+          0: { faceDown: '4D', faceUp: '8H' },
+          1: { faceUp: '9C' },
+          2: { faceUp: '9S' },
+        },
+      });
+
+      game.moveColumnToColumn(0, 1);
+      assert.equal(game.score, 5);
+
+      game.moveColumnToColumn(1, 2);
+      assert.equal(game.score, 5);
+    });
+
+    test('drops when taking a card back from a foundation', () => {
+      const game = createGame({
+        score: 100,
+        foundations: { hearts: 2 },
+        columns: { 0: { faceUp: '3S' } },
+      });
+
+      game.moveFoundationToColumn(Suit.Hearts, 0);
+
+      assert.equal(game.score, 85);
+    });
+
+    test('drops when recycling only if drawing one card', () => {
+      const scoreAfterRecycling = (drawCount: DrawCount, score: number) => {
+        const game = createGame({ drawCount, score, restTo: 'waste' });
+        game.recycleWaste();
+        return game.score;
+      };
+
+      assert.equal(scoreAfterRecycling(1, 150), 50);
+      assert.equal(scoreAfterRecycling(1, 50), 0);
+      assert.equal(scoreAfterRecycling(3, 150), 150);
+    });
+
+    test('gets the time bonus when winning', () => {
+      const game = createGame({
+        score: 500,
+        foundations: { spades: 13, hearts: 13, diamonds: 13, clubs: 12 },
+        columns: { 0: { faceUp: 'KC' } },
+      });
+
+      game.moveColumnToFoundation(0, NOW);
+
+      assert.equal(game.score, 500 + 10 + 233);
+      assert.equal(game.toPrimitives().finishedAt, NOW.toISOString());
+    });
+  });
+
+  describe('abandonment', () => {
+    test('ends the game keeping its score', () => {
+      const game = createGame({ score: 50 });
+
+      game.abandon(NOW);
+
+      assert.equal(game.status, 'abandoned');
+      assert.equal(game.score, 50);
+      assert.equal(game.toPrimitives().finishedAt, NOW.toISOString());
+      assert.equal(SolitaireKlondike.fromPrimitives(game.toPrimitives()).status, 'abandoned');
+    });
+
+    test('prevents any other move', () => {
+      const setup = {
+        finishedAt: NOW,
+        foundations: { hearts: 1 },
+        columns: {
+          0: { faceUp: 'AS' },
+          1: { faceUp: '2D' },
+          2: { faceUp: '9S' },
+          3: { faceUp: '2C' },
+        },
+      };
+      const game = createGame({ ...setup, waste: '8H' });
+      const playable = createGame({ ...setup, waste: '2H' });
+      const recyclable = createGame({ ...setup, restTo: 'waste' });
+
+      assertRejected(game, () => game.drawFromStock());
+      assertRejected(recyclable, () => recyclable.recycleWaste());
+      assertRejected(game, () => game.moveWasteToColumn(2));
+      assertRejected(playable, () => playable.moveWasteToFoundation(NOW));
+      assertRejected(game, () => game.moveColumnToColumn(0, 1));
+      assertRejected(game, () => game.moveColumnToFoundation(0, NOW));
+      assertRejected(game, () => game.moveFoundationToColumn(Suit.Hearts, 3));
+      assertRejected(game, () => game.abandon(NOW));
+    });
+
+    test('is not possible once won', () => {
+      const game = createGame({
+        foundations: { spades: 13, hearts: 13, diamonds: 13, clubs: 13 },
+        finishedAt: NOW,
+      });
+
+      assertRejected(game, () => game.abandon(NOW));
+    });
+  });
+
+  test('cannot end before it starts', () => {
+    const game = createGame({ columns: { 0: { faceUp: 'AS' } }, waste: 'AH' });
+
+    for (const now of [new Date(STARTED_AT.getTime() - 1), new Date('nope')]) {
+      assertRejected(game, () => game.abandon(now), InvariantViolationException);
+      assertRejected(game, () => game.moveColumnToFoundation(0, now), InvariantViolationException);
+      assertRejected(game, () => game.moveWasteToFoundation(now), InvariantViolationException);
+    }
+  });
+
+  test('stays valid whatever the player attempts', () => {
+    const suits = Object.values(Suit);
+
+    for (const drawCount of [1, 3] as const) {
+      for (let seed = 1; seed <= 20; seed++) {
+        const random = seededRandom(seed);
+        const upTo = (max: number) => Math.floor(random() * max);
+        const game = startGame({
+          drawCount,
+          random,
+        });
+        const moves = [
+          () => game.drawFromStock(),
+          () => game.recycleWaste(),
+          () => game.moveWasteToColumn(upTo(7)),
+          () => game.moveWasteToFoundation(NOW),
+          () => game.moveColumnToColumn(upTo(7), upTo(7), 1 + upTo(4)),
+          () => game.moveColumnToFoundation(upTo(7), NOW),
+          () => game.moveFoundationToColumn(suits[upTo(4)], upTo(7)),
+        ];
+
+        for (let i = 0; i < 300; i++) {
+          const before = game.toPrimitives();
+
+          try {
+            moves[upTo(moves.length)]();
+          } catch (error) {
+            assert.ok(error instanceof IllegalMoveException, String(error));
+            assert.deepEqual(game.toPrimitives(), before);
+          }
+
+          // Restoring a game checks all of its invariants.
+          SolitaireKlondike.fromPrimitives(game.toPrimitives());
+        }
+      }
+    }
+  });
+});

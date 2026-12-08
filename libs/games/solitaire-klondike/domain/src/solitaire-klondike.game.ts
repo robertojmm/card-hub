@@ -1,0 +1,416 @@
+import type { Nullish } from '@card-games/custom-types';
+import { DomainException, invariant, Uuid } from '@card-games/domain-driven-design-domain';
+import {
+  Card,
+  CardGame,
+  type CardPrimitives,
+  type Deck,
+  Pile,
+  type RandomSource,
+  Suit,
+} from '@card-games/playing-cards';
+import { PlayerId } from '@card-games/shared-kernel';
+
+import { Column, type ColumnPrimitives, Foundation, type FoundationPrimitives } from './entities';
+import { IllegalMoveException } from './exceptions';
+import { CARD_TURNED_OVER_POINTS, movePoints, recyclePoints, timeBonus } from './scoring';
+import {
+  CardsDrawnDomainEvent,
+  CardsMovedDomainEvent,
+  CardTurnedOverDomainEvent,
+  GameAbandonedDomainEvent,
+  GameStartedDomainEvent,
+  GameWonDomainEvent,
+  type Place,
+  type SolitaireKlondikeDomainEvent,
+  WasteRecycledDomainEvent,
+} from './solitaire-klondike.domain-events';
+import { Score } from './value-objects';
+
+const COLUMN_COUNT = 7;
+const CARD_COUNT = 52;
+
+/** How many cards are turned over each time the player draws from the stock. */
+export type DrawCount = 1 | 3;
+
+export type GameStatus = 'in-progress' | 'won' | 'abandoned';
+
+export interface SolitaireKlondikePrimitives {
+  id: string;
+  playerId: string;
+  drawCount: DrawCount;
+  score: number;
+  startedAt: string;
+  finishedAt: Nullish<string>;
+  columns: ColumnPrimitives[];
+  foundations: FoundationPrimitives[];
+  /** From bottom to top. */
+  stock: CardPrimitives[];
+  /** From bottom to top. */
+  waste: CardPrimitives[];
+}
+
+interface SolitaireKlondikeProperties {
+  id: Uuid;
+  playerId: PlayerId;
+  drawCount: DrawCount;
+  score: Score;
+  startedAt: Date;
+  finishedAt: Nullish<Date>;
+  columns: Column[];
+  foundations: Foundation[];
+  stock: Pile;
+  waste: Pile;
+}
+
+export interface GameOptions {
+  playerId: PlayerId;
+  now: Date;
+  drawCount?: DrawCount;
+  random?: RandomSource;
+}
+
+export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
+  readonly playerId: PlayerId;
+  private readonly drawCount: DrawCount;
+  private readonly startedAt: Date;
+  private finishedAt: Nullish<Date>;
+  private currentScore: Score;
+  private readonly columns: Column[];
+  private readonly foundations: Foundation[];
+  private readonly stock: Pile;
+  private readonly waste: Pile;
+
+  private constructor(props: SolitaireKlondikeProperties) {
+    super(props.id);
+
+    invariant(
+      'Solitaire Klondike must draw 1 or 3 cards',
+      props.drawCount === 1 || props.drawCount === 3,
+    );
+    invariant('Solitaire Klondike must have 7 columns', props.columns.length === COLUMN_COUNT);
+
+    const suits = Object.values(Suit);
+    invariant(
+      'Solitaire Klondike must have 4 foundations, one per suit',
+      props.foundations.length === suits.length &&
+        suits.every(suit => props.foundations.some(foundation => foundation.id === suit)),
+    );
+
+    const cards = [...props.columns, ...props.foundations, props.stock, props.waste].flatMap(pile =>
+      pile.getCards(),
+    );
+    invariant(
+      'Solitaire Klondike must be played with the 52 different cards of a standard deck',
+      cards.length === CARD_COUNT && new Set(cards.map(card => card.id)).size === CARD_COUNT,
+    );
+
+    invariant('A game must have a valid start date', !Number.isNaN(props.startedAt.getTime()));
+    invariant(
+      'A game cannot end before it starts',
+      !props.finishedAt || props.finishedAt >= props.startedAt,
+    );
+    invariant(
+      'A game with all of its foundations complete must have ended',
+      props.finishedAt || !props.foundations.every(foundation => foundation.isComplete()),
+    );
+
+    this.playerId = props.playerId;
+    this.drawCount = props.drawCount;
+    this.startedAt = props.startedAt;
+    this.finishedAt = props.finishedAt;
+    this.currentScore = props.score;
+    this.columns = props.columns;
+    this.foundations = props.foundations;
+    this.stock = props.stock;
+    this.waste = props.waste;
+  }
+
+  static initializeGame(deck: Deck, options: GameOptions): SolitaireKlondike {
+    deck.shuffle(options.random);
+
+    const columns = Array.from({ length: COLUMN_COUNT }, (_, index) =>
+      Column.deal(columnId(index), deck.drawNextCards(index + 1)),
+    );
+
+    const game = new SolitaireKlondike({
+      id: Uuid.generate(),
+      playerId: options.playerId,
+      drawCount: options.drawCount ?? 1,
+      score: new Score(0),
+      startedAt: options.now,
+      finishedAt: undefined,
+      columns,
+      foundations: Object.values(Suit).map(suit => new Foundation(suit)),
+      stock: new Pile({ id: 'stock', cards: deck.drawNextCards(deck.remainingCards) }),
+      waste: new Pile({ id: 'waste', cards: [] }),
+    });
+
+    game.apply(
+      new GameStartedDomainEvent(
+        game.id.toPrimitives(),
+        { playerId: game.playerId.toPrimitives(), drawCount: game.drawCount },
+        options.now,
+      ),
+    );
+
+    return game;
+  }
+
+  static fromPrimitives(primitives: SolitaireKlondikePrimitives): SolitaireKlondike {
+    const toPile = (id: string, cards: CardPrimitives[]) =>
+      new Pile({ id, cards: cards.map(card => new Card(card)) });
+
+    return new SolitaireKlondike({
+      id: Uuid.fromString(primitives.id),
+      playerId: PlayerId.fromString(primitives.playerId),
+      drawCount: primitives.drawCount,
+      score: new Score(primitives.score),
+      startedAt: new Date(primitives.startedAt),
+      finishedAt: primitives.finishedAt ? new Date(primitives.finishedAt) : undefined,
+      columns: primitives.columns.map((column, index) =>
+        Column.fromPrimitives(columnId(index), column),
+      ),
+      foundations: primitives.foundations.map(foundation => Foundation.fromPrimitives(foundation)),
+      stock: toPile('stock', primitives.stock),
+      waste: toPile('waste', primitives.waste),
+    });
+  }
+
+  get status(): GameStatus {
+    if (!this.finishedAt) {
+      return 'in-progress';
+    }
+
+    return this.hasCompletedFoundations() ? 'won' : 'abandoned';
+  }
+
+  get score(): number {
+    return this.currentScore.toPrimitives();
+  }
+
+  /** Turns over cards from the stock to the waste: as many as the draw count, or those left. */
+  drawFromStock(): void {
+    this.assertInProgress();
+
+    if (this.stock.isEmpty()) {
+      throw new IllegalMoveException('The stock is empty');
+    }
+
+    const amount = Math.min(this.drawCount, this.stock.remainingCards);
+
+    const cards = this.stock.drawCards(amount);
+
+    this.waste.addCards(cards);
+    this.apply(
+      new CardsDrawnDomainEvent(this.id.toPrimitives(), {
+        cards: cards.map(card => card.toPrimitives()),
+      }),
+    );
+  }
+
+  /** Turns the whole waste back into the stock once the latter runs out. There is no limit. */
+  recycleWaste(): void {
+    this.assertInProgress();
+
+    if (!this.stock.isEmpty()) {
+      throw new IllegalMoveException('The waste cannot be recycled until the stock is empty');
+    }
+    if (this.waste.isEmpty()) {
+      throw new IllegalMoveException('The waste is empty');
+    }
+
+    this.stock.addCards(this.waste.drawCards(this.waste.remainingCards));
+    this.currentScore = this.currentScore.add(recyclePoints(this.drawCount));
+    this.apply(new WasteRecycledDomainEvent(this.id.toPrimitives(), {}));
+  }
+
+  moveWasteToColumn(columnIndex: number): void {
+    this.assertInProgress();
+
+    const column = this.getColumn(columnIndex);
+    const card = this.peekWaste();
+
+    column.place([card]);
+    this.waste.drawCard();
+    this.applyMove([card], { type: 'waste' }, { type: 'column', index: columnIndex });
+  }
+
+  moveWasteToFoundation(now: Date): void {
+    this.assertInProgress();
+    this.assertAlreadyStarted(now);
+
+    const card = this.peekWaste();
+
+    this.getFoundation(card.suit).place(card);
+    this.waste.drawCard();
+    this.applyMove([card], { type: 'waste' }, { type: 'foundation', suit: card.suit }, now);
+    this.winIfComplete(now);
+  }
+
+  /** Moves the topmost face up cards of a column, keeping their order. */
+  moveColumnToColumn(fromIndex: number, toIndex: number, amount = 1): void {
+    this.assertInProgress();
+
+    const from = this.getColumn(fromIndex);
+    const to = this.getColumn(toIndex);
+
+    // Checked before taking, so that a rejected move leaves the source column untouched.
+    to.assertCanPlace(from.peek(amount));
+
+    const { cards, turnedOver } = from.take(amount);
+
+    to.place(cards);
+    this.applyMove(cards, { type: 'column', index: fromIndex }, { type: 'column', index: toIndex });
+    this.applyTurnedOver(turnedOver, fromIndex);
+  }
+
+  moveColumnToFoundation(columnIndex: number, now: Date): void {
+    this.assertInProgress();
+    this.assertAlreadyStarted(now);
+
+    const column = this.getColumn(columnIndex);
+    const [card] = column.peek(1);
+
+    this.getFoundation(card.suit).place(card);
+
+    const { turnedOver } = column.take(1);
+
+    this.applyMove(
+      [card],
+      { type: 'column', index: columnIndex },
+      { type: 'foundation', suit: card.suit },
+      now,
+    );
+    this.applyTurnedOver(turnedOver, columnIndex, now);
+    this.winIfComplete(now);
+  }
+
+  moveFoundationToColumn(suit: Suit, columnIndex: number): void {
+    this.assertInProgress();
+
+    const foundation = this.getFoundation(suit);
+    const card = foundation.peek();
+
+    this.getColumn(columnIndex).place([card]);
+    foundation.take();
+    this.applyMove([card], { type: 'foundation', suit }, { type: 'column', index: columnIndex });
+  }
+
+  abandon(now: Date): void {
+    this.assertInProgress();
+    this.assertAlreadyStarted(now);
+
+    this.finishedAt = now;
+    this.apply(
+      new GameAbandonedDomainEvent(
+        this.id.toPrimitives(),
+        { playerId: this.playerId.toPrimitives(), score: this.score },
+        now,
+      ),
+    );
+  }
+
+  toPrimitives(): SolitaireKlondikePrimitives {
+    return {
+      id: this.id.toPrimitives(),
+      playerId: this.playerId.toPrimitives(),
+      drawCount: this.drawCount,
+      score: this.score,
+      startedAt: this.startedAt.toISOString(),
+      finishedAt: this.finishedAt?.toISOString(),
+      columns: this.columns.map(column => column.toPrimitives()),
+      foundations: this.foundations.map(foundation => foundation.toPrimitives()),
+      stock: this.stock.getCards().map(card => card.toPrimitives()),
+      waste: this.waste.getCards().map(card => card.toPrimitives()),
+    };
+  }
+
+  private applyMove(cards: readonly Card[], from: Place, to: Place, now?: Date): void {
+    this.currentScore = this.currentScore.add(movePoints(from, to));
+    this.apply(
+      new CardsMovedDomainEvent(
+        this.id.toPrimitives(),
+        { cards: cards.map(card => card.toPrimitives()), from, to },
+        now,
+      ),
+    );
+  }
+
+  private applyTurnedOver(card: Nullish<Card>, columnIndex: number, now?: Date): void {
+    if (!card) {
+      return;
+    }
+
+    this.currentScore = this.currentScore.add(CARD_TURNED_OVER_POINTS);
+    this.apply(
+      new CardTurnedOverDomainEvent(
+        this.id.toPrimitives(),
+        { card: card.toPrimitives(), columnIndex },
+        now,
+      ),
+    );
+  }
+
+  private winIfComplete(now: Date): void {
+    if (!this.hasCompletedFoundations()) {
+      return;
+    }
+
+    this.finishedAt = now;
+    this.currentScore = this.currentScore.add(timeBonus(this.startedAt, now));
+    this.apply(
+      new GameWonDomainEvent(
+        this.id.toPrimitives(),
+        { playerId: this.playerId.toPrimitives(), score: this.score },
+        now,
+      ),
+    );
+  }
+
+  private hasCompletedFoundations(): boolean {
+    return this.foundations.every(foundation => foundation.isComplete());
+  }
+
+  private assertInProgress(): void {
+    if (this.status !== 'in-progress') {
+      throw new IllegalMoveException('The game is already over');
+    }
+  }
+
+  private assertAlreadyStarted(now: Date): void {
+    invariant('A game cannot be played before it starts', now >= this.startedAt);
+  }
+
+  private peekWaste(): Card {
+    if (this.waste.isEmpty()) {
+      throw new IllegalMoveException('The waste is empty');
+    }
+
+    return this.waste.checkTopCard();
+  }
+
+  private getColumn(index: number): Column {
+    const column = this.columns[index];
+
+    if (!column) {
+      throw new DomainException(`Unknown column: '${index}'`);
+    }
+
+    return column;
+  }
+
+  private getFoundation(suit: Suit): Foundation {
+    const foundation = this.foundations.find(candidate => candidate.id === suit);
+
+    if (!foundation) {
+      throw new DomainException(`Unknown foundation: '${suit}'`);
+    }
+
+    return foundation;
+  }
+}
+
+function columnId(index: number): string {
+  return `column-${index}`;
+}
