@@ -108,6 +108,15 @@ describe('Solitaire Klondike API', () => {
 
   after(() => app?.close());
 
+  test('is listed among the games, even for anonymous users', async () => {
+    const response = await fetch(`${url}/api/v1/games`);
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), [
+      { id: 'solitaire-klondike', name: 'Solitaire Klondike' },
+    ]);
+  });
+
   test('requires a session', async () => {
     const anonymous = createClient();
 

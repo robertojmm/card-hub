@@ -14,6 +14,7 @@ import { TemporaryStoreModule } from '@card-games/temporary-store';
 import { APP_CONFIG, AppConfig } from '../app.config.js';
 import { ExceptionFilter } from '../exception.filter.js';
 import { HealthCheckController } from '../health-check.controller.js';
+import { GamesModule } from './games/index.js';
 import { HelloModule } from './hello/index.js';
 
 export class AppModule {
@@ -52,6 +53,7 @@ export class AppModule {
           { global: true },
         ),
         TemporaryStoreModule.forRoot({ redisUrl: config.redisUrl }, { global: true }),
+        GamesModule,
         SolitaireKlondikeModule,
         SolitaireKlondikeDemoModule,
       ],
