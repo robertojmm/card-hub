@@ -9,16 +9,16 @@ export function Home() {
   const { data: games = [], isPending, isError, refetch } = useGames();
 
   return (
-    <div className="suit-pattern min-h-dvh overflow-x-clip">
+    <div className="suit-pattern min-h-dvh overflow-x-clip lg:grid lg:grid-cols-[2fr_3fr] lg:items-center lg:gap-8 lg:px-8 xl:px-16">
       <title>Card Hub</title>
 
-      <header className="flex flex-col items-center px-4 pt-14 pb-12 text-center">
+      <header className="flex flex-col items-center px-4 pt-14 pb-12 text-center lg:px-0 lg:py-8">
         <CardFan className="card-fan-hero">
           {HERO_CARDS.map(card => (
             <CardImage key={card.id} card={card} />
           ))}
         </CardFan>
-        <h1 className="mt-12 font-display text-6xl tracking-tight sm:text-8xl">
+        <h1 className="mt-12 font-display text-6xl tracking-tight sm:text-8xl lg:text-7xl xl:text-8xl">
           Card <span className="text-gold">Hub</span>
         </h1>
         <p className="mt-4 text-lg text-cream/80">
@@ -26,7 +26,7 @@ export function Home() {
         </p>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 pb-16">
+      <main className="mx-auto w-full max-w-5xl px-4 pb-8 lg:px-0 lg:py-8">
         <h2 className="mb-6 font-display text-3xl">Elige tu juego</h2>
 
         {isError ? (
