@@ -4,6 +4,7 @@
     "api": {
       "root": "apps/api",
       "framework": "nestjs",
+      "entrypoint": "src/vercel.mts",
       "buildCommand": "pnpm typecheck"
     },
     "web": {
