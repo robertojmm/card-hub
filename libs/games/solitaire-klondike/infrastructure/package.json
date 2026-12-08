@@ -12,6 +12,7 @@
   "dependencies": {
     "@card-games/auth": "workspace:*",
     "@card-games/database": "workspace:*",
+    "@card-games/demo-mode": "workspace:*",
     "@card-games/domain-driven-design-application": "workspace:*",
     "@card-games/in-process-domain-event-publisher": "workspace:*",
     "@card-games/kysely-unit-of-work": "workspace:*",
@@ -22,6 +23,7 @@
     "@card-games/solitaire-klondike-application": "workspace:*",
     "@card-games/solitaire-klondike-domain": "workspace:*",
     "@card-games/system-clock": "workspace:*",
+    "@card-games/temporary-store": "workspace:*",
     "@nestjs/common": "catalog:",
     "@nestjs/swagger": "catalog:",
     "kysely": "catalog:"

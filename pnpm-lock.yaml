@@ -367,6 +367,9 @@ importers:
       '@card-games/database':
         specifier: workspace:*
         version: link:../../../database
+      '@card-games/demo-mode':
+        specifier: workspace:*
+        version: link:../../../demo-mode
       '@card-games/domain-driven-design-application':
         specifier: workspace:*
         version: link:../../../domain-driven-design/application
@@ -397,6 +400,9 @@ importers:
       '@card-games/system-clock':
         specifier: workspace:*
         version: link:../../../system-clock
+      '@card-games/temporary-store':
+        specifier: workspace:*
+        version: link:../../../temporary-store
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
