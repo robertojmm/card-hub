@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-felt: #14523c;
+  --color-felt-dark: #0d3326;
+  --color-cream: #f6efdf;
+  --color-gold: #e3b95b;
+  --font-display: Georgia, "Times New Roman", serif;
+}
+
+:root {
+  --gap: clamp(0.25rem, 1vw, 1rem);
+  --card-width: min((100vw - 1.5rem - 6 * var(--gap)) / 7, 12vh, 8rem);
+  --card-height: calc(var(--card-width) * 1.4);
+}
+
+body {
+  background: radial-gradient(circle at 50% 0, var(--color-felt), var(--color-felt-dark)) fixed;
+  color: var(--color-cream);
+}

@@ -10,6 +10,7 @@
   },
   "scripts": {
     "start:api": "pnpm --filter @card-games/api dev",
+    "start:web": "pnpm --filter @card-games/web dev",
     "build": "pnpm -r --if-present build",
     "test": "pnpm -r --if-present test",
     "lint": "biome lint .",
