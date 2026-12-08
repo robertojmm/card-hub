@@ -13,7 +13,8 @@
     "@dnd-kit/core": "catalog:",
     "@tanstack/react-query": "catalog:",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "react-router": "catalog:"
   },
   "devDependencies": {
     "@tailwindcss/vite": "catalog:",

@@ -14,7 +14,60 @@
   --card-height: calc(var(--card-width) * 1.4);
 }
 
+html {
+  background: var(--color-felt-dark)
+    radial-gradient(circle at 50% 0, var(--color-felt), var(--color-felt-dark)) fixed;
+}
+
 body {
-  background: radial-gradient(circle at 50% 0, var(--color-felt), var(--color-felt-dark)) fixed;
   color: var(--color-cream);
+}
+
+.suit-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' fill='%23f6efdf' fill-opacity='.045' font-size='44' font-family='Georgia'%3E%3Ctext x='18' y='58'%3E♠%3C/text%3E%3Ctext x='98' y='58'%3E♥%3C/text%3E%3Ctext x='18' y='138'%3E♦%3C/text%3E%3Ctext x='98' y='138'%3E♣%3C/text%3E%3C/svg%3E");
+}
+
+.card-fan {
+  --card-width: 7rem;
+  --card-height: calc(var(--card-width) * 1.4);
+  --spread: 7deg;
+  display: grid;
+  justify-items: center;
+}
+
+.card-fan-small {
+  --card-width: 4.5rem;
+}
+
+.card-fan-hero {
+  --card-width: clamp(5.5rem, 18vw, 9rem);
+  --spread: 11deg;
+}
+
+.card-fan:hover,
+.group:hover .card-fan,
+.group:focus-visible .card-fan {
+  --spread: 14deg;
+}
+
+.card-fan-card {
+  grid-area: 1 / 1;
+  transform: rotate(calc(var(--offset) * var(--spread)));
+  transform-origin: 50% 130%;
+  transition: transform 400ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  animation: deal 600ms calc(var(--index) * 90ms) cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(4rem) rotate(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-fan-card {
+    animation: none;
+    transition: none;
+  }
 }

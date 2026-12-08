@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 
 import { preloadCards } from '../playing-cards/card-image';
 import { Board } from './components/board';
@@ -8,7 +9,7 @@ import { Toast } from './components/toast';
 import type { DrawCount } from './types';
 import { useGame } from './use-game';
 
-export function SolitaireKlondike() {
+export default function SolitaireKlondike() {
   const { game, isLoading, hasFailedToLoad, reload, isBusy, error, start, draw, recycle, move } =
     useGame();
   const [isChoosingNewGame, setIsChoosingNewGame] = useState(false);
@@ -22,6 +23,8 @@ export function SolitaireKlondike() {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <title>Solitario Klondike · Card Hub</title>
+
       {isLoading && <p className="m-auto">Cargando…</p>}
 
       {hasFailedToLoad && (
@@ -34,6 +37,9 @@ export function SolitaireKlondike() {
           >
             Reintentar
           </button>
+          <Link to="/" className="underline underline-offset-4">
+            Ver todos los juegos
+          </Link>
         </div>
       )}
 
@@ -42,13 +48,18 @@ export function SolitaireKlondike() {
           <h1 className="font-display text-5xl sm:text-6xl">Solitario Klondike</h1>
           <p className="text-cream/80">Juega sin registrarte. ¿Cuántas cartas quieres robar?</p>
           <DrawCountPicker isDisabled={isBusy} onPick={start} />
+          <Link to="/" className="text-cream/80 underline underline-offset-4 hover:text-cream">
+            Ver todos los juegos
+          </Link>
         </main>
       )}
 
       {game && (
         <>
           <header className="flex items-center justify-between gap-4 px-3 py-3 sm:px-6">
-            <h1 className="font-display text-xl sm:text-2xl">Solitario</h1>
+            <Link to="/" className="font-display text-xl hover:text-gold sm:text-2xl">
+              <span aria-hidden="true">←</span> Card Hub
+            </Link>
             <p>
               <span className="text-cream/70">Puntos</span>{' '}
               <strong className="text-gold tabular-nums">{game.score}</strong>
