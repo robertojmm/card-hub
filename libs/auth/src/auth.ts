@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { APIError, type Auth as BetterAuth, type BetterAuthOptions, betterAuth } from 'better-auth';
 import { createAuthMiddleware } from 'better-auth/api';
 import { type AccessControl, admin, openAPI } from 'better-auth/plugins';
@@ -47,6 +48,8 @@ export function createAuth({
     advanced: {
       database: {
         joins: true,
+        // Not 'uuid': it expects the database to generate ids, which our text columns do not.
+        generateId: () => randomUUID(),
         // It would run before our migrations, and fail for good on an empty database.
         validateSchema: false,
       },
