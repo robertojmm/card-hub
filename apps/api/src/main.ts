@@ -19,9 +19,10 @@ async function bootstrap(getConfig: () => Promise<AppConfig>): Promise<void> {
 
   app.useLogger(app.get(PinoLogger));
 
-  await app.listen(3000);
+  const port = process.env.PORT ?? 3000;
+  await app.listen(port);
 
-  Logger.log(`Application is running on: ${await app.getUrl()}`);
+  Logger.log(`Application is running on port ${port}`);
 }
 
 bootstrap(loadConfig);

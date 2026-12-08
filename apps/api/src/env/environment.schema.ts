@@ -11,7 +11,8 @@ export const EnvSchema = Schema.create(Type =>
     ENV: Type.Union([Type.Literal('dev'), Type.Literal('staging'), Type.Literal('prod')]),
 
     // app
-    BACKEND_URL: WellKnownSchemas.NonEmptyString,
+    BACKEND_URL: Type.Optional(WellKnownSchemas.NonEmptyString),
+    VERCEL_PROJECT_PRODUCTION_URL: Type.Optional(WellKnownSchemas.NonEmptyString),
     SECRET: WellKnownSchemas.NonEmptyString,
 
     // database

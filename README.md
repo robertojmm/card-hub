@@ -47,3 +47,14 @@ To create a future migration, run `pnpm --filter @card-hub/database migrate:make
 Guests can play without an account. Their games are never stored in the database: they last for an hour in Redis, whose url is set in the `REDIS_URL` environment variable.
 
 Without that variable games are kept in memory, which is enough for dev environment but not for serverless ones.
+
+## Deployment (Vercel)
+Every push to `main` deploys both the web and the API, as set in `vercel.json`. These environment variables are needed:
+
+| Variable | Value |
+|---|---|
+| `ENV` | `prod` |
+| `SECRET` | A long random text |
+| `DATABASE_URL` | Url of a Postgres database |
+| `REDIS_URL` | Url of a Redis database |
+| `ADMIN_PASSWORD` | Optional |

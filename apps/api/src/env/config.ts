@@ -7,7 +7,8 @@ import { EnvSchema } from './environment.schema';
 function loadJson(): Promise<{ version: string }> {
   return fs
     .readFile(nodePath.join(process.cwd(), 'package.json'), 'utf8')
-    .then(json => JSON.parse(json));
+    .then(json => JSON.parse(json))
+    .catch(() => ({ version: 'unknown' }));
 }
 
 export async function loadConfig(): Promise<AppConfig> {
@@ -18,9 +19,20 @@ export async function loadConfig(): Promise<AppConfig> {
   return {
     environment: env.ENV,
     version: packageJson.version,
-    backendUrl: env.BACKEND_URL,
+    backendUrl: getBackendUrl(env),
     secret: env.SECRET,
     redisUrl: env.REDIS_URL,
     databaseUrl: env.DATABASE_URL,
   };
+}
+
+function getBackendUrl(env: EnvSchema): string {
+  if (env.BACKEND_URL) {
+    return env.BACKEND_URL;
+  }
+  if (env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  }
+
+  throw new Error('BACKEND_URL is missing');
 }
