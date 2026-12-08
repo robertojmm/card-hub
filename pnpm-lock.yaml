@@ -286,6 +286,25 @@ importers:
         specifier: 'catalog:'
         version: 5.9.3
 
+  libs/shared-kernel:
+    dependencies:
+      '@card-games/domain-driven-design-domain':
+        specifier: workspace:*
+        version: link:../domain-driven-design/domain
+    devDependencies:
+      '@card-games/custom-types':
+        specifier: workspace:*
+        version: link:../custom-types
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.0.0
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
 packages:
 
   '@better-auth/core@1.7.10':
