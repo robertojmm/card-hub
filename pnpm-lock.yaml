@@ -254,6 +254,37 @@ importers:
         specifier: 'catalog:'
         version: 5.9.3
 
+  libs/games/solitaire-klondike/application:
+    dependencies:
+      '@card-games/domain-driven-design-application':
+        specifier: workspace:*
+        version: link:../../../domain-driven-design/application
+      '@card-games/domain-driven-design-domain':
+        specifier: workspace:*
+        version: link:../../../domain-driven-design/domain
+      '@card-games/playing-cards':
+        specifier: workspace:*
+        version: link:../../../playing-cards
+      '@card-games/shared-kernel':
+        specifier: workspace:*
+        version: link:../../../shared-kernel
+      '@card-games/solitaire-klondike-domain':
+        specifier: workspace:*
+        version: link:../domain
+    devDependencies:
+      '@card-games/custom-types':
+        specifier: workspace:*
+        version: link:../../../custom-types
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.0.0
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
   libs/games/solitaire-klondike/domain:
     dependencies:
       '@card-games/domain-driven-design-domain':
