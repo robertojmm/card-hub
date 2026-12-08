@@ -1,8 +1,9 @@
-import { Database } from '@card-games/database';
 import { APIError, type Auth as BetterAuth, type BetterAuthOptions, betterAuth } from 'better-auth';
 import { createAuthMiddleware } from 'better-auth/api';
 import { type AccessControl, admin, openAPI } from 'better-auth/plugins';
 import type { Kysely } from 'kysely';
+
+import { Database } from '@card-games/database';
 
 import { roles } from './roles';
 import { accessControl } from './statements';
@@ -43,7 +44,13 @@ export function createAuth({
     secret,
     baseURL: url,
     emailAndPassword: { enabled: true, disableSignUp: false },
-    advanced: { database: { joins: true } },
+    advanced: {
+      database: {
+        joins: true,
+        // It would run before our migrations, and fail for good on an empty database.
+        validateSchema: false,
+      },
+    },
     plugins: [adminPlugin, openApiPlugin],
 
     session: {

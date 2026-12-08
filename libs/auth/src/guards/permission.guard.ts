@@ -5,7 +5,7 @@ import {
   Inject,
   Injectable,
 } from '@nestjs/common';
-import { type Reflector } from '@nestjs/core';
+import { Reflector } from '@nestjs/core';
 
 import { Auth } from '../auth';
 import { AUTH, PERMISSIONS_KEY, REQUEST_SESSION_KEY } from '../auth.constants';
@@ -16,6 +16,7 @@ export class PermissionGuard implements CanActivate {
   constructor(
     @Inject(AUTH)
     private readonly auth: Auth,
+    @Inject(Reflector)
     private readonly reflector: Reflector,
   ) {}
 
