@@ -21,6 +21,9 @@ export const EnvSchema = Schema.create(Type =>
     DATABASE_HOST: WellKnownSchemas.NonEmptyString,
     DATABASE_NAME: WellKnownSchemas.NonEmptyString,
     DATABASE_PORT: WellKnownSchemas.NaturalNumber,
+
+    // redis
+    REDIS_URL: Type.Optional(WellKnownSchemas.NonEmptyString),
   }),
 );
 

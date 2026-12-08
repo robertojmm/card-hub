@@ -5,7 +5,11 @@ import { LoggerModule } from 'nestjs-pino';
 
 import { AuthModule } from '@card-games/auth';
 import { DatabaseModule } from '@card-games/database';
-import { SolitaireKlondikeModule } from '@card-games/solitaire-klondike-infrastructure';
+import {
+  SolitaireKlondikeDemoModule,
+  SolitaireKlondikeModule,
+} from '@card-games/solitaire-klondike-infrastructure';
+import { TemporaryStoreModule } from '@card-games/temporary-store';
 
 import { APP_CONFIG, AppConfig } from '../app.config.js';
 import { ExceptionFilter } from '../exception.filter.js';
@@ -47,7 +51,9 @@ export class AppModule {
           },
           { global: true },
         ),
+        TemporaryStoreModule.forRoot({ redisUrl: config.redisUrl }, { global: true }),
         SolitaireKlondikeModule,
+        SolitaireKlondikeDemoModule,
       ],
       controllers: [HealthCheckController],
       providers: [

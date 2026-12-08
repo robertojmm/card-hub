@@ -5,7 +5,7 @@ import { after, before, describe, test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import type { NestApplication } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
-import { CamelCasePlugin, Kysely, PGliteDialect } from 'kysely';
+import { CamelCasePlugin, Kysely, PGliteDialect, sql } from 'kysely';
 
 import type { UnknownAny } from '@card-games/custom-types';
 import { DATABASE_CONNECTION, type Database } from '@card-games/database';
@@ -20,13 +20,14 @@ const ANOTHER = { email: 'another@card-games.com', password: 'Another1234!', nam
 
 describe('Solitaire Klondike API', () => {
   let app: NestApplication;
+  let db: Kysely<Database>;
   let url: string;
   let admin: ReturnType<typeof createClient>;
   let another: ReturnType<typeof createClient>;
 
-  function createClient(cookie = '') {
+  function createClient(cookie = '', mode: 'game' | 'demo' = 'game') {
     return async (method: 'GET' | 'POST', path = '', body?: unknown) => {
-      const response = await fetch(`${url}/api/v1/solitaire-klondike/game${path}`, {
+      const response = await fetch(`${url}/api/v1/solitaire-klondike/${mode}${path}`, {
         method,
         headers: { cookie, ...(body ? { 'content-type': 'application/json' } : {}) },
         body: body ? JSON.stringify(body) : undefined,
@@ -38,7 +39,11 @@ describe('Solitaire Klondike API', () => {
         GameResponseSchema.validate(responseBody);
       }
 
-      return { status: response.status, body: responseBody };
+      return {
+        status: response.status,
+        body: responseBody,
+        setCookie: response.headers.getSetCookie(),
+      };
     };
   }
 
@@ -59,7 +64,7 @@ describe('Solitaire Klondike API', () => {
   }
 
   before(async () => {
-    const db = new Kysely<Database>({
+    db = new Kysely<Database>({
       dialect: new PGliteDialect({ pglite: await PGlite.create() }),
       plugins: [new CamelCasePlugin()],
     });
@@ -132,7 +137,7 @@ describe('Solitaire Klondike API', () => {
     assert.equal(drawn.status, 200);
     assert.equal(drawn.body.stockCount, 23);
 
-    assert.deepEqual(await admin('GET'), drawn);
+    assert.deepEqual((await admin('GET')).body, drawn.body);
 
     const abandoned = await admin('POST', '/abandon');
     assert.equal(abandoned.status, 200);
@@ -177,5 +182,85 @@ describe('Solitaire Klondike API', () => {
       ).status,
       400,
     );
+  });
+
+  describe('demo', () => {
+    async function createGuest() {
+      const { setCookie } = await createClient('', 'demo')('GET');
+      const [cookie] = setCookie[0].split(';');
+
+      return createClient(cookie, 'demo');
+    }
+
+    const countRows = async () => {
+      const { rows } = await sql<UnknownAny>`
+        select
+          (select count(*) from "user") as users,
+          (select count(*) from "session") as sessions,
+          (select count(*) from "game_session") as games
+      `.execute(db);
+
+      return rows;
+    };
+
+    test('gives each guest a cookie, only once', async () => {
+      const first = await createClient('', 'demo')('POST', '/start');
+      assert.equal(first.status, 201);
+      assert.match(
+        first.setCookie[0],
+        /^guest_id=[0-9a-f-]{36}; Path=[/]api; HttpOnly; SameSite=Lax$/,
+      );
+
+      const guest = createClient(first.setCookie[0].split(';')[0], 'demo');
+      const next = await guest('GET');
+      assert.deepEqual(next.setCookie, []);
+      assert.deepEqual(next.body, first.body);
+    });
+
+    test('replaces malformed cookies', async () => {
+      for (const cookie of ['guest_id=x', 'guest_id=', 'guest_id=%00']) {
+        const response = await createClient(cookie, 'demo')('POST', '/start');
+
+        assert.equal(response.status, 201, cookie);
+        assert.equal(response.setCookie.length, 1, cookie);
+      }
+    });
+
+    test('plays a game without leaving a trace in the database', async () => {
+      const before = await countRows();
+      const guest = await createGuest();
+
+      assert.equal((await guest('GET')).status, 404);
+      const started = await guest('POST', '/start', { drawCount: 3 });
+      const drawn = await guest('POST', '/draw');
+      assert.equal(drawn.body.id, started.body.id);
+      assert.equal(drawn.body.stockCount, 21);
+      assert.deepEqual((await guest('GET')).body, drawn.body);
+
+      assert.equal((await guest('POST', '/recycle')).status, 422);
+      assert.equal((await guest('POST', '/move')).status, 400);
+      assert.deepEqual((await guest('GET')).body, drawn.body);
+
+      assert.equal((await guest('POST', '/abandon')).body.status, 'abandoned');
+      assert.equal((await guest('GET')).status, 404);
+      assert.deepEqual(await countRows(), before);
+    });
+
+    test('keeps the games of each guest apart', async () => {
+      const guest = await createGuest();
+      const other = await createGuest();
+      const started = await guest('POST', '/start');
+
+      await other('POST', '/start');
+      await other('POST', '/draw');
+
+      assert.deepEqual((await guest('GET')).body, started.body);
+    });
+
+    test('does not let guests into the actual game', async () => {
+      const { setCookie } = await createClient('', 'demo')('POST', '/start');
+
+      assert.equal((await createClient(setCookie[0].split(';')[0])('GET')).status, 401);
+    });
   });
 });

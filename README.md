@@ -30,3 +30,8 @@ docker compose up -d
 Migrations run automatically during application startup.
 
 To create a future migration, run `pnpm --filter @card-games/database migrate:make  descriptive_name`. The migration files live in `libs/database/src/migrations`.
+
+## Demo mode (Redis)
+Guests can play without an account. Their games are never stored in the database: they last for an hour in Redis, whose url is set in the `REDIS_URL` environment variable.
+
+Without that variable games are kept in memory, which is enough for dev environment but not for serverless ones.

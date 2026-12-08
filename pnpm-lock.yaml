@@ -113,6 +113,9 @@ importers:
       '@card-games/solitaire-klondike-infrastructure':
         specifier: workspace:*
         version: link:../../libs/games/solitaire-klondike/infrastructure
+      '@card-games/temporary-store':
+        specifier: workspace:*
+        version: link:../../libs/temporary-store
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)

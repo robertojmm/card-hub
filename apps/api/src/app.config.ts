@@ -3,6 +3,7 @@ export interface AppConfig {
   version: string;
   backendUrl: string;
   secret: string;
+  redisUrl?: string;
   database: {
     user: string;
     password: string;

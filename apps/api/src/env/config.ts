@@ -20,6 +20,7 @@ export async function loadConfig(): Promise<AppConfig> {
     version: packageJson.version,
     backendUrl: env.BACKEND_URL,
     secret: env.SECRET,
+    redisUrl: env.REDIS_URL,
     database: {
       user: env.DATABASE_USER,
       password: env.DATABASE_PASSWORD,

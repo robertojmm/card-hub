@@ -17,6 +17,7 @@
     "@card-games/domain-driven-design-domain": "workspace:*",
     "@card-games/schema": "workspace:*",
     "@card-games/solitaire-klondike-infrastructure": "workspace:*",
+    "@card-games/temporary-store": "workspace:*",
 
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
