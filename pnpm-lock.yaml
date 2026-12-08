@@ -201,6 +201,9 @@ importers:
       kysely:
         specifier: 'catalog:'
         version: 0.29.6
+      uuid:
+        specifier: 'catalog:'
+        version: 14.0.3
     devDependencies:
       '@card-games/custom-types':
         specifier: workspace:*

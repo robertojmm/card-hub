@@ -13,6 +13,7 @@
 
     "better-auth": "catalog:",
     "kysely": "catalog:",
+    "uuid": "catalog:",
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:"
   },
