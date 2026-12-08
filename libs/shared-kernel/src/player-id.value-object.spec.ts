@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { InvariantViolationException, Uuid } from '@card-games/domain-driven-design-domain';
+import { InvariantViolationException, Uuid } from '@card-hub/domain-driven-design-domain';
 
 import { PlayerId } from './player-id.value-object';
 

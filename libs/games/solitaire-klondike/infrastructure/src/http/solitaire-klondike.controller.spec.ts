@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { BadRequestException } from '@nestjs/common';
 
-import type { UnknownAny } from '@card-games/custom-types';
-import { NotFoundException } from '@card-games/domain-driven-design-application';
+import type { UnknownAny } from '@card-hub/custom-types';
+import { NotFoundException } from '@card-hub/domain-driven-design-application';
 
 import type { MoveRequest } from './requests';
 import { SolitaireKlondikeController } from './solitaire-klondike.controller';

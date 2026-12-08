@@ -1,7 +1,7 @@
 import { Logger, type OnModuleDestroy } from '@nestjs/common';
 import { createClient } from 'redis';
 
-import type { Nullish } from '@card-games/custom-types';
+import type { Nullish } from '@card-hub/custom-types';
 
 import { TemporaryStore } from './temporary-store';
 

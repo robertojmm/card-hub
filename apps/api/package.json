@@ -1,5 +1,5 @@
 {
-  "name": "@card-games/api",
+  "name": "@card-hub/api",
   "private": true,
   "version": "0.1.0",
   "main": "./dist/main.js",
@@ -11,13 +11,13 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@card-games/auth": "workspace:*",
-    "@card-games/database": "workspace:*",
-    "@card-games/domain-driven-design-application": "workspace:*",
-    "@card-games/domain-driven-design-domain": "workspace:*",
-    "@card-games/schema": "workspace:*",
-    "@card-games/solitaire-klondike-infrastructure": "workspace:*",
-    "@card-games/temporary-store": "workspace:*",
+    "@card-hub/auth": "workspace:*",
+    "@card-hub/database": "workspace:*",
+    "@card-hub/domain-driven-design-application": "workspace:*",
+    "@card-hub/domain-driven-design-domain": "workspace:*",
+    "@card-hub/schema": "workspace:*",
+    "@card-hub/solitaire-klondike-infrastructure": "workspace:*",
+    "@card-hub/temporary-store": "workspace:*",
 
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
@@ -35,7 +35,7 @@
     "better-auth": "catalog:"
   },
   "devDependencies": {
-    "@card-games/custom-types": "workspace:*",
+    "@card-hub/custom-types": "workspace:*",
 
     "@electric-sql/pglite": "catalog:",
     "@nestjs/testing": "catalog:",

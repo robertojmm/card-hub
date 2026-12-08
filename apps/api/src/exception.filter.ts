@@ -10,11 +10,11 @@ import {
   ApplicationException,
   ConflictException,
   NotFoundException,
-} from '@card-games/domain-driven-design-application';
+} from '@card-hub/domain-driven-design-application';
 import {
   DomainException,
   InvariantViolationException,
-} from '@card-games/domain-driven-design-domain';
+} from '@card-hub/domain-driven-design-domain';
 
 @Catch(DomainException, ApplicationException)
 export class ExceptionFilter implements NestExceptionFilter {

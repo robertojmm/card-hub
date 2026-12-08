@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import type { Kysely } from 'kysely';
 
-import type { Database } from '@card-games/database';
-import { InProcessDomainEventPublisher } from '@card-games/in-process-domain-event-publisher';
-import { KyselyUnitOfWork } from '@card-games/kysely-unit-of-work';
-import { StartGameUseCase } from '@card-games/solitaire-klondike-application';
-import { GameStartedDomainEvent } from '@card-games/solitaire-klondike-domain';
-import { SystemClock } from '@card-games/system-clock';
+import type { Database } from '@card-hub/database';
+import { InProcessDomainEventPublisher } from '@card-hub/in-process-domain-event-publisher';
+import { KyselyUnitOfWork } from '@card-hub/kysely-unit-of-work';
+import { StartGameUseCase } from '@card-hub/solitaire-klondike-application';
+import { GameStartedDomainEvent } from '@card-hub/solitaire-klondike-domain';
+import { SystemClock } from '@card-hub/system-clock';
 
 import { KyselySolitaireKlondikeRepository } from './kysely-solitaire-klondike.repository';
 import { createDatabase, createPlayer } from './test-support/database';

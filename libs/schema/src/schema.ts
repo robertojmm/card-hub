@@ -1,4 +1,4 @@
-import type { UnknownAny } from '@card-games/custom-types';
+import type { UnknownAny } from '@card-hub/custom-types';
 import { Static, type TSchema, Type } from '@sinclair/typebox';
 import { TypeCheck, TypeCompiler } from '@sinclair/typebox/compiler';
 

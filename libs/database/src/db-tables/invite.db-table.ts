@@ -1,4 +1,4 @@
-import { Nullish } from '@card-games/custom-types';
+import { Nullish } from '@card-hub/custom-types';
 import { ColumnType } from 'kysely';
 
 export interface InviteTable {

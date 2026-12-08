@@ -1,10 +1,10 @@
 import { BadRequestException, Body, Get, HttpCode, Inject, Post } from '@nestjs/common';
 import { ApiBody, ApiCreatedResponse, ApiOkResponse, ApiOperation } from '@nestjs/swagger';
 
-import { CurrentUser, type SessionUser } from '@card-games/auth';
-import type { UnknownAny } from '@card-games/custom-types';
-import { NotFoundException } from '@card-games/domain-driven-design-application';
-import { SchemaValidationPipe } from '@card-games/schema-validation-pipe';
+import { CurrentUser, type SessionUser } from '@card-hub/auth';
+import type { UnknownAny } from '@card-hub/custom-types';
+import { NotFoundException } from '@card-hub/domain-driven-design-application';
+import { SchemaValidationPipe } from '@card-hub/schema-validation-pipe';
 import {
   AbandonGameUseCase,
   DrawFromStockUseCase,
@@ -16,7 +16,7 @@ import {
   MoveWasteToFoundationUseCase,
   RecycleWasteUseCase,
   StartGameUseCase,
-} from '@card-games/solitaire-klondike-application';
+} from '@card-hub/solitaire-klondike-application';
 
 import {
   type MoveRequest,

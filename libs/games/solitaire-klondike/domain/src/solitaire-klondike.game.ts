@@ -1,5 +1,5 @@
-import type { Nullish } from '@card-games/custom-types';
-import { DomainException, invariant, Uuid } from '@card-games/domain-driven-design-domain';
+import type { Nullish } from '@card-hub/custom-types';
+import { DomainException, invariant, Uuid } from '@card-hub/domain-driven-design-domain';
 import {
   Card,
   CardGame,
@@ -8,8 +8,8 @@ import {
   Pile,
   type RandomSource,
   Suit,
-} from '@card-games/playing-cards';
-import { PlayerId } from '@card-games/shared-kernel';
+} from '@card-hub/playing-cards';
+import { PlayerId } from '@card-hub/shared-kernel';
 
 import { Column, type ColumnPrimitives, Foundation, type FoundationPrimitives } from './entities';
 import { IllegalMoveException } from './exceptions';

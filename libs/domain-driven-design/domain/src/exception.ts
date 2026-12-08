@@ -1,4 +1,4 @@
-import type { Nullish } from '@card-games/custom-types';
+import type { Nullish } from '@card-hub/custom-types';
 
 export class DomainException extends Error {
   constructor(message: string, options?: Nullish<ErrorOptions>) {

@@ -1,8 +1,8 @@
 import { PGlite } from '@electric-sql/pglite';
 import { CamelCasePlugin, Kysely, PGliteDialect } from 'kysely';
 
-import { type Database, runMigrations } from '@card-games/database';
-import { PlayerId } from '@card-games/shared-kernel';
+import { type Database, runMigrations } from '@card-hub/database';
+import { PlayerId } from '@card-hub/shared-kernel';
 
 /** An actual Postgres, with all the migrations, that lives in memory. */
 export async function createDatabase(): Promise<Kysely<Database>> {
@@ -25,7 +25,7 @@ export async function createPlayer(db: Kysely<Database>): Promise<PlayerId> {
     .values({
       id,
       name: 'player',
-      email: `${id}@card-games.com`,
+      email: `${id}@card-hub.com`,
       emailVerified: true,
       role: 'reader',
       createdAt: new Date(),

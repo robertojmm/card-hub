@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
-import { CardFactory } from '@card-games/playing-cards';
-import { PlayerId } from '@card-games/shared-kernel';
-import { SolitaireKlondike } from '@card-games/solitaire-klondike-domain';
-import { InMemoryTemporaryStore } from '@card-games/temporary-store';
+import { CardFactory } from '@card-hub/playing-cards';
+import { PlayerId } from '@card-hub/shared-kernel';
+import { SolitaireKlondike } from '@card-hub/solitaire-klondike-domain';
+import { InMemoryTemporaryStore } from '@card-hub/temporary-store';
 
 import { DemoSolitaireKlondikeRepository } from './demo-solitaire-klondike.repository';
 

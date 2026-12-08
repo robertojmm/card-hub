@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 
-import { DomainEventPublisher, UnitOfWork } from '@card-games/domain-driven-design-application';
+import { DomainEventPublisher, UnitOfWork } from '@card-hub/domain-driven-design-application';
 
 import { DemoDomainEventPublisher } from './demo-domain-event-publisher';
 import { DemoUnitOfWork } from './demo-unit-of-work';

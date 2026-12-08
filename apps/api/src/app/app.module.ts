@@ -3,13 +3,13 @@ import { APP_FILTER } from '@nestjs/core';
 import { TerminusModule } from '@nestjs/terminus';
 import { LoggerModule } from 'nestjs-pino';
 
-import { AuthModule } from '@card-games/auth';
-import { DatabaseModule } from '@card-games/database';
+import { AuthModule } from '@card-hub/auth';
+import { DatabaseModule } from '@card-hub/database';
 import {
   SolitaireKlondikeDemoModule,
   SolitaireKlondikeModule,
-} from '@card-games/solitaire-klondike-infrastructure';
-import { TemporaryStoreModule } from '@card-games/temporary-store';
+} from '@card-hub/solitaire-klondike-infrastructure';
+import { TemporaryStoreModule } from '@card-hub/temporary-store';
 
 import { APP_CONFIG, AppConfig } from '../app.config.js';
 import { ExceptionFilter } from '../exception.filter.js';

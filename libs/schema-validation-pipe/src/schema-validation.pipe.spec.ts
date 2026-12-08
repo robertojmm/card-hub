@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { BadRequestException } from '@nestjs/common';
 
-import { Schema } from '@card-games/schema';
+import { Schema } from '@card-hub/schema';
 
 import { SchemaValidationPipe } from './schema-validation.pipe';
 

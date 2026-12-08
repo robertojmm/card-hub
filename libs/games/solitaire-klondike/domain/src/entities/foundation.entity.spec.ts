@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { InvariantViolationException } from '@card-games/domain-driven-design-domain';
-import { Suit } from '@card-games/playing-cards';
+import { InvariantViolationException } from '@card-hub/domain-driven-design-domain';
+import { Suit } from '@card-hub/playing-cards';
 
 import { IllegalMoveException } from '../exceptions';
 import { card, cards, codes } from '../test-support/cards';

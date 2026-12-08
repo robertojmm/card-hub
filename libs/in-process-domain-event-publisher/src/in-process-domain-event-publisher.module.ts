@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 
-import { DomainEventPublisher } from '@card-games/domain-driven-design-application';
+import { DomainEventPublisher } from '@card-hub/domain-driven-design-application';
 
 import { InProcessDomainEventPublisher } from './in-process-domain-event-publisher';
 

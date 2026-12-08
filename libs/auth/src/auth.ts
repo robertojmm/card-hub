@@ -4,7 +4,7 @@ import { createAuthMiddleware } from 'better-auth/api';
 import { type AccessControl, admin, openAPI } from 'better-auth/plugins';
 import type { Kysely } from 'kysely';
 
-import { Database } from '@card-games/database';
+import { Database } from '@card-hub/database';
 
 import { roles } from './roles';
 import { accessControl } from './statements';

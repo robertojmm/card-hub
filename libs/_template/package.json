@@ -1,5 +1,5 @@
 {
-  "name": "@card-games/_template",
+  "name": "@card-hub/_template",
   "private": true,
   "version": "0.1.0",
   "main": "./dist/index.js",
@@ -9,7 +9,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
-    "@card-games/custom-types": "workspace:*",
+    "@card-hub/custom-types": "workspace:*",
     "typescript": "catalog:"
   }
 }

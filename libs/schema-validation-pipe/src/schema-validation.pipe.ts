@@ -1,7 +1,7 @@
 import { BadRequestException, type PipeTransform } from '@nestjs/common';
 import type { Static, TSchema } from '@sinclair/typebox';
 
-import type { Schema } from '@card-games/schema';
+import type { Schema } from '@card-hub/schema';
 
 export class SchemaValidationPipe<T extends TSchema> implements PipeTransform<unknown, Static<T>> {
   constructor(private readonly schema: Schema<T>) {}

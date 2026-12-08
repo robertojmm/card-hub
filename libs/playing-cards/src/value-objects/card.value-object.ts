@@ -1,4 +1,4 @@
-import { invariant, ValueObject } from '@card-games/domain-driven-design-domain';
+import { invariant, ValueObject } from '@card-hub/domain-driven-design-domain';
 
 import { Color, Rank, Suit } from '../enums';
 

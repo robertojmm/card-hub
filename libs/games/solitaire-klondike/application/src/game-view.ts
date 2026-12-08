@@ -1,10 +1,6 @@
-import type { Nullish } from '@card-games/custom-types';
-import { Card, type CardPrimitives, type Suit } from '@card-games/playing-cards';
-import type {
-  DrawCount,
-  GameStatus,
-  SolitaireKlondike,
-} from '@card-games/solitaire-klondike-domain';
+import type { Nullish } from '@card-hub/custom-types';
+import { Card, type CardPrimitives, type Suit } from '@card-hub/playing-cards';
+import type { DrawCount, GameStatus, SolitaireKlondike } from '@card-hub/solitaire-klondike-domain';
 
 export interface CardView extends CardPrimitives {
   id: string;

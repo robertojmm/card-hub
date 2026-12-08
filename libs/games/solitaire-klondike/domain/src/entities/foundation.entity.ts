@@ -1,5 +1,5 @@
-import { Entity, invariant } from '@card-games/domain-driven-design-domain';
-import { Card, type CardPrimitives, Rank, type Suit } from '@card-games/playing-cards';
+import { Entity, invariant } from '@card-hub/domain-driven-design-domain';
+import { Card, type CardPrimitives, Rank, type Suit } from '@card-hub/playing-cards';
 
 import { IllegalMoveException } from '../exceptions';
 import { rankValue } from '../rules';

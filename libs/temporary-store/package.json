@@ -1,5 +1,5 @@
 {
-  "name": "@card-games/temporary-store",
+  "name": "@card-hub/temporary-store",
   "private": true,
   "version": "0.1.0",
   "main": "./dist/index.js",
@@ -15,7 +15,7 @@
     "redis": "catalog:"
   },
   "devDependencies": {
-    "@card-games/custom-types": "workspace:*",
+    "@card-hub/custom-types": "workspace:*",
     "@types/node": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:"

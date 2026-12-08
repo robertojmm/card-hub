@@ -1,7 +1,7 @@
 import { Controller, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 
-import { AuthGuard } from '@card-games/auth';
+import { AuthGuard } from '@card-hub/auth';
 
 import { BaseSolitaireKlondikeController } from './base-solitaire-klondike.controller';
 

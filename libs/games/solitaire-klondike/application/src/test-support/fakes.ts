@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 
-import type { Nullish } from '@card-games/custom-types';
+import type { Nullish } from '@card-hub/custom-types';
 import {
   type Clock,
   DomainEventPublisher,
   UnitOfWork,
-} from '@card-games/domain-driven-design-application';
-import type { DomainEvent } from '@card-games/domain-driven-design-domain';
-import type { PlayerId } from '@card-games/shared-kernel';
+} from '@card-hub/domain-driven-design-application';
+import type { DomainEvent } from '@card-hub/domain-driven-design-domain';
+import type { PlayerId } from '@card-hub/shared-kernel';
 import {
   SolitaireKlondike,
   type SolitaireKlondikePrimitives,
-} from '@card-games/solitaire-klondike-domain';
+} from '@card-hub/solitaire-klondike-domain';
 
 import { SolitaireKlondikeRepository } from '../solitaire-klondike.repository';
 import { NOW } from './games';

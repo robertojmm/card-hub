@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import type { Kysely } from 'kysely';
 
-import type { Database } from '@card-games/database';
-import { ConflictException } from '@card-games/domain-driven-design-application';
-import { Uuid } from '@card-games/domain-driven-design-domain';
-import { KyselyUnitOfWork } from '@card-games/kysely-unit-of-work';
-import { CardFactory } from '@card-games/playing-cards';
-import { PlayerId } from '@card-games/shared-kernel';
-import { SolitaireKlondike } from '@card-games/solitaire-klondike-domain';
+import type { Database } from '@card-hub/database';
+import { ConflictException } from '@card-hub/domain-driven-design-application';
+import { Uuid } from '@card-hub/domain-driven-design-domain';
+import { KyselyUnitOfWork } from '@card-hub/kysely-unit-of-work';
+import { CardFactory } from '@card-hub/playing-cards';
+import { PlayerId } from '@card-hub/shared-kernel';
+import { SolitaireKlondike } from '@card-hub/solitaire-klondike-domain';
 
 import { KyselySolitaireKlondikeRepository } from './kysely-solitaire-klondike.repository';
 import { createDatabase, createPlayer } from './test-support/database';

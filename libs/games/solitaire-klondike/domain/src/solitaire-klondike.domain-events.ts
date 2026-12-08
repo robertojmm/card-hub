@@ -1,5 +1,5 @@
-import { DomainEvent } from '@card-games/domain-driven-design-domain';
-import type { CardPrimitives, Suit } from '@card-games/playing-cards';
+import { DomainEvent } from '@card-hub/domain-driven-design-domain';
+import type { CardPrimitives, Suit } from '@card-hub/playing-cards';
 
 import type { DrawCount } from './solitaire-klondike.game';
 

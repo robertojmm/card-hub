@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { HelloService } from './hello.service.js';
 
-test('HelloService greets from Yomir', () => {
+test('HelloService greets from Card Hub', () => {
   // Arrange
   const config = { version: '1.0.0-test' };
 
@@ -13,5 +13,5 @@ test('HelloService greets from Yomir', () => {
   const result = service.getHello();
 
   // Assert
-  assert.equal(result, `Hello World from Yomir! Actual version: '1.0.0-test'`);
+  assert.equal(result, `Hello World from Card Hub! Actual version: '1.0.0-test'`);
 });

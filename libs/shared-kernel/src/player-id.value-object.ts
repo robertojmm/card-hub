@@ -1,4 +1,4 @@
-import { Uuid } from '@card-games/domain-driven-design-domain';
+import { Uuid } from '@card-hub/domain-driven-design-domain';
 
 export class PlayerId extends Uuid {
   // Keeps TypeScript from accepting any other Uuid as a PlayerId.

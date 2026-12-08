@@ -1,14 +1,14 @@
-import type { Nullish } from '@card-games/custom-types';
-import type { Database } from '@card-games/database';
-import { ConflictException } from '@card-games/domain-driven-design-application';
-import type { KyselyUnitOfWork } from '@card-games/kysely-unit-of-work';
-import type { PlayerId } from '@card-games/shared-kernel';
-import { SolitaireKlondikeRepository } from '@card-games/solitaire-klondike-application';
+import type { Nullish } from '@card-hub/custom-types';
+import type { Database } from '@card-hub/database';
+import { ConflictException } from '@card-hub/domain-driven-design-application';
+import type { KyselyUnitOfWork } from '@card-hub/kysely-unit-of-work';
+import type { PlayerId } from '@card-hub/shared-kernel';
+import { SolitaireKlondikeRepository } from '@card-hub/solitaire-klondike-application';
 import {
   type GameStatus,
   SolitaireKlondike,
   type SolitaireKlondikePrimitives,
-} from '@card-games/solitaire-klondike-domain';
+} from '@card-hub/solitaire-klondike-domain';
 
 const GAME_ID = 'solitaire-klondike';
 const IN_PROGRESS: GameStatus = 'in-progress';

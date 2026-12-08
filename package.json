@@ -1,5 +1,5 @@
 {
-  "name": "card-games",
+  "name": "card-hub",
   "private": true,
   "version": "0.1.0",
   "license": "MIT",
@@ -9,8 +9,8 @@
     "pnpm": ">=10"
   },
   "scripts": {
-    "start:api": "pnpm --filter @card-games/api dev",
-    "start:web": "pnpm --filter @card-games/web dev",
+    "start:api": "pnpm --filter @card-hub/api dev",
+    "start:web": "pnpm --filter @card-hub/web dev",
     "build": "pnpm -r --if-present build",
     "test": "pnpm -r --if-present test",
     "lint": "biome lint .",

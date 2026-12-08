@@ -1,5 +1,5 @@
 {
-  "name": "@card-games/demo-mode",
+  "name": "@card-hub/demo-mode",
   "private": true,
   "version": "0.1.0",
   "main": "./dist/index.js",
@@ -9,7 +9,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@card-games/domain-driven-design-application": "workspace:*",
+    "@card-hub/domain-driven-design-application": "workspace:*",
     "@nestjs/common": "catalog:"
   },
   "devDependencies": {

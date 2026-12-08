@@ -1,4 +1,4 @@
-import { DomainException } from '@card-games/domain-driven-design-domain';
+import { DomainException } from '@card-hub/domain-driven-design-domain';
 
 import type { RandomSource } from '../random-source';
 import type { Card } from '../value-objects/card.value-object';

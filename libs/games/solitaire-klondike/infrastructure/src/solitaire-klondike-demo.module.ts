@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 
-import { DemoModeModule } from '@card-games/demo-mode';
-import { SolitaireKlondikeRepository } from '@card-games/solitaire-klondike-application';
-import { SystemClockModule } from '@card-games/system-clock';
-import { TemporaryStore } from '@card-games/temporary-store';
+import { DemoModeModule } from '@card-hub/demo-mode';
+import { SolitaireKlondikeRepository } from '@card-hub/solitaire-klondike-application';
+import { SystemClockModule } from '@card-hub/system-clock';
+import { TemporaryStore } from '@card-hub/temporary-store';
 
 import { DemoSolitaireKlondikeRepository } from './demo-solitaire-klondike.repository';
 import { SolitaireKlondikeDemoController } from './http/solitaire-klondike-demo.controller';

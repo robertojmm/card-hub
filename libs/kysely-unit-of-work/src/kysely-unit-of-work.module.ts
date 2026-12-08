@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import type { Kysely } from 'kysely';
 
-import { DATABASE_CONNECTION, type Database } from '@card-games/database';
-import { UnitOfWork } from '@card-games/domain-driven-design-application';
+import { DATABASE_CONNECTION, type Database } from '@card-hub/database';
+import { UnitOfWork } from '@card-hub/domain-driven-design-application';
 
 import { KyselyUnitOfWork } from './kysely-unit-of-work';
 

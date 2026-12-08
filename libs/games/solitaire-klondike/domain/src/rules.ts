@@ -1,4 +1,4 @@
-import { type Card, Rank } from '@card-games/playing-cards';
+import { type Card, Rank } from '@card-hub/playing-cards';
 
 /** In Klondike aces are always low. Other games may order ranks differently. */
 const RANK_VALUES: Record<Rank, number> = {

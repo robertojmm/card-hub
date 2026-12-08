@@ -1,5 +1,5 @@
-import { Rank, Suit } from '@card-games/playing-cards';
-import { type GetSchema, Schema } from '@card-games/schema';
+import { Rank, Suit } from '@card-hub/playing-cards';
+import { type GetSchema, Schema } from '@card-hub/schema';
 
 const STRICT = { additionalProperties: false };
 

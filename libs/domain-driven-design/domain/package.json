@@ -1,5 +1,5 @@
 {
-  "name": "@card-games/domain-driven-design-domain",
+  "name": "@card-hub/domain-driven-design-domain",
   "private": true,
   "version": "0.1.0",
   "main": "./dist/index.js",
@@ -13,7 +13,7 @@
     "uuid": "catalog:"
   },
   "devDependencies": {
-    "@card-games/custom-types": "workspace:*",
+    "@card-hub/custom-types": "workspace:*",
     "@types/node": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:"

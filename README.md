@@ -1,4 +1,4 @@
-# Card Games
+# Card Hub
 
 Hub for different card games
 
@@ -22,7 +22,7 @@ pnpm run start:web
 Cards come from [Public Domain Playing Cards](https://github.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards) (CC0).
 
 ## Admin account
-Default admin account uses following credentials. Please make sure to change them: `admin@card-games.com:Admin1234!`
+Default admin account uses following credentials. Please make sure to change them: `admin@card-hub.com:Admin1234!`
 
 ## API Documentation (Swagger)
 Full API documentation can be found here: http://localhost:3000/api/docs
@@ -39,7 +39,7 @@ docker compose up -d
 
 Migrations run automatically during application startup.
 
-To create a future migration, run `pnpm --filter @card-games/database migrate:make  descriptive_name`. The migration files live in `libs/database/src/migrations`.
+To create a future migration, run `pnpm --filter @card-hub/database migrate:make  descriptive_name`. The migration files live in `libs/database/src/migrations`.
 
 ## Demo mode (Redis)
 Guests can play without an account. Their games are never stored in the database: they last for an hour in Redis, whose url is set in the `REDIS_URL` environment variable.

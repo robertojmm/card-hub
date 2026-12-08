@@ -4,7 +4,7 @@ import {
   Clock,
   DomainEventPublisher,
   UnitOfWork,
-} from '@card-games/domain-driven-design-application';
+} from '@card-hub/domain-driven-design-application';
 import {
   AbandonGameUseCase,
   DrawFromStockUseCase,
@@ -17,7 +17,7 @@ import {
   RecycleWasteUseCase,
   SolitaireKlondikeRepository,
   StartGameUseCase,
-} from '@card-games/solitaire-klondike-application';
+} from '@card-hub/solitaire-klondike-application';
 
 const COMMANDS = [
   StartGameUseCase,

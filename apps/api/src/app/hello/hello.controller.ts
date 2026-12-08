@@ -13,7 +13,7 @@ export class HelloController {
 
   @Get()
   @ApiOperation({ summary: 'Greets the user' })
-  @ApiOkResponse({ description: 'Greetings from Yomir', schema: { type: 'string' } })
+  @ApiOkResponse({ description: 'Greetings from Card Hub', schema: { type: 'string' } })
   getHello() {
     return this.helloService.getHello();
   }

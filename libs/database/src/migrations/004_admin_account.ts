@@ -11,7 +11,7 @@ export async function up(db: Kysely<Database>): Promise<void> {
     .values({
       id: ADMIN_USER_ID,
       name: 'admin',
-      email: 'admin@card-games.com',
+      email: 'admin@card-hub.com',
       emailVerified: true,
       role: 'admin',
       createdAt: new Date(),

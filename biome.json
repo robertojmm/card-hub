@@ -27,9 +27,9 @@
           "level": "on",
           "options": {
             "groups": [
-              [":NODE:", ":PACKAGE:", "!@card-games/**"],
+              [":NODE:", ":PACKAGE:", "!@card-hub/**"],
               ":BLANK_LINE:",
-              ["@card-games/**"],
+              ["@card-hub/**"],
               ":BLANK_LINE:",
               [":ALIAS:"],
               ":BLANK_LINE:",

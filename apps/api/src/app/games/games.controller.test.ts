@@ -5,7 +5,7 @@ import { after, before, describe, test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { CamelCasePlugin, Kysely, PGliteDialect } from 'kysely';
 
-import { type Database, runMigrations } from '@card-games/database';
+import { type Database, runMigrations } from '@card-hub/database';
 
 import { GamesController } from './games.controller.js';
 import { GamesResponseSchema } from './games.response.js';

@@ -1,11 +1,11 @@
-import type { Nullish } from '@card-games/custom-types';
-import type { PlayerId } from '@card-games/shared-kernel';
-import { SolitaireKlondikeRepository } from '@card-games/solitaire-klondike-application';
+import type { Nullish } from '@card-hub/custom-types';
+import type { PlayerId } from '@card-hub/shared-kernel';
+import { SolitaireKlondikeRepository } from '@card-hub/solitaire-klondike-application';
 import {
   SolitaireKlondike,
   type SolitaireKlondikePrimitives,
-} from '@card-games/solitaire-klondike-domain';
-import type { TemporaryStore } from '@card-games/temporary-store';
+} from '@card-hub/solitaire-klondike-domain';
+import type { TemporaryStore } from '@card-hub/temporary-store';
 
 const ONE_HOUR = 60 * 60;
 

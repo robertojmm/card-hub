@@ -4,8 +4,8 @@ import { describe, test } from 'node:test';
 import {
   DomainException,
   InvariantViolationException,
-} from '@card-games/domain-driven-design-domain';
-import { CardFactory, Suit } from '@card-games/playing-cards';
+} from '@card-hub/domain-driven-design-domain';
+import { CardFactory, Suit } from '@card-hub/playing-cards';
 
 import { IllegalMoveException } from './exceptions';
 import { type DrawCount, SolitaireKlondike } from './solitaire-klondike.game';

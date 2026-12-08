@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { SolitaireKlondike } from '@card-games/solitaire-klondike-domain';
+import { SolitaireKlondike } from '@card-hub/solitaire-klondike-domain';
 
 import { toGameView } from './game-view';
 import { createGame, STARTED_AT } from './test-support/games';

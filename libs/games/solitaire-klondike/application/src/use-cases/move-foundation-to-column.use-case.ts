@@ -1,5 +1,5 @@
-import type { Suit } from '@card-games/playing-cards';
-import type { SolitaireKlondike } from '@card-games/solitaire-klondike-domain';
+import type { Suit } from '@card-hub/playing-cards';
+import type { SolitaireKlondike } from '@card-hub/solitaire-klondike-domain';
 
 import { type GameActionInput, GameActionUseCase } from './game-action.use-case';
 

@@ -2,16 +2,16 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { Logger } from '@nestjs/common';
 
-import type { UnknownAny } from '@card-games/custom-types';
+import type { UnknownAny } from '@card-hub/custom-types';
 import {
   ApplicationException,
   ConflictException,
   NotFoundException,
-} from '@card-games/domain-driven-design-application';
+} from '@card-hub/domain-driven-design-application';
 import {
   DomainException,
   InvariantViolationException,
-} from '@card-games/domain-driven-design-domain';
+} from '@card-hub/domain-driven-design-domain';
 
 import { ExceptionFilter } from './exception.filter.js';
 

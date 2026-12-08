@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { setImmediate } from 'node:timers/promises';
 
-import { DomainEvent } from '@card-games/domain-driven-design-domain';
+import { DomainEvent } from '@card-hub/domain-driven-design-domain';
 
 import { InProcessDomainEventPublisher } from './in-process-domain-event-publisher';
 

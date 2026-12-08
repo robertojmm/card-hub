@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { Suit } from '@card-games/playing-cards';
+import { Suit } from '@card-hub/playing-cards';
 
 import { movePoints, recyclePoints, timeBonus } from './scoring';
 import type { Place } from './solitaire-klondike.domain-events';

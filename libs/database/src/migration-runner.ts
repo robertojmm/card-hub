@@ -2,7 +2,7 @@ import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { inspect } from 'node:util';
-import { UnknownAny } from '@card-games/custom-types';
+import { UnknownAny } from '@card-hub/custom-types';
 import { type Kysely } from 'kysely';
 import { FileMigrationProvider, Migrator } from 'kysely/migration';
 

@@ -1,6 +1,6 @@
-import { Uuid } from '@card-games/domain-driven-design-domain';
-import { CardFactory, Rank, Suit } from '@card-games/playing-cards';
-import { PlayerId } from '@card-games/shared-kernel';
+import { Uuid } from '@card-hub/domain-driven-design-domain';
+import { CardFactory, Rank, Suit } from '@card-hub/playing-cards';
+import { PlayerId } from '@card-hub/shared-kernel';
 
 import {
   type DrawCount,

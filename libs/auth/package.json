@@ -1,5 +1,5 @@
 {
-  "name": "@card-games/auth",
+  "name": "@card-hub/auth",
   "private": true,
   "version": "0.1.0",
   "main": "./dist/index.js",
@@ -9,7 +9,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@card-games/database": "workspace:*",
+    "@card-hub/database": "workspace:*",
 
     "better-auth": "catalog:",
     "kysely": "catalog:",
@@ -19,7 +19,7 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "@card-games/custom-types": "workspace:*",
+    "@card-hub/custom-types": "workspace:*",
     "typescript": "catalog:"
   }
 }

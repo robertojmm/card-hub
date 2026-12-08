@@ -2,8 +2,8 @@ import { Controller, Get, Inject } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Kysely } from 'kysely';
 
-import type { UnknownAny } from '@card-games/custom-types';
-import { DATABASE_CONNECTION, type Database } from '@card-games/database';
+import type { UnknownAny } from '@card-hub/custom-types';
+import { DATABASE_CONNECTION, type Database } from '@card-hub/database';
 
 import { type GamesResponse, GamesResponseSchema } from './games.response.js';
 

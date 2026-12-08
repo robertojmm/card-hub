@@ -3,10 +3,10 @@ import {
   type DomainEventPublisher,
   type UnitOfWork,
   UseCase,
-} from '@card-games/domain-driven-design-application';
-import { CardFactory } from '@card-games/playing-cards';
-import { PlayerId } from '@card-games/shared-kernel';
-import { type DrawCount, SolitaireKlondike } from '@card-games/solitaire-klondike-domain';
+} from '@card-hub/domain-driven-design-application';
+import { CardFactory } from '@card-hub/playing-cards';
+import { PlayerId } from '@card-hub/shared-kernel';
+import { type DrawCount, SolitaireKlondike } from '@card-hub/solitaire-klondike-domain';
 
 import { type GameView, toGameView } from '../game-view';
 import type { SolitaireKlondikeRepository } from '../solitaire-klondike.repository';

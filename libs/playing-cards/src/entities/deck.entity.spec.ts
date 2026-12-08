@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { DomainException } from '@card-games/domain-driven-design-domain';
+import { DomainException } from '@card-hub/domain-driven-design-domain';
 
 import { Rank, Suit } from '../enums';
 import { Card } from '../value-objects';

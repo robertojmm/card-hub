@@ -1,4 +1,4 @@
-import type { SolitaireKlondike } from '@card-games/solitaire-klondike-domain';
+import type { SolitaireKlondike } from '@card-hub/solitaire-klondike-domain';
 
 import { GameActionUseCase } from './game-action.use-case';
 

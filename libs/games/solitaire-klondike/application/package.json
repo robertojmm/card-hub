@@ -1,5 +1,5 @@
 {
-  "name": "@card-games/solitaire-klondike-application",
+  "name": "@card-hub/solitaire-klondike-application",
   "private": true,
   "version": "0.1.0",
   "main": "./dist/index.js",
@@ -10,14 +10,14 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@card-games/domain-driven-design-application": "workspace:*",
-    "@card-games/domain-driven-design-domain": "workspace:*",
-    "@card-games/playing-cards": "workspace:*",
-    "@card-games/shared-kernel": "workspace:*",
-    "@card-games/solitaire-klondike-domain": "workspace:*"
+    "@card-hub/domain-driven-design-application": "workspace:*",
+    "@card-hub/domain-driven-design-domain": "workspace:*",
+    "@card-hub/playing-cards": "workspace:*",
+    "@card-hub/shared-kernel": "workspace:*",
+    "@card-hub/solitaire-klondike-domain": "workspace:*"
   },
   "devDependencies": {
-    "@card-games/custom-types": "workspace:*",
+    "@card-hub/custom-types": "workspace:*",
     "@types/node": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:"

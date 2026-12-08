@@ -1,4 +1,4 @@
-import type { Nullish } from '@card-games/custom-types';
+import type { Nullish } from '@card-hub/custom-types';
 import {
   DynamicModule,
   Inject,

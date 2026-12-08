@@ -1,4 +1,4 @@
-import { DomainException, Entity } from '@card-games/domain-driven-design-domain';
+import { DomainException, Entity } from '@card-hub/domain-driven-design-domain';
 
 import type { Card } from '../value-objects/card.value-object';
 

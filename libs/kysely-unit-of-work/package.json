@@ -1,5 +1,5 @@
 {
-  "name": "@card-games/kysely-unit-of-work",
+  "name": "@card-hub/kysely-unit-of-work",
   "private": true,
   "version": "0.1.0",
   "main": "./dist/index.js",
@@ -10,8 +10,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@card-games/database": "workspace:*",
-    "@card-games/domain-driven-design-application": "workspace:*",
+    "@card-hub/database": "workspace:*",
+    "@card-hub/domain-driven-design-application": "workspace:*",
     "@nestjs/common": "catalog:",
     "kysely": "catalog:"
   },

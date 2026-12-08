@@ -1,4 +1,4 @@
-import { DATABASE_CONNECTION, Database } from '@card-games/database';
+import { DATABASE_CONNECTION, Database } from '@card-hub/database';
 import { DynamicModule } from '@nestjs/common';
 import type { Kysely } from 'kysely';
 

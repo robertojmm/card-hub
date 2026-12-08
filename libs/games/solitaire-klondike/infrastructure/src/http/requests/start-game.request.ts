@@ -1,4 +1,4 @@
-import { type GetSchema, Schema } from '@card-games/schema';
+import { type GetSchema, Schema } from '@card-hub/schema';
 
 export const StartGameRequestSchema = Schema.create(Type =>
   Type.Object(

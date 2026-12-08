@@ -1,4 +1,4 @@
-import { DomainEventPublisher } from '@card-games/domain-driven-design-application';
+import { DomainEventPublisher } from '@card-hub/domain-driven-design-application';
 
 /** Nobody has to know about demo games, so it publishes nothing. */
 export class DemoDomainEventPublisher extends DomainEventPublisher {

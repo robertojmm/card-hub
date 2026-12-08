@@ -7,16 +7,16 @@ import type { NestApplication } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { CamelCasePlugin, Kysely, PGliteDialect, sql } from 'kysely';
 
-import type { UnknownAny } from '@card-games/custom-types';
-import { DATABASE_CONNECTION, type Database } from '@card-games/database';
-import { GameResponseSchema } from '@card-games/solitaire-klondike-infrastructure';
+import type { UnknownAny } from '@card-hub/custom-types';
+import { DATABASE_CONNECTION, type Database } from '@card-hub/database';
+import { GameResponseSchema } from '@card-hub/solitaire-klondike-infrastructure';
 
 import { configureApp } from '../configure-app.js';
 import { AppModule } from './app.module.js';
 
 const BACKEND_URL = 'http://localhost:3000';
-const ADMIN = { email: 'admin@card-games.com', password: 'Admin1234!' };
-const ANOTHER = { email: 'another@card-games.com', password: 'Another1234!', name: 'another' };
+const ADMIN = { email: 'admin@card-hub.com', password: 'Admin1234!' };
+const ANOTHER = { email: 'another@card-hub.com', password: 'Another1234!', name: 'another' };
 
 describe('Solitaire Klondike API', () => {
   let app: NestApplication;

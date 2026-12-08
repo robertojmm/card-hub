@@ -1,4 +1,4 @@
-import { type GetSchema, Schema } from '@card-games/schema';
+import { type GetSchema, Schema } from '@card-hub/schema';
 
 const STRICT = { additionalProperties: false };
 

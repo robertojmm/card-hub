@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { PlayerId } from '@card-games/shared-kernel';
+import { PlayerId } from '@card-hub/shared-kernel';
 
 import { createContext } from '../test-support/fakes';
 import { createGame, NOW, PLAYER_ID } from '../test-support/games';

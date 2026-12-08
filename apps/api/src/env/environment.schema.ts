@@ -1,4 +1,4 @@
-import { GetSchema, Schema } from '@card-games/schema';
+import { GetSchema, Schema } from '@card-hub/schema';
 import { Type } from '@sinclair/typebox';
 
 const WellKnownSchemas = {

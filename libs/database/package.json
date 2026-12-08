@@ -1,5 +1,5 @@
 {
-  "name": "@card-games/database",
+  "name": "@card-hub/database",
   "private": true,
   "version": "0.1.0",
   "main": "./dist/index.js",
@@ -10,7 +10,7 @@
     "migrate:make": "tsx src/make-migration.ts"
   },
   "dependencies": {
-    "@card-games/custom-types": "workspace:*",
+    "@card-hub/custom-types": "workspace:*",
     "@nestjs/common": "catalog:",
     "kysely": "catalog:",
     "pg": "catalog:"

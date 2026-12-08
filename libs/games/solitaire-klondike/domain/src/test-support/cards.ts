@@ -1,4 +1,4 @@
-import { Card, type CardPrimitives, type Rank, Suit } from '@card-games/playing-cards';
+import { Card, type CardPrimitives, type Rank, Suit } from '@card-hub/playing-cards';
 
 const SUITS: Record<string, Suit> = {
   S: Suit.Spades,

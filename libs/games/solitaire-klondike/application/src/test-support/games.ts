@@ -1,7 +1,7 @@
-import { Uuid } from '@card-games/domain-driven-design-domain';
-import { Card, CardFactory, type Rank, Suit } from '@card-games/playing-cards';
-import { PlayerId } from '@card-games/shared-kernel';
-import type { SolitaireKlondikePrimitives } from '@card-games/solitaire-klondike-domain';
+import { Uuid } from '@card-hub/domain-driven-design-domain';
+import { Card, CardFactory, type Rank, Suit } from '@card-hub/playing-cards';
+import { PlayerId } from '@card-hub/shared-kernel';
+import type { SolitaireKlondikePrimitives } from '@card-hub/solitaire-klondike-domain';
 
 export const STARTED_AT = new Date('2026-01-01T10:00:00.000Z');
 export const NOW = new Date('2026-01-01T10:05:00.000Z');

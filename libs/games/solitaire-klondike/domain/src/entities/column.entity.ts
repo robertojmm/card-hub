@@ -1,6 +1,6 @@
-import type { Nullish } from '@card-games/custom-types';
-import { Entity, invariant } from '@card-games/domain-driven-design-domain';
-import { Card, type CardPrimitives, Rank } from '@card-games/playing-cards';
+import type { Nullish } from '@card-hub/custom-types';
+import { Entity, invariant } from '@card-hub/domain-driven-design-domain';
+import { Card, type CardPrimitives, Rank } from '@card-hub/playing-cards';
 
 import { IllegalMoveException } from '../exceptions';
 import { canFollowInColumn, isColumnSequence } from '../rules';

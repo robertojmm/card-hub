@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { Kysely, Transaction } from 'kysely';
 
-import { UnitOfWork } from '@card-games/domain-driven-design-application';
+import { UnitOfWork } from '@card-hub/domain-driven-design-application';
 
 export class KyselyUnitOfWork<Database> extends UnitOfWork {
   readonly #transaction = new AsyncLocalStorage<Transaction<Database>>();

@@ -1,5 +1,5 @@
 {
-  "name": "@card-games/in-process-domain-event-publisher",
+  "name": "@card-hub/in-process-domain-event-publisher",
   "private": true,
   "version": "0.1.0",
   "main": "./dist/index.js",
@@ -10,12 +10,12 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@card-games/domain-driven-design-application": "workspace:*",
-    "@card-games/domain-driven-design-domain": "workspace:*",
+    "@card-hub/domain-driven-design-application": "workspace:*",
+    "@card-hub/domain-driven-design-domain": "workspace:*",
     "@nestjs/common": "catalog:"
   },
   "devDependencies": {
-    "@card-games/custom-types": "workspace:*",
+    "@card-hub/custom-types": "workspace:*",
     "@types/node": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:"

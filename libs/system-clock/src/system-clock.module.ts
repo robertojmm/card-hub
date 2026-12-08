@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 
-import { Clock } from '@card-games/domain-driven-design-application';
+import { Clock } from '@card-hub/domain-driven-design-application';
 
 import { SystemClock } from './system-clock';
 

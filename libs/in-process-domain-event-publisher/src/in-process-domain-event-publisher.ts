@@ -1,6 +1,6 @@
-import type { UnknownAny } from '@card-games/custom-types';
-import { DomainEventPublisher } from '@card-games/domain-driven-design-application';
-import type { DomainEvent } from '@card-games/domain-driven-design-domain';
+import type { UnknownAny } from '@card-hub/custom-types';
+import { DomainEventPublisher } from '@card-hub/domain-driven-design-application';
+import type { DomainEvent } from '@card-hub/domain-driven-design-domain';
 
 type DomainEventClass<Event extends DomainEvent> = abstract new (...args: UnknownAny[]) => Event;
 

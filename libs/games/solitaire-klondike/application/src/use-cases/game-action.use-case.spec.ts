@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { NotFoundException } from '@card-games/domain-driven-design-application';
-import { InvariantViolationException } from '@card-games/domain-driven-design-domain';
-import { Suit } from '@card-games/playing-cards';
-import { PlayerId } from '@card-games/shared-kernel';
-import { IllegalMoveException } from '@card-games/solitaire-klondike-domain';
+import { NotFoundException } from '@card-hub/domain-driven-design-application';
+import { InvariantViolationException } from '@card-hub/domain-driven-design-domain';
+import { Suit } from '@card-hub/playing-cards';
+import { PlayerId } from '@card-hub/shared-kernel';
+import { IllegalMoveException } from '@card-hub/solitaire-klondike-domain';
 
 import type { GameView } from '../game-view';
 import { createContext } from '../test-support/fakes';

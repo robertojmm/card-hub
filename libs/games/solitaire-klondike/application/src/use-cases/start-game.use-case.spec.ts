@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { InvariantViolationException } from '@card-games/domain-driven-design-domain';
-import { PlayerId } from '@card-games/shared-kernel';
-import type { DrawCount } from '@card-games/solitaire-klondike-domain';
+import { InvariantViolationException } from '@card-hub/domain-driven-design-domain';
+import { PlayerId } from '@card-hub/shared-kernel';
+import type { DrawCount } from '@card-hub/solitaire-klondike-domain';
 
 import { createContext } from '../test-support/fakes';
 import { createGame, NOW, PLAYER_ID } from '../test-support/games';
