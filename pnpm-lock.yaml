@@ -310,6 +310,56 @@ importers:
         specifier: 'catalog:'
         version: 5.9.3
 
+  libs/in-process-domain-event-publisher:
+    dependencies:
+      '@card-games/domain-driven-design-application':
+        specifier: workspace:*
+        version: link:../domain-driven-design/application
+      '@card-games/domain-driven-design-domain':
+        specifier: workspace:*
+        version: link:../domain-driven-design/domain
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
+    devDependencies:
+      '@card-games/custom-types':
+        specifier: workspace:*
+        version: link:../custom-types
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.0.0
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
+  libs/kysely-unit-of-work:
+    dependencies:
+      '@card-games/database':
+        specifier: workspace:*
+        version: link:../database
+      '@card-games/domain-driven-design-application':
+        specifier: workspace:*
+        version: link:../domain-driven-design/application
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      kysely:
+        specifier: 'catalog:'
+        version: 0.29.6
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.0.0
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
   libs/playing-cards:
     dependencies:
       '@card-games/domain-driven-design-domain':
@@ -351,6 +401,25 @@ importers:
       '@card-games/custom-types':
         specifier: workspace:*
         version: link:../custom-types
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.0.0
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
+  libs/system-clock:
+    dependencies:
+      '@card-games/domain-driven-design-application':
+        specifier: workspace:*
+        version: link:../domain-driven-design/application
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
+    devDependencies:
       '@types/node':
         specifier: 'catalog:'
         version: 24.0.0
