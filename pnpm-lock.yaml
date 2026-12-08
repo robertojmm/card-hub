@@ -9,6 +9,9 @@ catalogs:
     '@biomejs/biome':
       specifier: 2.5.15
       version: 2.5.15
+    '@electric-sql/pglite':
+      specifier: 0.6.2
+      version: 0.6.2
     '@nestjs/common':
       specifier: 12.1.3
       version: 12.1.3
@@ -310,6 +313,82 @@ importers:
         specifier: 'catalog:'
         version: 5.9.3
 
+  libs/games/solitaire-klondike/infrastructure:
+    dependencies:
+      '@card-games/auth':
+        specifier: workspace:*
+        version: link:../../../auth
+      '@card-games/database':
+        specifier: workspace:*
+        version: link:../../../database
+      '@card-games/domain-driven-design-application':
+        specifier: workspace:*
+        version: link:../../../domain-driven-design/application
+      '@card-games/in-process-domain-event-publisher':
+        specifier: workspace:*
+        version: link:../../../in-process-domain-event-publisher
+      '@card-games/kysely-unit-of-work':
+        specifier: workspace:*
+        version: link:../../../kysely-unit-of-work
+      '@card-games/playing-cards':
+        specifier: workspace:*
+        version: link:../../../playing-cards
+      '@card-games/schema':
+        specifier: workspace:*
+        version: link:../../../schema
+      '@card-games/schema-validation-pipe':
+        specifier: workspace:*
+        version: link:../../../schema-validation-pipe
+      '@card-games/shared-kernel':
+        specifier: workspace:*
+        version: link:../../../shared-kernel
+      '@card-games/solitaire-klondike-application':
+        specifier: workspace:*
+        version: link:../application
+      '@card-games/solitaire-klondike-domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@card-games/system-clock':
+        specifier: workspace:*
+        version: link:../../../system-clock
+      '@nestjs/common':
+        specifier: 'catalog:'
+        version: 12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@nestjs/swagger':
+        specifier: 'catalog:'
+        version: 12.0.2(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.1.3)(reflect-metadata@0.2.2)(typescript@5.9.3)
+      kysely:
+        specifier: 'catalog:'
+        version: 0.29.6
+    devDependencies:
+      '@card-games/custom-types':
+        specifier: workspace:*
+        version: link:../../../custom-types
+      '@card-games/domain-driven-design-domain':
+        specifier: workspace:*
+        version: link:../../../domain-driven-design/domain
+      '@electric-sql/pglite':
+        specifier: 'catalog:'
+        version: 0.6.2
+      '@nestjs/core':
+        specifier: 'catalog:'
+        version: 12.1.3(@nestjs/common@12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@12.1.3)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.0.0
+      reflect-metadata:
+        specifier: 'catalog:'
+        version: 0.2.2
+      rxjs:
+        specifier: 'catalog:'
+        version: 7.8.2
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
   libs/in-process-domain-event-publisher:
     dependencies:
       '@card-games/domain-driven-design-application':
@@ -589,6 +668,9 @@ packages:
 
   '@borewit/text-codec@0.2.2':
     resolution: {integrity: sha512-DDaRehssg1aNrH4+2hnj1B7vnUGEjU6OIlyRdkMd0aUdIUvKXrJfXsy8LVtXAy7DRvYVluWbMspsRhz2lcW0mQ==}
+
+  '@electric-sql/pglite@0.6.2':
+    resolution: {integrity: sha512-YsK+TkngVxQ203VMfHSJYiIYMkHsLVVSRvzxead0DC9EiMePMNUZ701kloy1iPdsUtLXo+UPorguqfC5UKTn2Q==}
 
   '@esbuild/aix-ppc64@0.28.2':
     resolution: {integrity: sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==}
@@ -1719,6 +1801,8 @@ snapshots:
     optional: true
 
   '@borewit/text-codec@0.2.2': {}
+
+  '@electric-sql/pglite@0.6.2': {}
 
   '@esbuild/aix-ppc64@0.28.2':
     optional: true

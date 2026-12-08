@@ -1,0 +1,40 @@
+{
+  "name": "@card-games/solitaire-klondike-infrastructure",
+  "private": true,
+  "version": "0.1.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "tsx --test \"src/**/*.spec.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@card-games/auth": "workspace:*",
+    "@card-games/database": "workspace:*",
+    "@card-games/domain-driven-design-application": "workspace:*",
+    "@card-games/in-process-domain-event-publisher": "workspace:*",
+    "@card-games/kysely-unit-of-work": "workspace:*",
+    "@card-games/playing-cards": "workspace:*",
+    "@card-games/schema": "workspace:*",
+    "@card-games/schema-validation-pipe": "workspace:*",
+    "@card-games/shared-kernel": "workspace:*",
+    "@card-games/solitaire-klondike-application": "workspace:*",
+    "@card-games/solitaire-klondike-domain": "workspace:*",
+    "@card-games/system-clock": "workspace:*",
+    "@nestjs/common": "catalog:",
+    "@nestjs/swagger": "catalog:",
+    "kysely": "catalog:"
+  },
+  "devDependencies": {
+    "@card-games/custom-types": "workspace:*",
+    "@card-games/domain-driven-design-domain": "workspace:*",
+    "@electric-sql/pglite": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@types/node": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}

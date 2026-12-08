@@ -1,0 +1,38 @@
+import { Rank, Suit } from '@card-games/playing-cards';
+import { type GetSchema, Schema } from '@card-games/schema';
+
+const STRICT = { additionalProperties: false };
+
+export const GameResponseSchema = Schema.create(Type => {
+  const Card = Type.Object(
+    { id: Type.String(), rank: Type.Enum(Rank), suit: Type.Enum(Suit) },
+    STRICT,
+  );
+  const Column = Type.Object(
+    { faceDownCount: Type.Integer({ minimum: 0 }), faceUp: Type.Array(Card) },
+    STRICT,
+  );
+  const Foundation = Type.Object({ suit: Type.Enum(Suit), cards: Type.Array(Card) }, STRICT);
+
+  return Type.Object(
+    {
+      id: Type.String(),
+      status: Type.Union([
+        Type.Literal('in-progress'),
+        Type.Literal('won'),
+        Type.Literal('abandoned'),
+      ]),
+      score: Type.Integer(),
+      drawCount: Type.Union([Type.Literal(1), Type.Literal(3)]),
+      startedAt: Type.String(),
+      finishedAt: Type.Optional(Type.String()),
+      stockCount: Type.Integer({ minimum: 0 }),
+      waste: Type.Array(Card),
+      columns: Type.Array(Column, { minItems: 7, maxItems: 7 }),
+      foundations: Type.Array(Foundation, { minItems: 4, maxItems: 4 }),
+    },
+    STRICT,
+  );
+});
+
+export type GameResponse = GetSchema<typeof GameResponseSchema>;
