@@ -13,6 +13,19 @@
     "sourceMap": true,
     "baseUrl": ".",
     "paths": {
+      "@card-games/domain-driven-design-application": [
+        "libs/domain-driven-design/application/src/index.ts"
+      ],
+      "@card-games/domain-driven-design-domain": ["libs/domain-driven-design/domain/src/index.ts"],
+      "@card-games/solitaire-klondike-application": [
+        "libs/games/solitaire-klondike/application/src/index.ts"
+      ],
+      "@card-games/solitaire-klondike-domain": [
+        "libs/games/solitaire-klondike/domain/src/index.ts"
+      ],
+      "@card-games/solitaire-klondike-infrastructure": [
+        "libs/games/solitaire-klondike/infrastructure/src/index.ts"
+      ],
       "@card-games/*": ["libs/*/src/index.ts"]
     }
   }
