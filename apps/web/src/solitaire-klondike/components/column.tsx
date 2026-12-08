@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 
+import { CardBack } from '../../playing-cards/card-image';
 import type { Game } from '../types';
-import { CardBack } from './card-image';
 import { DraggableCard } from './draggable-card';
 import { DropArea } from './drop-area';
 import { FACE_DOWN_GAP, FACE_UP_GAP, overlap } from './overlap';

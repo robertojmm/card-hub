@@ -1,4 +1,5 @@
-import type { Card, Game, Move, MoveSource } from './types';
+import type { Card } from '../playing-cards/types';
+import type { Game, Move, MoveSource } from './types';
 
 /** Moves the cards without checking the rules, to show the move while the API decides. */
 export function applyMove(game: Game, { from, to, amount }: Move): Game {

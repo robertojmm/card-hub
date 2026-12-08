@@ -1,14 +1,6 @@
-export type Suit = 'spades' | 'hearts' | 'diamonds' | 'clubs';
-
-export type Rank = 'A' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'J' | 'Q' | 'K';
+import type { Card, Suit } from '../playing-cards/types';
 
 export type DrawCount = 1 | 3;
-
-export interface Card {
-  id: string;
-  rank: Rank;
-  suit: Suit;
-}
 
 /** In every pile, the last card is the one on top. */
 export interface Game {

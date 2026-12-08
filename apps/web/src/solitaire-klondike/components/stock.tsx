@@ -1,5 +1,5 @@
+import { CardBack } from '../../playing-cards/card-image';
 import type { Game } from '../types';
-import { CardBack } from './card-image';
 import { Slot } from './slot';
 
 interface StockProps {

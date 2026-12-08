@@ -12,8 +12,9 @@ import {
 } from '@dnd-kit/core';
 import { useState } from 'react';
 
-import type { Card, Game, Move, MoveSource, MoveTarget } from '../types';
-import { CardImage } from './card-image';
+import { CardImage } from '../../playing-cards/card-image';
+import type { Card } from '../../playing-cards/types';
+import type { Game, Move, MoveSource, MoveTarget } from '../types';
 import { Column } from './column';
 import type { DragData } from './draggable-card';
 import { Foundation } from './foundation';

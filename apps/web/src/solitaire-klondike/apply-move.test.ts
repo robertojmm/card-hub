@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
+import type { Card, Rank, Suit } from '../playing-cards/types';
 import { applyMove } from './apply-move';
-import type { Card, Game, Rank, Suit } from './types';
+import type { Game } from './types';
 
 const card = (rank: Rank, suit: Suit): Card => ({ id: `${rank}-${suit}`, rank, suit });
 const ids = (cards: Card[]) => cards.map(({ id }) => id);

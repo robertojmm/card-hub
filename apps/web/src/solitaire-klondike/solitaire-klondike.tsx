@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
+import { preloadCards } from '../playing-cards/card-image';
 import { Board } from './components/board';
-import { preloadCards } from './components/card-image';
 import { Dialog } from './components/dialog';
 import { DrawCountPicker } from './components/draw-count-picker';
 import { Toast } from './components/toast';

@@ -1,4 +1,4 @@
-import type { Card, Rank, Suit } from '../types';
+import type { Card, Rank, Suit } from './types';
 
 const SUITS: Record<Suit, string> = {
   spades: 'picas',

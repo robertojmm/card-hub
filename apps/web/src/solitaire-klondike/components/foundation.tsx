@@ -1,5 +1,6 @@
-import type { Game, Suit } from '../types';
-import { CardImage } from './card-image';
+import { CardImage } from '../../playing-cards/card-image';
+import type { Suit } from '../../playing-cards/types';
+import type { Game } from '../types';
 import { DraggableCard } from './draggable-card';
 import { DropArea } from './drop-area';
 import { Slot } from './slot';

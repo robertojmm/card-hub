@@ -1,5 +1,5 @@
+import { CardImage } from '../../playing-cards/card-image';
 import type { Game } from '../types';
-import { CardImage } from './card-image';
 import { DraggableCard } from './draggable-card';
 import { Slot } from './slot';
 

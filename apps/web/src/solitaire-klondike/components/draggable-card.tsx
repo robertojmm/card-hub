@@ -1,8 +1,9 @@
 import { useDndContext, useDraggable } from '@dnd-kit/core';
 import type { CSSProperties } from 'react';
 
-import type { Card, MoveSource } from '../types';
-import { CardImage } from './card-image';
+import { CardImage } from '../../playing-cards/card-image';
+import type { Card } from '../../playing-cards/types';
+import type { MoveSource } from '../types';
 
 /** What is being dragged: a card, along with those on top of it. */
 export interface DragData {
