@@ -1,5 +1,6 @@
 import { ColumnType } from 'kysely';
-import { Nullish } from 'libs/custom-types/dist';
+
+import { Nullish } from '@card-hub/custom-types';
 
 export interface AccountTable {
   account: AccountTuple;

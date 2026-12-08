@@ -4,7 +4,7 @@
     "api": {
       "root": "apps/api",
       "framework": "nestjs",
-      "buildCommand": "pnpm --filter \"@card-hub/api...\" build"
+      "buildCommand": "pnpm typecheck"
     },
     "web": {
       "root": "apps/web",
