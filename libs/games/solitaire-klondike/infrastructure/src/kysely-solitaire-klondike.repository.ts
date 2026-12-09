@@ -40,6 +40,7 @@ export class KyselySolitaireKlondikeRepository extends SolitaireKlondikeReposito
     const changes = {
       status: game.status,
       score: primitives.score,
+      restarts: game.restarts,
       finishedAt: primitives.finishedAt ? new Date(primitives.finishedAt) : null,
       state: JSON.stringify(primitives),
     };

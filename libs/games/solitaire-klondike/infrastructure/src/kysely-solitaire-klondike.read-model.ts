@@ -58,7 +58,7 @@ export class KyselySolitaireKlondikeReadModel extends SolitaireKlondikeReadModel
   async finishedGamesOf(playerId: string, limit: number): Promise<FinishedGameSummary[]> {
     const rows = await this.uow.db
       .selectFrom('gameSession')
-      .select(['id', 'mode', 'status', 'score', 'startedAt', 'finishedAt'])
+      .select(['id', 'mode', 'status', 'score', 'restarts', 'startedAt', 'finishedAt'])
       .where('gameId', '=', GAME_ID)
       .where('playerId', '=', playerId)
       .where('status', 'in', FINISHED)
@@ -71,13 +71,15 @@ export class KyselySolitaireKlondikeReadModel extends SolitaireKlondikeReadModel
       drawCount: toDrawCount(row.mode),
       status: row.status as FinishedGameSummary['status'],
       score: row.score,
+      restarts: row.restarts,
       startedAt: row.startedAt.toISOString(),
       finishedAt: (row.finishedAt as Date).toISOString(),
     }));
   }
 
   async bestWins(drawCount: DrawCount, limit: number): Promise<BestWin[]> {
-    // The best game of each player, the earliest among ties.
+    // The best game of each player: among ties, the one started over the fewest times, then the
+    // earliest. Players are ranked the same way.
     const bestOfEachPlayer = this.uow.db
       .selectFrom('gameSession')
       .innerJoin('user', 'user.id', 'gameSession.playerId')
@@ -87,6 +89,7 @@ export class KyselySolitaireKlondikeReadModel extends SolitaireKlondikeReadModel
           'playerName',
         ),
         'gameSession.score',
+        'gameSession.restarts',
         'gameSession.finishedAt',
       ])
       .where('gameSession.gameId', '=', GAME_ID)
@@ -95,12 +98,14 @@ export class KyselySolitaireKlondikeReadModel extends SolitaireKlondikeReadModel
       .where(eb => eb.or([eb('user.banned', 'is', null), eb('user.banned', '=', false)]))
       .orderBy('gameSession.playerId')
       .orderBy('gameSession.score', 'desc')
+      .orderBy('gameSession.restarts', 'asc')
       .orderBy('gameSession.finishedAt', 'asc');
 
     const rows = await this.uow.db
       .selectFrom(bestOfEachPlayer.as('best'))
       .selectAll()
       .orderBy('score', 'desc')
+      .orderBy('restarts', 'asc')
       .orderBy('finishedAt', 'asc')
       .limit(limit)
       .execute();
@@ -108,6 +113,7 @@ export class KyselySolitaireKlondikeReadModel extends SolitaireKlondikeReadModel
     return rows.map(row => ({
       playerName: row.playerName,
       score: row.score,
+      restarts: row.restarts,
       wonAt: (row.finishedAt as Date).toISOString(),
     }));
   }

@@ -21,6 +21,7 @@ interface GameSetup {
   minutes?: number;
   /** When it started, in minutes after START. */
   startsAfter?: number;
+  restarts?: number;
 }
 
 describe('KyselySolitaireKlondikeReadModel', () => {
@@ -39,6 +40,7 @@ describe('KyselySolitaireKlondikeReadModel', () => {
         mode: `draw-${setup.drawCount ?? 1}`,
         status: setup.status,
         score: setup.score,
+        restarts: setup.restarts,
         startedAt,
         finishedAt:
           setup.status === 'in-progress'
@@ -90,16 +92,17 @@ describe('KyselySolitaireKlondikeReadModel', () => {
     const player = await createPlayer(db);
     await addGame(player, { status: 'won', score: 600, startsAfter: 0 });
     await addGame(player, { status: 'abandoned', score: 100, startsAfter: 10, drawCount: 3 });
-    await addGame(player, { status: 'won', score: 700, startsAfter: 20 });
+    await addGame(player, { status: 'won', score: 700, startsAfter: 20, restarts: 2 });
     await addGame(player, { status: 'in-progress', score: 0, startsAfter: 30 });
 
     const games = await readModel.finishedGamesOf(player.toPrimitives(), 2);
 
     assert.deepEqual(
-      games.map(({ drawCount, status, score, startedAt, finishedAt }) => ({
+      games.map(({ drawCount, status, score, restarts, startedAt, finishedAt }) => ({
         drawCount,
         status,
         score,
+        restarts,
         startedAt,
         finishedAt,
       })),
@@ -108,6 +111,7 @@ describe('KyselySolitaireKlondikeReadModel', () => {
           drawCount: 1,
           status: 'won',
           score: 700,
+          restarts: 2,
           startedAt: minutesAfterStart(20).toISOString(),
           finishedAt: minutesAfterStart(25).toISOString(),
         },
@@ -115,6 +119,7 @@ describe('KyselySolitaireKlondikeReadModel', () => {
           drawCount: 3,
           status: 'abandoned',
           score: 100,
+          restarts: 0,
           startedAt: minutesAfterStart(10).toISOString(),
           finishedAt: minutesAfterStart(15).toISOString(),
         },
@@ -140,12 +145,34 @@ describe('KyselySolitaireKlondikeReadModel', () => {
       .execute();
 
     assert.deepEqual(await readModel.bestWins(3, 10), [
-      { playerName: 'Bea', score: 950, wonAt: minutesAfterStart(15).toISOString() },
-      { playerName: 'Ana', score: 950, wonAt: minutesAfterStart(35).toISOString() },
+      { playerName: 'Bea', score: 950, restarts: 0, wonAt: minutesAfterStart(15).toISOString() },
+      { playerName: 'Ana', score: 950, restarts: 0, wonAt: minutesAfterStart(35).toISOString() },
     ]);
     assert.deepEqual(
       (await readModel.bestWins(3, 1)).map(win => win.playerName),
       ['Bea'],
+    );
+  });
+
+  test('ranks behind, among ties, the wins of games started over', async () => {
+    const dani = await createPlayer(db, 'Dani');
+    const eva = await createPlayer(db, 'Eva');
+    // Dani's earlier best was started over: the later one, which was not, counts instead.
+    await addGame(dani, { status: 'won', score: 700, drawCount: 1, restarts: 1 });
+    await addGame(dani, { status: 'won', score: 700, drawCount: 1, startsAfter: 20 });
+    // Earlier than Dani's, but started over.
+    await addGame(eva, { status: 'won', score: 700, drawCount: 1, startsAfter: 10, restarts: 2 });
+
+    const wins = (await readModel.bestWins(1, 10)).filter(win =>
+      ['Dani', 'Eva'].includes(win.playerName),
+    );
+
+    assert.deepEqual(
+      wins.map(({ playerName, restarts }) => [playerName, restarts]),
+      [
+        ['Dani', 0],
+        ['Eva', 2],
+      ],
     );
   });
 });

@@ -13,6 +13,7 @@ const GAME: FinishedGameSummary = {
   drawCount: 1,
   status: 'won',
   score: 700,
+  restarts: 0,
   startedAt: '2026-01-01T10:00:00.000Z',
   finishedAt: '2026-01-01T10:05:00.000Z',
 };

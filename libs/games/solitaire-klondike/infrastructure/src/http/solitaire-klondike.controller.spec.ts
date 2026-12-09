@@ -27,6 +27,7 @@ function setUp() {
     'moveColumnToColumn',
     'moveColumnToFoundation',
     'moveFoundationToColumn',
+    'restartGame',
   ].map(name => ({
     execute: async (input: unknown) => {
       calls.push([name, input]);
@@ -53,12 +54,14 @@ describe('SolitaireKlondikeController', () => {
     await controller.start(player, { drawCount: 3 });
     await controller.draw(player);
     await controller.recycle(player);
+    await controller.restart(player);
     await controller.abandon(player);
 
     assert.deepEqual(calls, [
       ['startGame', { playerId, drawCount: 3 }],
       ['drawFromStock', { playerId }],
       ['recycleWaste', { playerId }],
+      ['restartGame', { playerId }],
       ['abandonGame', { playerId }],
     ]);
   });

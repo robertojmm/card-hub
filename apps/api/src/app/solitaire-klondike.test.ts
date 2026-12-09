@@ -83,7 +83,7 @@ describe('Solitaire Klondike API', () => {
     const anonymous = createClient();
 
     assert.equal((await anonymous('GET')).status, 401);
-    for (const path of ['/start', '/abandon', '/draw', '/recycle', '/move']) {
+    for (const path of ['/start', '/abandon', '/draw', '/recycle', '/move', '/restart']) {
       assert.equal((await anonymous('POST', path)).status, 401, path);
     }
   });
@@ -93,7 +93,7 @@ describe('Solitaire Klondike API', () => {
 
     assert.equal(response.status, 404);
     assert.equal(response.body.error, 'NotFoundException');
-    for (const path of ['/abandon', '/draw', '/recycle']) {
+    for (const path of ['/abandon', '/draw', '/recycle', '/restart']) {
       assert.equal((await another('POST', path)).status, 404, path);
     }
   });
@@ -103,6 +103,9 @@ describe('Solitaire Klondike API', () => {
     assert.equal(started.status, 201);
     assert.equal(started.body.status, 'in-progress');
     assert.equal(started.body.drawCount, 1);
+    assert.equal(started.body.restarts, 0);
+    assert.equal(started.body.canRestart, false);
+    assert.ok(!('seed' in started.body));
 
     const drawn = await admin('POST', '/draw');
     assert.equal(drawn.status, 200);

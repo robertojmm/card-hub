@@ -10,7 +10,7 @@ export interface GetLeaderboardInput {
 }
 
 export interface LeaderboardEntry extends BestWin {
-  /** Players with the same score share it. */
+  /** Players with the same score share it, unless one of them had to start the game over. */
   position: number;
 }
 
@@ -23,11 +23,14 @@ export class GetLeaderboardQuery extends Query<GetLeaderboardInput, LeaderboardE
   async execute({ drawCount }: GetLeaderboardInput): Promise<LeaderboardEntry[]> {
     const wins = await this.readModel.bestWins(drawCount, SIZE);
 
+    const tied = (one: BestWin, other: BestWin) =>
+      one.score === other.score && one.restarts === other.restarts;
+
     return wins.map((win, index) => ({
       ...win,
       position:
-        index > 0 && wins[index - 1].score === win.score
-          ? wins.findIndex(other => other.score === win.score) + 1
+        index > 0 && tied(wins[index - 1], win)
+          ? wins.findIndex(other => tied(other, win)) + 1
           : index + 1,
     }));
   }

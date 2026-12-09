@@ -28,6 +28,10 @@ export const PlayerStatsResponseSchema = Schema.create(Type => {
             drawCount: DrawCount,
             status: Type.Union([Type.Literal('won'), Type.Literal('abandoned')]),
             score: Type.Integer(),
+            restarts: Type.Integer({
+              minimum: 0,
+              description: 'How many times the game was started over',
+            }),
             startedAt: Type.String(),
             finishedAt: Type.String(),
           },

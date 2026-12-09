@@ -7,6 +7,7 @@ import * as adminAccount from './004_admin_account';
 import * as userUuid from './005_user_uuid';
 import * as gameSession from './006_game_session';
 import * as usernames from './007_usernames';
+import * as gameSessionRestarts from './008_game_session_restarts';
 
 /** Listed here, rather than read from the disk, because Vercel only deploys the files we import. */
 export const MIGRATIONS: Record<string, Migration> = {
@@ -17,4 +18,5 @@ export const MIGRATIONS: Record<string, Migration> = {
   '005_user_uuid': userUuid,
   '006_game_session': gameSession,
   '007_usernames': usernames,
+  '008_game_session_restarts': gameSessionRestarts,
 };

@@ -5,7 +5,7 @@ import { Suit } from '@card-hub/playing-cards';
 
 import type { SolitaireKlondike } from './solitaire-klondike.game';
 import { cards } from './test-support/cards';
-import { createGame, NOW, STARTED_AT, startGame } from './test-support/game';
+import { createGame, DEAD_END, NOW, STARTED_AT, startGame } from './test-support/game';
 
 const primitives = (codes: string) => cards(codes).map(card => card.toPrimitives());
 
@@ -31,6 +31,17 @@ describe('SolitaireKlondike events', () => {
 
   test('restoring a game is not news', () => {
     assert.ok(!createGame().hasEvents());
+  });
+
+  test('starting over', () => {
+    const game = createGame({ ...DEAD_END, seed: 7, restarts: 1 });
+
+    game.restart(NOW);
+
+    assert.deepEqual(eventsOf(game), [
+      ['game-restarted', { playerId: game.playerId.toPrimitives(), restarts: 2 }],
+    ]);
+    assert.equal(game.getEvents()[0].occurredOn, NOW);
   });
 
   test('drawing from the stock', () => {

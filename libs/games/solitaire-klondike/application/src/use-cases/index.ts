@@ -7,4 +7,5 @@ export * from './move-foundation-to-column.use-case';
 export * from './move-waste-to-column.use-case';
 export * from './move-waste-to-foundation.use-case';
 export * from './recycle-waste.use-case';
+export * from './restart-game.use-case';
 export * from './start-game.use-case';

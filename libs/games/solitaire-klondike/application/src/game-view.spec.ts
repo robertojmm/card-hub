@@ -4,7 +4,7 @@ import { describe, test } from 'node:test';
 import { SolitaireKlondike } from '@card-hub/solitaire-klondike-domain';
 
 import { toGameView } from './game-view';
-import { createGame, STARTED_AT } from './test-support/games';
+import { createDeadEndGame, createGame, STARTED_AT } from './test-support/games';
 
 describe('GameView', () => {
   const primitives = createGame();
@@ -48,6 +48,30 @@ describe('GameView', () => {
       type: 'move',
       move: { from: { type: 'waste' }, to: { type: 'foundation' }, amount: 1 },
     });
+  });
+
+  test('offers to start over only at a dead end, and only if the deal can be repeated', () => {
+    const viewOf = (game: typeof primitives) => toGameView(SolitaireKlondike.fromPrimitives(game));
+
+    assert.equal(viewOf(createGame({ seed: 7 })).canRestart, false);
+    assert.equal(viewOf(createDeadEndGame()).canRestart, true);
+    assert.equal(viewOf(createDeadEndGame({ seed: undefined })).canRestart, false);
+  });
+
+  test('counts how many times the game was started over', () => {
+    assert.equal(view.restarts, 0);
+    assert.equal(
+      toGameView(SolitaireKlondike.fromPrimitives(createDeadEndGame({ restarts: 2 }))).restarts,
+      2,
+    );
+  });
+
+  test('never reveals the seed, which would give the whole deal away', () => {
+    const seed = 1234567;
+    const shown = toGameView(SolitaireKlondike.fromPrimitives(createGame({ seed })));
+
+    assert.ok(!('seed' in shown));
+    assert.ok(!JSON.stringify(shown).includes(String(seed)));
   });
 
   test('never reveals hidden cards', () => {

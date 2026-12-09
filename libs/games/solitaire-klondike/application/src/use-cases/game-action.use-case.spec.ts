@@ -10,7 +10,14 @@ import { IllegalMoveException } from '@card-hub/solitaire-klondike-domain';
 import type { GameView } from '../game-view';
 import { GetGameInProgressQuery } from '../queries';
 import { createContext } from '../test-support/fakes';
-import { createGame, createRecyclableGame, NOW, PLAYER_ID } from '../test-support/games';
+import {
+  createDeadEndGame,
+  createGame,
+  createRecyclableGame,
+  NOW,
+  PLAYER_ID,
+  STARTED_AT,
+} from '../test-support/games';
 import {
   AbandonGameUseCase,
   DrawFromStockUseCase,
@@ -20,6 +27,7 @@ import {
   MoveWasteToColumnUseCase,
   MoveWasteToFoundationUseCase,
   RecycleWasteUseCase,
+  RestartGameUseCase,
 } from '.';
 
 const column = (view: GameView, index: number) =>
@@ -122,6 +130,34 @@ describe('Game actions', () => {
     assert.equal(view.status, 'abandoned');
     assert.equal(view.finishedAt, NOW.toISOString());
     assert.deepEqual(eventPublisher.types, ['game-abandoned']);
+  });
+
+  test('starts the game over at a dead end', async () => {
+    const { dependencies, eventPublisher, input } = setUp(createDeadEndGame({ score: 80 }));
+
+    const view = await new RestartGameUseCase(...dependencies).execute(input);
+
+    assert.equal(view.status, 'in-progress');
+    assert.equal(view.score, 0);
+    assert.equal(view.restarts, 1);
+    assert.equal(view.startedAt, STARTED_AT.toISOString());
+    assert.equal(view.stockCount, 24);
+    assert.deepEqual(
+      view.columns.map(({ faceDownCount }) => faceDownCount),
+      [0, 1, 2, 3, 4, 5, 6],
+    );
+    assert.equal(view.isDeadEnd, false);
+    assert.deepEqual(eventPublisher.types, ['game-restarted']);
+  });
+
+  test('does not start the game over while it can still be won', async () => {
+    const { dependencies, eventPublisher, input } = setUp(createGame({ seed: 7 }));
+
+    await assert.rejects(
+      new RestartGameUseCase(...dependencies).execute(input),
+      IllegalMoveException,
+    );
+    assert.deepEqual(eventPublisher.types, []);
   });
 
   test('saves the game, so that the next move goes on from there', async () => {

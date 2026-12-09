@@ -38,6 +38,13 @@ export const GameResponseSchema = Schema.create(Type => {
       isDeadEnd: Type.Boolean({
         description: 'In progress, but impossible to win whatever the player does',
       }),
+      canRestart: Type.Boolean({
+        description: 'Whether the same cards can be dealt again: only at a dead end',
+      }),
+      restarts: Type.Integer({
+        minimum: 0,
+        description: 'How many times the game was started over',
+      }),
       score: Type.Integer(),
       drawCount: Type.Union([Type.Literal(1), Type.Literal(3)]),
       startedAt: Type.String(),

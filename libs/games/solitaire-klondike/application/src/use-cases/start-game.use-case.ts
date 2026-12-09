@@ -4,7 +4,6 @@ import {
   type UnitOfWork,
   UseCase,
 } from '@card-hub/domain-driven-design-application';
-import { CardFactory } from '@card-hub/playing-cards';
 import { PlayerId } from '@card-hub/shared-kernel';
 import { type DrawCount, SolitaireKlondike } from '@card-hub/solitaire-klondike-domain';
 
@@ -33,7 +32,7 @@ export class StartGameUseCase extends UseCase<StartGameInput, GameView> {
 
       await this.abandonGameInProgress(playerId, now);
 
-      const game = SolitaireKlondike.initializeGame(CardFactory.createStandardDeck(), {
+      const game = SolitaireKlondike.initializeGame({
         playerId,
         now,
         drawCount: input.drawCount,

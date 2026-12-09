@@ -6,7 +6,6 @@ import type { Database } from '@card-hub/database';
 import { ConflictException } from '@card-hub/domain-driven-design-application';
 import { Uuid } from '@card-hub/domain-driven-design-domain';
 import { KyselyUnitOfWork } from '@card-hub/kysely-unit-of-work';
-import { CardFactory } from '@card-hub/playing-cards';
 import { PlayerId } from '@card-hub/shared-kernel';
 import { SolitaireKlondike } from '@card-hub/solitaire-klondike-domain';
 
@@ -17,7 +16,7 @@ const STARTED_AT = new Date('2026-01-01T10:00:00.000Z');
 const FINISHED_AT = new Date('2026-01-01T10:05:00.000Z');
 
 const startGame = (playerId: PlayerId) =>
-  SolitaireKlondike.initializeGame(CardFactory.createStandardDeck(), { playerId, now: new Date() });
+  SolitaireKlondike.initializeGame({ playerId, now: new Date() });
 
 describe('KyselySolitaireKlondikeRepository', () => {
   let db: Kysely<Database>;
@@ -103,7 +102,7 @@ describe('KyselySolitaireKlondikeRepository', () => {
 
   test('keeps the data statistics are drawn from up to date', async () => {
     const playerId = await createPlayer(db);
-    const game = SolitaireKlondike.initializeGame(CardFactory.createStandardDeck(), {
+    const game = SolitaireKlondike.initializeGame({
       playerId,
       now: STARTED_AT,
       drawCount: 3,
@@ -111,7 +110,7 @@ describe('KyselySolitaireKlondikeRepository', () => {
     const findSession = () =>
       db
         .selectFrom('gameSession')
-        .select(['id', 'gameId', 'mode', 'status', 'score', 'startedAt', 'finishedAt'])
+        .select(['id', 'gameId', 'mode', 'status', 'score', 'restarts', 'startedAt', 'finishedAt'])
         .where('playerId', '=', playerId.toPrimitives())
         .executeTakeFirst();
     const session = {
@@ -120,6 +119,7 @@ describe('KyselySolitaireKlondikeRepository', () => {
       mode: 'draw-3',
       status: 'in-progress',
       score: 0,
+      restarts: 0,
       startedAt: STARTED_AT,
       finishedAt: null,
     };
@@ -127,15 +127,20 @@ describe('KyselySolitaireKlondikeRepository', () => {
     await repository.save(game);
     assert.deepEqual(await findSession(), session);
 
-    const scored = SolitaireKlondike.fromPrimitives({ ...game.toPrimitives(), score: 50 });
+    const scored = SolitaireKlondike.fromPrimitives({
+      ...game.toPrimitives(),
+      score: 50,
+      restarts: 2,
+    });
     await repository.save(scored);
-    assert.deepEqual(await findSession(), { ...session, score: 50 });
+    assert.deepEqual(await findSession(), { ...session, score: 50, restarts: 2 });
 
     scored.abandon(FINISHED_AT);
     await repository.save(scored);
     assert.deepEqual(await findSession(), {
       ...session,
       score: 50,
+      restarts: 2,
       status: 'abandoned',
       finishedAt: FINISHED_AT,
     });

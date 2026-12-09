@@ -2,12 +2,15 @@ import type { Nullish } from '@card-hub/custom-types';
 import { DomainException, invariant, Uuid } from '@card-hub/domain-driven-design-domain';
 import {
   Card,
+  CardFactory,
   CardGame,
   type CardPrimitives,
-  type Deck,
+  generateSeed,
+  isSeed,
   Pile,
-  type RandomSource,
+  type Seed,
   Suit,
+  seededRandom,
 } from '@card-hub/playing-cards';
 import { PlayerId } from '@card-hub/shared-kernel';
 
@@ -21,6 +24,7 @@ import {
   CardsMovedDomainEvent,
   CardTurnedOverDomainEvent,
   GameAbandonedDomainEvent,
+  GameRestartedDomainEvent,
   GameStartedDomainEvent,
   GameWonDomainEvent,
   type Place,
@@ -58,26 +62,39 @@ export interface SolitaireKlondikePrimitives {
   stock: CardPrimitives[];
   /** From bottom to top. */
   waste: CardPrimitives[];
+  /**
+   * Fixes the deal, so that the game can be started over. Never shown to the player, who could
+   * otherwise work out every face down card. Games saved before it existed have none.
+   */
+  seed?: Nullish<Seed>;
+  /** How many times the game has been started over. Missing in games saved before it existed. */
+  restarts?: number;
 }
 
-interface SolitaireKlondikeProperties {
-  id: Uuid;
-  playerId: PlayerId;
-  drawCount: DrawCount;
-  score: Score;
-  startedAt: Date;
-  finishedAt: Nullish<Date>;
+interface Deal {
   columns: Column[];
   foundations: Foundation[];
   stock: Pile;
   waste: Pile;
 }
 
+interface SolitaireKlondikeProperties extends Deal {
+  id: Uuid;
+  playerId: PlayerId;
+  drawCount: DrawCount;
+  score: Score;
+  startedAt: Date;
+  finishedAt: Nullish<Date>;
+  seed: Nullish<Seed>;
+  restarts: number;
+}
+
 export interface GameOptions {
   playerId: PlayerId;
   now: Date;
   drawCount?: DrawCount;
-  random?: RandomSource;
+  /** Fixes the deal. A new one nobody can guess by default. */
+  seed?: Seed;
 }
 
 export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
@@ -86,10 +103,12 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
   private readonly startedAt: Date;
   private finishedAt: Nullish<Date>;
   private currentScore: Score;
-  private readonly columns: Column[];
-  private readonly foundations: Foundation[];
-  private readonly stock: Pile;
-  private readonly waste: Pile;
+  private readonly seed: Nullish<Seed>;
+  private timesRestarted: number;
+  private columns: Column[];
+  private foundations: Foundation[];
+  private stock: Pile;
+  private waste: Pile;
 
   private constructor(props: SolitaireKlondikeProperties) {
     super(props.id);
@@ -124,24 +143,30 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
       'A game with all of its foundations complete must have ended',
       props.finishedAt || !props.foundations.every(foundation => foundation.isComplete()),
     );
+    invariant(
+      'A seed must be a whole number from 0 to 2³² − 1',
+      props.seed == null || isSeed(props.seed),
+    );
+    invariant(
+      'A game cannot be started over a negative or fractional number of times',
+      Number.isInteger(props.restarts) && props.restarts >= 0,
+    );
 
     this.playerId = props.playerId;
     this.drawCount = props.drawCount;
     this.startedAt = props.startedAt;
     this.finishedAt = props.finishedAt;
     this.currentScore = props.score;
+    this.seed = props.seed;
+    this.timesRestarted = props.restarts;
     this.columns = props.columns;
     this.foundations = props.foundations;
     this.stock = props.stock;
     this.waste = props.waste;
   }
 
-  static initializeGame(deck: Deck, options: GameOptions): SolitaireKlondike {
-    deck.shuffle(options.random);
-
-    const columns = Array.from({ length: COLUMN_COUNT }, (_, index) =>
-      Column.deal(columnId(index), deck.drawNextCards(index + 1)),
-    );
+  static initializeGame(options: GameOptions): SolitaireKlondike {
+    const seed = options.seed ?? generateSeed();
 
     const game = new SolitaireKlondike({
       id: Uuid.generate(),
@@ -150,10 +175,9 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
       score: new Score(0),
       startedAt: options.now,
       finishedAt: undefined,
-      columns,
-      foundations: Object.values(Suit).map(suit => new Foundation(suit)),
-      stock: new Pile({ id: 'stock', cards: deck.drawNextCards(deck.remainingCards) }),
-      waste: new Pile({ id: 'waste', cards: [] }),
+      seed,
+      restarts: 0,
+      ...deal(seed),
     });
 
     game.apply(
@@ -184,6 +208,8 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
       foundations: primitives.foundations.map(foundation => Foundation.fromPrimitives(foundation)),
       stock: toPile('stock', primitives.stock),
       waste: toPile('waste', primitives.waste),
+      seed: primitives.seed,
+      restarts: primitives.restarts ?? 0,
     });
   }
 
@@ -197,6 +223,16 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
 
   get score(): number {
     return this.currentScore.toPrimitives();
+  }
+
+  /** How many times the game has been started over. */
+  get restarts(): number {
+    return this.timesRestarted;
+  }
+
+  /** Whether {@link restart} is allowed: only at a dead end, and only if the deal can be repeated. */
+  canRestart(): boolean {
+    return this.seed != null && this.isDeadEnd();
   }
 
   /** In progress, but impossible to win whatever the player does. */
@@ -360,6 +396,34 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
     );
   }
 
+  /**
+   * Deals the same cards again, back to no points. The clock keeps running from the first start,
+   * so repeating costs part of the time bonus, and the game is marked as started over.
+   */
+  restart(now: Date): void {
+    this.assertInProgress();
+    this.assertAlreadyStarted(now);
+
+    if (this.seed == null || !this.isDeadEnd()) {
+      throw new IllegalMoveException('The game can only be started over at a dead end');
+    }
+
+    const { columns, foundations, stock, waste } = deal(this.seed);
+    this.columns = columns;
+    this.foundations = foundations;
+    this.stock = stock;
+    this.waste = waste;
+    this.currentScore = new Score(0);
+    this.timesRestarted++;
+    this.apply(
+      new GameRestartedDomainEvent(
+        this.id.toPrimitives(),
+        { playerId: this.playerId.toPrimitives(), restarts: this.timesRestarted },
+        now,
+      ),
+    );
+  }
+
   toPrimitives(): SolitaireKlondikePrimitives {
     return {
       id: this.id.toPrimitives(),
@@ -372,6 +436,8 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
       foundations: this.foundations.map(foundation => foundation.toPrimitives()),
       stock: this.stock.getCards().map(card => card.toPrimitives()),
       waste: this.waste.getCards().map(card => card.toPrimitives()),
+      seed: this.seed,
+      restarts: this.timesRestarted,
     };
   }
 
@@ -487,4 +553,19 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
 
 function columnId(index: number): string {
   return `column-${index}`;
+}
+
+/** The cards of a standard deck shuffled with the seed: always the same for the same seed. */
+function deal(seed: Seed): Deal {
+  const deck = CardFactory.createStandardDeck();
+  deck.shuffle(seededRandom(seed));
+
+  return {
+    columns: Array.from({ length: COLUMN_COUNT }, (_, index) =>
+      Column.deal(columnId(index), deck.drawNextCards(index + 1)),
+    ),
+    foundations: Object.values(Suit).map(suit => new Foundation(suit)),
+    stock: new Pile({ id: 'stock', cards: deck.drawNextCards(deck.remainingCards) }),
+    waste: new Pile({ id: 'waste', cards: [] }),
+  };
 }

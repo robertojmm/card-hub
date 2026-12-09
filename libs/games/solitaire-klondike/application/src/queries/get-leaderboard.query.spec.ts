@@ -4,9 +4,10 @@ import { describe, test } from 'node:test';
 import type { BestWin, SolitaireKlondikeReadModel } from '../solitaire-klondike.read-model';
 import { GetLeaderboardQuery } from './get-leaderboard.query';
 
-const win = (playerName: string, score: number): BestWin => ({
+const win = (playerName: string, score: number, restarts = 0): BestWin => ({
   playerName,
   score,
+  restarts,
   wonAt: '2026-01-01T10:05:00.000Z',
 });
 
@@ -18,7 +19,14 @@ describe('GetLeaderboard', () => {
       finishedGamesOf: async () => [],
       bestWins: async (...args) => {
         asked = args;
-        return [win('ana', 900), win('bea', 800), win('carla', 800), win('dani', 700)];
+        return [
+          win('ana', 900),
+          win('bea', 800),
+          win('carla', 800),
+          win('dani', 800, 1),
+          win('eva', 800, 1),
+          win('fran', 700),
+        ];
       },
     };
 
@@ -31,7 +39,10 @@ describe('GetLeaderboard', () => {
         ['ana', 1],
         ['bea', 2],
         ['carla', 2],
+        // Same score, but they started the game over: behind those who did not.
         ['dani', 4],
+        ['eva', 4],
+        ['fran', 6],
       ],
     );
   });

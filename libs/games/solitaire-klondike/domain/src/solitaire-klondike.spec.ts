@@ -5,11 +5,19 @@ import {
   DomainException,
   InvariantViolationException,
 } from '@card-hub/domain-driven-design-domain';
-import { CardFactory, Suit } from '@card-hub/playing-cards';
+import { Suit, seededRandom } from '@card-hub/playing-cards';
 
 import { IllegalMoveException } from './exceptions';
 import { type DrawCount, type LegalMove, SolitaireKlondike } from './solitaire-klondike.game';
-import { createGame, gamePrimitives, look, NOW, STARTED_AT, startGame } from './test-support/game';
+import {
+  createGame,
+  DEAD_END,
+  gamePrimitives,
+  look,
+  NOW,
+  STARTED_AT,
+  startGame,
+} from './test-support/game';
 
 /** Asserts that the move is rejected and nothing changes. */
 function assertRejected(
@@ -87,24 +95,10 @@ function succeeds(game: SolitaireKlondike, move: LegalMove): boolean {
   }
 }
 
-/** Deterministic random source (mulberry32). */
-function seededRandom(seed: number) {
-  let state = seed;
-
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 describe('SolitaireKlondike', () => {
   describe('initial deal', () => {
     test('deals the columns, leaving the rest in the stock', () => {
-      const deck = CardFactory.createStandardDeck();
-
-      const game = startGame({}, deck);
+      const game = startGame();
 
       const { columns, foundations, stock, waste, drawCount } = game.toPrimitives();
       assert.deepEqual(
@@ -120,26 +114,18 @@ describe('SolitaireKlondike', () => {
       assert.equal(waste.length, 0);
       assert.equal(drawCount, 1);
       assert.equal(game.status, 'in-progress');
-      assert.ok(deck.isEmpty());
+      assert.equal(game.restarts, 0);
     });
 
-    test('depends only on the random source', () => {
-      const deal = (seed: number) =>
-        look(
-          startGame({
-            random: seededRandom(seed),
-          }),
-        );
+    test('depends only on the seed', () => {
+      const deal = (seed: number) => look(startGame({ seed }));
 
       assert.deepEqual(deal(1), deal(1));
       assert.notDeepEqual(deal(1), deal(2));
     });
 
-    test('requires a full deck', () => {
-      const deck = CardFactory.createStandardDeck();
-      deck.drawNextCard();
-
-      assert.throws(() => startGame({}, deck), InvariantViolationException);
+    test('gets a seed nobody can guess when none is given', () => {
+      assert.notDeepEqual(look(startGame()), look(startGame()));
     });
 
     test('gives each game its own identity', () => {
@@ -162,6 +148,15 @@ describe('SolitaireKlondike', () => {
       assert.deepEqual(restored.toPrimitives(), game.toPrimitives());
     });
 
+    test('of games saved before seeds existed restore them, never started over', () => {
+      const { seed: _, restarts: __, ...old } = gamePrimitives();
+
+      const game = SolitaireKlondike.fromPrimitives(old);
+
+      assert.equal(game.restarts, 0);
+      assert.equal(game.toPrimitives().seed, undefined);
+    });
+
     test('are rejected when they do not describe a valid game', () => {
       const valid = gamePrimitives();
       const invalid = {
@@ -179,6 +174,9 @@ describe('SolitaireKlondike', () => {
         'malformed start': { startedAt: 'nope' },
         'malformed end': { finishedAt: 'nope' },
         'ended before starting': { finishedAt: '2025-12-31T10:00:00.000Z' },
+        'fractional seed': { seed: 1.5 },
+        'seed too big': { seed: 2 ** 32 },
+        'negative restarts': { restarts: -1 },
         'complete but not ended': gamePrimitives({
           foundations: { spades: 13, hearts: 13, diamonds: 13, clubs: 13 },
         }),
@@ -498,7 +496,7 @@ describe('SolitaireKlondike', () => {
     test('are exactly the moves the game accepts, all along random games', () => {
       for (const seed of [1, 2, 3, 4, 5]) {
         const random = seededRandom(seed);
-        const game = startGame({ random, drawCount: seed % 2 === 0 ? 3 : 1 });
+        const game = startGame({ seed, drawCount: seed % 2 === 0 ? 3 : 1 });
 
         for (let turn = 0; turn < 60 && game.status === 'in-progress'; turn++) {
           const legal = game.legalMoves();
@@ -600,6 +598,53 @@ describe('SolitaireKlondike', () => {
     });
   });
 
+  describe('restart', () => {
+    test('deals the same cards again, with no points, keeping the clock', () => {
+      const original = look(startGame({ seed: 7 }));
+      const game = createGame({ ...DEAD_END, seed: 7, score: 120 });
+
+      game.restart(NOW);
+
+      assert.deepEqual(look(game), original);
+      assert.equal(game.score, 0);
+      assert.equal(game.restarts, 1);
+      assert.equal(game.status, 'in-progress');
+      assert.equal(game.toPrimitives().startedAt, STARTED_AT.toISOString());
+      assert.equal(game.toPrimitives().seed, 7);
+    });
+
+    test('counts every time', () => {
+      const game = createGame({ ...DEAD_END, seed: 7, restarts: 2 });
+
+      game.restart(NOW);
+
+      assert.equal(game.restarts, 3);
+      assert.equal(SolitaireKlondike.fromPrimitives(game.toPrimitives()).restarts, 3);
+    });
+
+    test('is only possible at a dead end', () => {
+      const game = createGame({ seed: 7 });
+
+      assert.equal(game.canRestart(), false);
+      assertRejected(game, () => game.restart(NOW));
+      assert.equal(createGame({ ...DEAD_END, seed: 7 }).canRestart(), true);
+    });
+
+    test('is not possible without a seed, as in games saved before seeds existed', () => {
+      const game = createGame(DEAD_END);
+
+      assert.equal(game.canRestart(), false);
+      assertRejected(game, () => game.restart(NOW));
+    });
+
+    test('is not possible once the game is over', () => {
+      const game = createGame({ ...DEAD_END, seed: 7, finishedAt: NOW });
+
+      assert.equal(game.canRestart(), false);
+      assertRejected(game, () => game.restart(NOW));
+    });
+  });
+
   describe('abandonment', () => {
     test('ends the game keeping its score', () => {
       const game = createGame({ score: 50 });
@@ -664,10 +709,7 @@ describe('SolitaireKlondike', () => {
       for (let seed = 1; seed <= 20; seed++) {
         const random = seededRandom(seed);
         const upTo = (max: number) => Math.floor(random() * max);
-        const game = startGame({
-          drawCount,
-          random,
-        });
+        const game = startGame({ drawCount, seed });
         const moves = [
           () => game.drawFromStock(),
           () => game.recycleWaste(),

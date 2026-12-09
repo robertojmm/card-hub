@@ -15,6 +15,7 @@ import {
   MoveWasteToColumnUseCase,
   MoveWasteToFoundationUseCase,
   RecycleWasteUseCase,
+  RestartGameUseCase,
   SolitaireKlondikeRepository,
   StartGameUseCase,
 } from '@card-hub/solitaire-klondike-application';
@@ -29,6 +30,7 @@ const WRITE_USE_CASES = [
   MoveColumnToColumnUseCase,
   MoveColumnToFoundationUseCase,
   MoveFoundationToColumnUseCase,
+  RestartGameUseCase,
 ];
 
 export const USE_CASES: Provider[] = [

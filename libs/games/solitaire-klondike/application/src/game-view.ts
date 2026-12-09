@@ -23,12 +23,19 @@ export interface MoveView {
 /** What to do next, for a player who asks. */
 export type HintView = { type: 'move'; move: MoveView } | { type: 'draw' } | { type: 'recycle' };
 
-/** What the player is allowed to see of a game: face down cards are only counted. */
+/**
+ * What the player is allowed to see of a game: face down cards are only counted, and the seed is
+ * never shown, since it gives the whole deal away.
+ */
 export interface GameView {
   id: string;
   status: GameStatus;
   /** In progress, but impossible to win whatever the player does. */
   isDeadEnd: boolean;
+  /** Whether the same cards can be dealt again: only at a dead end. */
+  canRestart: boolean;
+  /** How many times the game has been started over. */
+  restarts: number;
   score: number;
   drawCount: DrawCount;
   startedAt: string;
@@ -45,11 +52,15 @@ export interface GameView {
 
 export function toGameView(game: SolitaireKlondike): GameView {
   const primitives = game.toPrimitives();
+  const isDeadEnd = game.isDeadEnd();
 
   return {
     id: primitives.id,
     status: game.status,
-    isDeadEnd: game.isDeadEnd(),
+    isDeadEnd,
+    // As game.canRestart(), without working out the dead end twice.
+    canRestart: isDeadEnd && primitives.seed != null,
+    restarts: game.restarts,
     score: primitives.score,
     drawCount: primitives.drawCount,
     startedAt: primitives.startedAt,

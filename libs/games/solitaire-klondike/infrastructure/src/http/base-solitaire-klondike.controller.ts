@@ -15,6 +15,7 @@ import {
   MoveWasteToColumnUseCase,
   MoveWasteToFoundationUseCase,
   RecycleWasteUseCase,
+  RestartGameUseCase,
   StartGameUseCase,
 } from '@card-hub/solitaire-klondike-application';
 
@@ -52,6 +53,8 @@ export abstract class BaseSolitaireKlondikeController {
     private readonly moveColumnToFoundation: MoveColumnToFoundationUseCase,
     @Inject(MoveFoundationToColumnUseCase)
     private readonly moveFoundationToColumn: MoveFoundationToColumnUseCase,
+    @Inject(RestartGameUseCase)
+    private readonly restartGame: RestartGameUseCase,
   ) {}
 
   @Get()
@@ -84,6 +87,17 @@ export abstract class BaseSolitaireKlondikeController {
   @ApiOkResponse(GAME_RESPONSE)
   abandon(@CurrentUser() player: Player): Promise<GameResponse> {
     return this.abandonGame.execute({ playerId: player.id });
+  }
+
+  @Post('restart')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Deals the same cards again, once the game in progress has come to a dead end',
+    description: 'Back to no points, while the clock keeps running from the first start',
+  })
+  @ApiOkResponse(GAME_RESPONSE)
+  restart(@CurrentUser() player: Player): Promise<GameResponse> {
+    return this.restartGame.execute({ playerId: player.id });
   }
 
   @Post('draw')
