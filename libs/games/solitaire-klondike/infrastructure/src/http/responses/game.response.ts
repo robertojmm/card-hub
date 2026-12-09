@@ -22,6 +22,9 @@ export const GameResponseSchema = Schema.create(Type => {
         Type.Literal('won'),
         Type.Literal('abandoned'),
       ]),
+      isDeadEnd: Type.Boolean({
+        description: 'In progress, but impossible to win whatever the player does',
+      }),
       score: Type.Integer(),
       drawCount: Type.Union([Type.Literal(1), Type.Literal(3)]),
       startedAt: Type.String(),

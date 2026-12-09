@@ -10,6 +10,8 @@ export interface CardView extends CardPrimitives {
 export interface GameView {
   id: string;
   status: GameStatus;
+  /** In progress, but impossible to win whatever the player does. */
+  isDeadEnd: boolean;
   score: number;
   drawCount: DrawCount;
   startedAt: string;
@@ -26,6 +28,7 @@ export function toGameView(game: SolitaireKlondike): GameView {
   return {
     id: primitives.id,
     status: game.status,
+    isDeadEnd: game.isDeadEnd(),
     score: primitives.score,
     drawCount: primitives.drawCount,
     startedAt: primitives.startedAt,

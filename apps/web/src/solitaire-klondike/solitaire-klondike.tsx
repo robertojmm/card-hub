@@ -13,6 +13,7 @@ export default function SolitaireKlondike() {
   const { game, isLoading, hasFailedToLoad, reload, isBusy, error, start, draw, recycle, move } =
     useGame();
   const [isChoosingNewGame, setIsChoosingNewGame] = useState(false);
+  const [deadEndSeenIn, setDeadEndSeenIn] = useState<string>();
 
   useEffect(preloadCards, []);
 
@@ -78,6 +79,15 @@ export default function SolitaireKlondike() {
           <Dialog isOpen={isChoosingNewGame} onClose={() => setIsChoosingNewGame(false)}>
             <h2 className="font-display text-3xl">Nueva partida</h2>
             <p>Abandonarás la que tienes en curso. ¿Cuántas cartas quieres robar?</p>
+            <DrawCountPicker isDisabled={isBusy} onPick={startAnother} />
+          </Dialog>
+
+          <Dialog
+            isOpen={game.isDeadEnd && deadEndSeenIn !== game.id}
+            onClose={() => setDeadEndSeenIn(game.id)}
+          >
+            <h2 className="font-display text-3xl">No quedan jugadas</h2>
+            <p>Esta partida ya no se puede ganar. ¿Empiezas otra?</p>
             <DrawCountPicker isDisabled={isBusy} onPick={startAnother} />
           </Dialog>
 

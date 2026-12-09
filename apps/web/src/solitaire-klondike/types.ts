@@ -6,6 +6,8 @@ export type DrawCount = 1 | 3;
 export interface Game {
   id: string;
   status: 'in-progress' | 'won' | 'abandoned';
+  /** In progress, but impossible to win whatever the player does. */
+  isDeadEnd: boolean;
   score: number;
   drawCount: DrawCount;
   startedAt: string;

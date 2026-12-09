@@ -11,6 +11,7 @@ import {
 } from '@card-hub/playing-cards';
 import { PlayerId } from '@card-hub/shared-kernel';
 
+import { DeadEndDetector } from './dead-end-detector';
 import { Column, type ColumnPrimitives, Foundation, type FoundationPrimitives } from './entities';
 import { IllegalMoveException } from './exceptions';
 import { CARD_TURNED_OVER_POINTS, movePoints, recyclePoints, timeBonus } from './scoring';
@@ -187,6 +188,11 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
 
   get score(): number {
     return this.currentScore.toPrimitives();
+  }
+
+  /** In progress, but impossible to win whatever the player does. */
+  isDeadEnd(): boolean {
+    return this.status === 'in-progress' && new DeadEndDetector(this.toPrimitives()).isDeadEnd();
   }
 
   /** Turns over cards from the stock to the waste: as many as the draw count, or those left. */
