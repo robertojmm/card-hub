@@ -23,7 +23,7 @@ export function Dialog({ isOpen, onClose, children }: DialogProps) {
   return (
     <dialog
       ref={ref}
-      className="m-auto max-w-md rounded-2xl bg-cream p-8 text-felt-dark shadow-2xl backdrop:bg-black/60"
+      className="dialog m-auto max-w-md rounded-2xl bg-cream p-8 text-felt-dark shadow-2xl backdrop:bg-black/60"
       onCancel={event => {
         event.preventDefault();
         onClose?.();

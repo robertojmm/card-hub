@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react';
+
 import { CardImage } from '../../playing-cards/card-image';
 import type { Suit } from '../../playing-cards/types';
 import type { Game } from '../types';
@@ -18,13 +20,24 @@ interface FoundationProps {
   isBusy: boolean;
 }
 
+const COMPLETE = 13;
+
 export function Foundation({ foundation: { suit, cards }, isBusy }: FoundationProps) {
   const top = cards.at(-1);
   const next = cards.at(-2);
+  const glow = useGlow(cards.length);
 
   return (
     <DropArea id={`foundation-${suit}`} to={{ type: 'foundation' }} className="relative">
       <Slot>{SYMBOLS[suit]}</Slot>
+      {glow && (
+        <div
+          key={glow.id}
+          aria-hidden
+          className={`foundation-glow pointer-events-none absolute inset-0 rounded-[5%/3.6%] ${glow.isComplete ? 'foundation-glow-complete' : ''}`}
+          onAnimationEnd={glow.end}
+        />
+      )}
       {next && (
         <div className="absolute top-0 left-0">
           <CardImage card={next} />
@@ -41,4 +54,19 @@ export function Foundation({ foundation: { suit, cards }, isBusy }: FoundationPr
       )}
     </DropArea>
   );
+}
+
+/** A glow each time the foundation takes a card. Not when the game loads, nor when it is dealt again. */
+function useGlow(count: number) {
+  const [glow, setGlow] = useState<{ id: number; isComplete: boolean }>();
+  const previous = useRef(count);
+
+  useEffect(() => {
+    if (count > previous.current) {
+      setGlow({ id: count, isComplete: count === COMPLETE });
+    }
+    previous.current = count;
+  }, [count]);
+
+  return glow && { ...glow, end: () => setGlow(undefined) };
 }

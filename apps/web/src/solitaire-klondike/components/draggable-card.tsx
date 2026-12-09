@@ -66,7 +66,7 @@ export function DraggableCard({
           play();
         }
       }}
-      className={`w-(--card-width) cursor-grab touch-none select-none ${isDragged ? 'opacity-0' : ''} ${className}`}
+      className={`w-(--card-width) cursor-grab touch-none select-none ${isDragged ? 'opacity-0' : ''} ${isDisabled ? '' : 'card-lift'} ${className}`}
       style={style}
     >
       <CardImage card={card} />
