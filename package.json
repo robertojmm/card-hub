@@ -16,7 +16,8 @@
     "lint": "biome lint .",
     "format": "biome format --write .",
     "check": "biome check .",
-    "typecheck": "pnpm -r --if-present typecheck"
+    "typecheck": "pnpm -r --if-present typecheck",
+    "version:minor": "node scripts/version-minor.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:"

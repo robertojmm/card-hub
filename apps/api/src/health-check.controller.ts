@@ -1,6 +1,3 @@
-import { statfs } from 'node:fs/promises';
-import { UnknownAny } from '@card-hub/custom-types';
-import { DATABASE_CONNECTION } from '@card-hub/database';
 import { Controller, Get, Inject } from '@nestjs/common';
 import {
   ApiOkResponse,
@@ -15,6 +12,9 @@ import {
   MemoryHealthIndicator,
 } from '@nestjs/terminus';
 import { Kysely, sql } from 'kysely';
+
+import { UnknownAny } from '@card-hub/custom-types';
+import { DATABASE_CONNECTION } from '@card-hub/database';
 
 import { APP_CONFIG, AppConfig } from './app.config';
 
@@ -46,7 +46,7 @@ export class HealthCheckController {
         info: { type: 'object', additionalProperties: true },
         error: { type: 'object', additionalProperties: true },
         details: { type: 'object', additionalProperties: true },
-        version: { type: 'string', example: '0.1.0' },
+        version: { type: 'string', example: '0.2.0' },
       },
     },
   })
@@ -58,7 +58,6 @@ export class HealthCheckController {
     return this.healthCheck
       .check([
         () => this.memory.checkHeap('memory_heap', 300 * 1024 * 1024),
-        () => this.checkDisk(),
         () => this.checkInternetAccess(),
         () => this.checkDatabase(),
       ])
@@ -74,22 +73,6 @@ export class HealthCheckController {
           version: this.config.version,
         };
       });
-  }
-
-  private async checkDisk() {
-    const ind = this.healthIndicator.check('disk');
-    const { bsize, blocks, bfree } = await statfs(process.platform === 'win32' ? 'C:\\' : '/');
-    const size = bsize * blocks;
-    const free = bsize * bfree;
-    const usedPct = 1 - free / size;
-
-    const details = {
-      freeGB: +(free / 1024 ** 3).toFixed(1),
-      totalGB: +(size / 1024 ** 3).toFixed(1),
-      usedPct: +usedPct.toFixed(3), // number, no string
-    };
-
-    return usedPct > 0.95 ? ind.down(details) : ind.up(details);
   }
 
   private async checkInternetAccess() {
