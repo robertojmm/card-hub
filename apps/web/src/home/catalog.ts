@@ -19,12 +19,13 @@ export const CATALOG: Record<string, CatalogEntry | undefined> = {
   },
 };
 
+/** The last one is dealt last, and lies on top of the others. */
 export const HERO_CARDS: Card[] = [
-  card('A', 'spades'),
-  card('K', 'hearts'),
-  card('Q', 'clubs'),
-  card('J', 'diamonds'),
   card('10', 'spades'),
+  card('J', 'diamonds'),
+  card('Q', 'clubs'),
+  card('K', 'hearts'),
+  card('A', 'spades'),
 ];
 
 function card(rank: Rank, suit: Suit): Card {
