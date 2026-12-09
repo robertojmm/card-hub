@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
+import { AccountMenu } from '../auth/account-menu';
 import { LanguagePicker } from '../i18n/language-picker';
 import { CardImage } from '../playing-cards/card-image';
 import { CATALOG, HERO_CARDS } from './catalog';
@@ -16,7 +17,10 @@ export function Home() {
     <div className="suit-pattern relative min-h-dvh overflow-x-clip lg:grid lg:grid-cols-[2fr_3fr] lg:items-center lg:gap-8 lg:px-8 xl:px-16">
       <title>Card Hub</title>
 
-      <LanguagePicker className="absolute top-3 right-3" />
+      <div className="absolute top-3 right-3 flex items-center gap-3">
+        <AccountMenu />
+        <LanguagePicker />
+      </div>
 
       <header className="flex flex-col items-center px-4 pt-14 pb-12 text-center lg:px-0 lg:py-8">
         <CardFan className="card-fan-hero">

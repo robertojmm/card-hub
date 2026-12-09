@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
+import { AccountMenu } from '../auth/account-menu';
 import { LanguagePicker } from '../i18n/language-picker';
 import { preloadCards } from '../playing-cards/card-image';
 import { Board } from './components/board';
@@ -13,8 +14,19 @@ import { useGame } from './use-game';
 
 export default function SolitaireKlondike() {
   const { t } = useTranslation();
-  const { game, isLoading, hasFailedToLoad, reload, isBusy, error, start, draw, recycle, move } =
-    useGame();
+  const {
+    game,
+    isGuest,
+    isLoading,
+    hasFailedToLoad,
+    reload,
+    isBusy,
+    error,
+    start,
+    draw,
+    recycle,
+    move,
+  } = useGame();
   const [isChoosingNewGame, setIsChoosingNewGame] = useState(false);
   const [deadEndSeenIn, setDeadEndSeenIn] = useState<string>();
 
@@ -49,11 +61,16 @@ export default function SolitaireKlondike() {
 
       {game === null && (
         <main className="m-auto flex flex-col items-center gap-6 p-4 text-center">
-          <LanguagePicker className="absolute top-3 right-3" />
+          <div className="absolute top-3 right-3 flex items-center gap-3">
+            <AccountMenu />
+            <LanguagePicker />
+          </div>
           <h1 className="font-display text-5xl sm:text-6xl">
             {t('catalog.games.solitaireKlondike.name')}
           </h1>
-          <p className="text-cream/80">{t('solitaireKlondike.intro')}</p>
+          <p className="text-cream/80">
+            {t(isGuest ? 'solitaireKlondike.intro' : 'solitaireKlondike.introSignedIn')}
+          </p>
           <DrawCountPicker isDisabled={isBusy} onPick={start} />
           <Link to="/" className="text-cream/80 underline underline-offset-4 hover:text-cream">
             {t('common.allGames')}
@@ -72,6 +89,7 @@ export default function SolitaireKlondike() {
               <strong className="text-gold tabular-nums">{game.score}</strong>
             </p>
             <div className="flex items-center gap-2">
+              <AccountMenu className="max-sm:hidden" />
               <LanguagePicker className="max-sm:hidden" />
               <button
                 type="button"

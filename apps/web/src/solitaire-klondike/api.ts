@@ -1,6 +1,9 @@
 import type { DrawCount, Game, Move } from './types';
 
-const BASE_URL = '/api/v1/solitaire-klondike/demo';
+/** Signed-in users keep their games; guests play a demo, kept for a while. */
+export type Mode = 'game' | 'demo';
+
+const baseUrl = (mode: Mode) => `/api/v1/solitaire-klondike/${mode}`;
 
 export class ApiError extends Error {
   constructor(readonly status: number) {
@@ -8,19 +11,19 @@ export class ApiError extends Error {
   }
 }
 
-export async function getGame(): Promise<Game | null> {
-  const response = await fetch(BASE_URL);
+export async function getGame(mode: Mode): Promise<Game | null> {
+  const response = await fetch(baseUrl(mode));
 
   return response.status === 404 ? null : readGame(response);
 }
 
-export const startGame = (drawCount: DrawCount) => post('/start', { drawCount });
-export const drawFromStock = () => post('/draw');
-export const recycleWaste = () => post('/recycle');
-export const moveCards = (move: Move) => post('/move', move);
+export const startGame = (mode: Mode, drawCount: DrawCount) => post(mode, '/start', { drawCount });
+export const drawFromStock = (mode: Mode) => post(mode, '/draw');
+export const recycleWaste = (mode: Mode) => post(mode, '/recycle');
+export const moveCards = (mode: Mode, move: Move) => post(mode, '/move', move);
 
-async function post(path: string, body: object = {}): Promise<Game> {
-  const response = await fetch(`${BASE_URL}${path}`, {
+async function post(mode: Mode, path: string, body: object = {}): Promise<Game> {
+  const response = await fetch(`${baseUrl(mode)}${path}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),

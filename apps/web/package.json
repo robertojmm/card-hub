@@ -12,6 +12,7 @@
   "dependencies": {
     "@dnd-kit/core": "catalog:",
     "@tanstack/react-query": "catalog:",
+    "better-auth": "catalog:",
     "i18next": "catalog:",
     "i18next-browser-languagedetector": "catalog:",
     "react": "catalog:",

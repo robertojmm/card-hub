@@ -1,11 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { useSession } from '../auth/auth-client';
 import type { Translations } from '../i18n/locales/es';
-import { ApiError, drawFromStock, getGame, moveCards, recycleWaste, startGame } from './api';
+import {
+  ApiError,
+  drawFromStock,
+  getGame,
+  type Mode,
+  moveCards,
+  recycleWaste,
+  startGame,
+} from './api';
 import { applyMove } from './apply-move';
 import type { DrawCount, Game, Move } from './types';
 
-const GAME_KEY = ['solitaire-klondike'];
+const gameKey = (mode: Mode) => ['solitaire-klondike', mode];
 
 type ErrorReason = keyof Translations['solitaireKlondike']['errors'];
 
@@ -17,29 +26,34 @@ type Action =
 
 export function useGame() {
   const queryClient = useQueryClient();
+  const session = useSession();
+  const mode: Mode = session.data ? 'game' : 'demo';
+  const key = gameKey(mode);
   const query = useQuery({
-    queryKey: GAME_KEY,
-    queryFn: getGame,
+    queryKey: key,
+    queryFn: () => getGame(mode),
+    // Until it is known whether the user is signed in, it is not known which game to load.
+    enabled: !session.isPending,
     staleTime: Number.POSITIVE_INFINITY,
     retry: 1,
   });
 
   const mutation = useMutation({
-    mutationFn: perform,
+    mutationFn: (action: Action) => perform(mode, action),
     onMutate: action => {
-      const previous = queryClient.getQueryData<Game | null>(GAME_KEY);
+      const previous = queryClient.getQueryData<Game | null>(key);
 
       if (previous && action.type === 'move') {
-        queryClient.setQueryData(GAME_KEY, applyMove(previous, action.move));
+        queryClient.setQueryData(key, applyMove(previous, action.move));
       }
 
       return { previous };
     },
     onSuccess: game => {
-      queryClient.setQueryData(GAME_KEY, game);
+      queryClient.setQueryData(key, game);
     },
     onError: (error, _action, context) => {
-      queryClient.setQueryData(GAME_KEY, isGameLost(error) ? null : context?.previous);
+      queryClient.setQueryData(key, isGameLost(error) ? null : context?.previous);
     },
   });
 
@@ -52,6 +66,7 @@ export function useGame() {
 
   return {
     game: query.data,
+    isGuest: mode === 'demo',
     isLoading: query.isPending,
     hasFailedToLoad: query.isError,
     reload: () => query.refetch(),
@@ -64,16 +79,16 @@ export function useGame() {
   };
 }
 
-function perform(action: Action): Promise<Game> {
+function perform(mode: Mode, action: Action): Promise<Game> {
   switch (action.type) {
     case 'start':
-      return startGame(action.drawCount);
+      return startGame(mode, action.drawCount);
     case 'draw':
-      return drawFromStock();
+      return drawFromStock(mode);
     case 'recycle':
-      return recycleWaste();
+      return recycleWaste(mode);
     case 'move':
-      return moveCards(action.move);
+      return moveCards(mode, action.move);
   }
 }
 
