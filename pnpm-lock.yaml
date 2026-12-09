@@ -237,6 +237,9 @@ importers:
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
+      better-auth:
+        specifier: 'catalog:'
+        version: 1.7.10(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       i18next:
         specifier: 'catalog:'
         version: 27.2.11(typescript@5.9.3)
@@ -289,6 +292,9 @@ importers:
       '@card-hub/database':
         specifier: workspace:*
         version: link:../database
+      '@card-hub/temporary-store':
+        specifier: workspace:*
+        version: link:../temporary-store
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.1.3(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -311,6 +317,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 24.0.0
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
       typescript:
         specifier: 'catalog:'
         version: 5.9.3

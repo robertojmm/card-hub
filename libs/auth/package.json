@@ -6,11 +6,12 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "test": "tsx --test \"src/**/*.spec.ts\"",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@card-hub/database": "workspace:*",
-
+    "@card-hub/temporary-store": "workspace:*",
     "better-auth": "catalog:",
     "kysely": "catalog:",
     "uuid": "catalog:",
@@ -20,6 +21,7 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "@card-hub/custom-types": "workspace:*",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "tsx": "catalog:"
   }
 }

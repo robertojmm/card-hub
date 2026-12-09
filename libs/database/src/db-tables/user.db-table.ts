@@ -1,5 +1,6 @@
-import { Nullish } from '@card-hub/custom-types';
 import { ColumnType } from 'kysely';
+
+import { Nullish } from '@card-hub/custom-types';
 
 export interface UserTable {
   user: UserTuple;
@@ -9,6 +10,8 @@ export interface UserTuple {
   id: string;
   name: string;
   email: string;
+  username: Nullish<string>;
+  displayUsername: Nullish<string>;
   emailVerified: boolean;
   image: Nullish<string>;
   role: string;

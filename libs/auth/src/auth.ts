@@ -1,15 +1,21 @@
 import { randomUUID } from 'node:crypto';
 import { APIError, type Auth as BetterAuth, type BetterAuthOptions, betterAuth } from 'better-auth';
-import { createAuthMiddleware } from 'better-auth/api';
-import { type AccessControl, admin, openAPI } from 'better-auth/plugins';
+import { createAuthMiddleware, getIP } from 'better-auth/api';
+import { type AccessControl, admin, openAPI, username } from 'better-auth/plugins';
 import type { Kysely } from 'kysely';
 
+import type { Nullish } from '@card-hub/custom-types';
 import { Database } from '@card-hub/database';
 
+import type { HashedRateLimitStorage } from './hashed-rate-limit-storage';
 import { roles } from './roles';
+import type { SignUpLimiter } from './sign-up-limiter';
 import { accessControl } from './statements';
 
 const ONE_DAY = 60 * 60 * 24;
+/** Reserved for addresses that do not exist (RFC 2606). */
+const NO_EMAIL_DOMAIN = 'no-email.invalid';
+const SIGN_UP_PATH = '/sign-up/email';
 
 type AppAdminOptions = {
   defaultRole: 'reader';
@@ -27,25 +33,40 @@ const adminPlugin: ReturnType<typeof admin<AppAdminOptions>> = admin<AppAdminOpt
 
 const openApiPlugin = openAPI();
 
+// Letters, digits and underscores. Unique whatever their case, though shown as typed.
+const usernamePlugin: ReturnType<typeof username> = username({
+  minUsernameLength: 3,
+  maxUsernameLength: 20,
+  usernameValidator: name => /^[a-zA-Z0-9_]+$/.test(name),
+});
+
 type AuthOptions = Omit<BetterAuthOptions, 'plugins'> & {
-  plugins: [typeof adminPlugin, typeof openApiPlugin];
+  plugins: [typeof adminPlugin, typeof openApiPlugin, typeof usernamePlugin];
 };
 
 export function createAuth({
   db,
   secret,
   url,
+  signUpLimiter,
+  rateLimitStorage,
 }: {
   db: Kysely<Database>;
   secret: string;
   url: string;
+  signUpLimiter: SignUpLimiter;
+  rateLimitStorage: HashedRateLimitStorage;
 }): BetterAuth<AuthOptions> {
   const options: AuthOptions = {
     database: { db, type: 'postgres', casing: 'snake' },
     secret,
     baseURL: url,
-    emailAndPassword: { enabled: true, disableSignUp: false },
+    emailAndPassword: { enabled: true, disableSignUp: false, minPasswordLength: 8 },
+    // Only on production, as Better Auth does by default. Kept in Redis: functions share nothing.
+    rateLimit: { customStorage: rateLimitStorage },
     advanced: {
+      // Set by Vercel, which overwrites whatever the client sends.
+      ipAddress: { ipAddressHeaders: ['x-real-ip', 'x-forwarded-for'] },
       database: {
         joins: true,
         // Not 'uuid': it expects the database to generate ids, which our text columns do not.
@@ -54,7 +75,7 @@ export function createAuth({
         validateSchema: false,
       },
     },
-    plugins: [adminPlugin, openApiPlugin],
+    plugins: [adminPlugin, openApiPlugin, usernamePlugin],
 
     session: {
       expiresIn: 7 * ONE_DAY,
@@ -65,52 +86,52 @@ export function createAuth({
       },
     },
 
+    databaseHooks: {
+      session: {
+        create: {
+          // We keep neither where nor from what each session started: only what it is needed for.
+          before: async session => ({ data: { ...session, ipAddress: null, userAgent: null } }),
+        },
+      },
+    },
+
     hooks: {
       before: createAuthMiddleware(async context => {
-        if (context.path !== '/sign-up/email') {
+        if (context.path !== SIGN_UP_PATH) {
           return;
         }
 
-        await assertUserHasInvitation(context.body.email, db);
-      }),
-    },
+        if (!(await signUpLimiter.canSignUp(clientIp(context)))) {
+          throw new APIError('TOO_MANY_REQUESTS', {
+            code: 'TOO_MANY_SIGN_UPS',
+            message: 'Too many accounts have been created from this network today',
+          });
+        }
 
-    databaseHooks: {
-      user: {
-        create: {
-          after: async user => await updateUserInvitation({ id: user.id, email: user.email }, db),
-        },
-      },
+        // We do not ask for emails, nor keep any: Better Auth still needs one, unique, for each user.
+        return {
+          context: { body: { ...context.body, email: `${randomUUID()}@${NO_EMAIL_DOMAIN}` } },
+        };
+      }),
+      after: createAuthMiddleware(async context => {
+        if (context.path === SIGN_UP_PATH && context.context.newSession) {
+          await signUpLimiter.recordSignUp(clientIp(context));
+        }
+      }),
     },
   };
 
   return betterAuth(options);
 }
 
-async function assertUserHasInvitation(email: string, db: Kysely<Database>) {
-  const invitation = await db
-    .selectFrom('invite')
-    .selectAll()
-    .where('email', '=', email.toLowerCase())
-    .where('consumedAt', 'is', null)
-    .where('expiresAt', '>', new Date())
-    .executeTakeFirst();
+function clientIp(context: {
+  request?: Request;
+  headers?: Headers;
+  context: { options: BetterAuthOptions };
+}): Nullish<string> {
+  const source = context.request ?? context.headers;
 
-  if (!invitation) {
-    throw new APIError('FORBIDDEN', { message: 'Invitation not found for this email' });
-  }
-}
-
-async function updateUserInvitation(user: { id: string; email: string }, db: Kysely<Database>) {
-  await db
-    .updateTable('invite')
-    .where('email', '=', user.email.toLowerCase())
-    .set({
-      consumedAt: new Date(),
-      usedBy: user.id,
-      updatedAt: new Date(),
-    })
-    .execute();
+  return (source && getIP(source, context.context.options)) || undefined;
 }
 
 export type Auth = ReturnType<typeof createAuth>;

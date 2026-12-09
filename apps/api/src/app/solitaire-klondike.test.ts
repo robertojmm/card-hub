@@ -1,22 +1,20 @@
-import 'reflect-metadata';
-
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
-import { PGlite } from '@electric-sql/pglite';
 import type { NestApplication } from '@nestjs/core';
-import { Test } from '@nestjs/testing';
-import { CamelCasePlugin, Kysely, PGliteDialect, sql } from 'kysely';
+import { type Kysely, sql } from 'kysely';
 
 import type { UnknownAny } from '@card-hub/custom-types';
-import { DATABASE_CONNECTION, type Database } from '@card-hub/database';
+import type { Database } from '@card-hub/database';
 import { GameResponseSchema } from '@card-hub/solitaire-klondike-infrastructure';
 
-import { configureApp } from '../configure-app.js';
-import { AppModule } from './app.module.js';
+import { callAuth, startTestApp } from './test-support/test-app.js';
 
-const BACKEND_URL = 'http://localhost:3000';
-const ADMIN = { email: 'admin@card-hub.com', password: 'Admin1234!' };
-const ANOTHER = { email: 'another@card-hub.com', password: 'Another1234!', name: 'another' };
+const ADMIN = { username: 'admin', password: 'Admin1234!' };
+const ANOTHER = {
+  username: 'another',
+  name: 'another',
+  password: 'Another1234!',
+};
 
 describe('Solitaire Klondike API', () => {
   let app: NestApplication;
@@ -48,11 +46,7 @@ describe('Solitaire Klondike API', () => {
   }
 
   async function authenticate(path: string, credentials: object) {
-    const response = await fetch(`${url}/api/auth/${path}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', origin: BACKEND_URL },
-      body: JSON.stringify(credentials),
-    });
+    const response = await callAuth(url, path, credentials);
     assert.equal(response.status, 200, await response.text());
 
     return createClient(
@@ -64,45 +58,9 @@ describe('Solitaire Klondike API', () => {
   }
 
   before(async () => {
-    db = new Kysely<Database>({
-      dialect: new PGliteDialect({ pglite: await PGlite.create() }),
-      plugins: [new CamelCasePlugin()],
-    });
-    const module = await Test.createTestingModule({
-      imports: [
-        AppModule.forRoot({
-          environment: 'prod',
-          version: 'test',
-          backendUrl: BACKEND_URL,
-          secret: '8f1c0e5b7a9d4c62b3e8f7a1d5c09e24',
-          databaseUrl: 'postgres://unused',
-        }),
-      ],
-    })
-      .overrideProvider(DATABASE_CONNECTION)
-      .useValue(db)
-      .compile();
+    ({ app, db, url } = await startTestApp());
 
-    app = module.createNestApplication<NestApplication>({ bodyParser: false, logger: false });
-    configureApp(app);
-    await app.listen(0);
-    url = `http://localhost:${app.getHttpServer().address().port}`;
-
-    const { id } = await db.selectFrom('user').select('id').executeTakeFirstOrThrow();
-    await db
-      .insertInto('invite')
-      .values({
-        email: ANOTHER.email,
-        resent: 0,
-        lastSentAt: new Date(),
-        createdBy: id,
-        expiresAt: new Date(Date.now() + 60_000),
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      } as never)
-      .execute();
-
-    admin = await authenticate('sign-in/email', ADMIN);
+    admin = await authenticate('sign-in/username', ADMIN);
     another = await authenticate('sign-up/email', ANOTHER);
   });
 
