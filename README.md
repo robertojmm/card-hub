@@ -1,12 +1,24 @@
-# Card Hub
+<p align="center">
+  <img src="docs/card-hub.png" alt="Card Hub" width="260" />
+</p>
 
-Hub for different card games, live at https://card-hub-games.vercel.app
+<h1 align="center">Card Hub</h1>
 
-## Games
+<p align="center">Hub for different card games, live at <a href="https://card-hub-games.vercel.app">card-hub-games.vercel.app</a></p>
+
+## Features
+
+- **Play without an account.** Guests play a demo game that lasts an hour and never reaches the database. With an account, games are kept, and they count for stats and the leaderboard.
+- **Accounts** with username and password, and an admin role.
+- **Stats and leaderboard** for each player and draw mode.
+- **Spanish and English**, picked from the browser and changeable at any time.
+- **Options** kept in the browser: card deck (three to pick from), sound, and debug tools such as an FPS overlay.
+- **Works on phones**: touch drag and drop, and a layout that fits from 320 px wide.
+- **Accessible**: cards can be played with the keyboard too (Enter sends them wherever they can go), and screen readers announce them.
 
 ### Klondike Solitaire
 
-- Drawing one or three cards. Guests can play without an account (see demo mode).
+- Drawing one or three cards.
 - Cards are moved by dragging them, or by clicking them: they go to the best place they can.
 - The API works out the legal moves, so the web never duplicates the rules.
 - Hints, sound effects, score and clock.
@@ -14,6 +26,40 @@ Hub for different card games, live at https://card-hub-games.vercel.app
 - Stats for each player, and a leaderboard where, among ties, games played again rank behind.
 
 Pending work is listed in [todo.md](todo.md).
+
+## Stack
+
+A pnpm monorepo in TypeScript, with two apps (`apps/api`, `apps/web`) and the libraries they share (`libs`).
+
+### API
+
+- **[NestJS](https://nestjs.com)** on Node.js, documented with Swagger. Requests and responses are described with **[TypeBox](https://github.com/sinclairzx81/typebox)** schemas, which validate them and give their types.
+- **Domain-driven design with a hexagonal architecture.** Each game is split into three libraries:
+  - `domain`: the rules, with no framework at all. The game is an aggregate that keeps its invariants and records domain events.
+  - `application`: use cases and queries, which only know ports such as the repository.
+  - `infrastructure`: the adapters, such as the Kysely repository, the HTTP controllers and the Nest module.
+- **CQRS**: actions go through the aggregate, while stats and leaderboards are SQL queries over the same table, behind a read port.
+- **Unit of work** around each use case, so that saving the game and publishing its events either both happen or neither does.
+- **[PostgreSQL](https://www.postgresql.org)** through **[Kysely](https://kysely.dev)**, a type-safe query builder, with migrations that run on startup. Tests use **[PGlite](https://pglite.dev)**, an actual Postgres that lives in memory.
+- **[Better Auth](https://www.better-auth.com)** for accounts and sessions.
+- **Redis** for guests' games, which expire on their own.
+- Structured logs with **pino**, with sensitive data redacted.
+
+### Web
+
+- **[React](https://react.dev) 19** with **[Vite](https://vite.dev)** and **[React Router](https://reactrouter.com)**.
+- **[TanStack Query](https://tanstack.com/query)** for server state, with optimistic moves: the board changes before the API answers, and goes back if the move is refused.
+- **[Tailwind CSS](https://tailwindcss.com) 4** for styles.
+- **[dnd-kit](https://dndkit.com)** for drag and drop, with mouse and touch.
+- **[i18next](https://www.i18next.com)** for translations.
+- Sounds synthesized with the **Web Audio API**, with no audio files, and animations with the **Web Animations API** and CSS.
+
+### Tooling
+
+- **pnpm** workspaces, with versions shared through a catalog.
+- Tests with Node's own test runner (`node:test`), run through **tsx**.
+- **[Biome](https://biomejs.dev)** to lint and format.
+- **[Vercel](https://vercel.com)** hosts both apps, with **Neon** for Postgres and **Upstash** for Redis.
 
 ## Run API
 
