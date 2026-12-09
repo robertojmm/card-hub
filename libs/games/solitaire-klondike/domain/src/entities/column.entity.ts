@@ -78,14 +78,23 @@ export class Column extends Entity<string> {
     return { cards, turnedOver };
   }
 
-  assertCanPlace(cards: readonly Card[]): void {
+  /** How many cards could be taken from it, together. */
+  get faceUpCount(): number {
+    return this.faceUp.length;
+  }
+
+  canPlace(cards: readonly Card[]): boolean {
     const first = cards.at(0);
     const top = this.faceUp.at(-1);
     const fits = first && (top ? canFollowInColumn(top, first) : first.rank === Rank.King);
 
-    if (!fits || !isColumnSequence(cards)) {
+    return Boolean(fits) && isColumnSequence(cards);
+  }
+
+  assertCanPlace(cards: readonly Card[]): void {
+    if (!this.canPlace(cards)) {
       throw new IllegalMoveException(
-        `Cannot place ${cards.join(', ')} on ${top ?? 'an empty column'}`,
+        `Cannot place ${cards.join(', ')} on ${this.faceUp.at(-1) ?? 'an empty column'}`,
       );
     }
   }

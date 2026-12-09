@@ -36,6 +36,14 @@ export type DrawCount = 1 | 3;
 
 export type GameStatus = 'in-progress' | 'won' | 'abandoned';
 
+/** A move the rules allow: from where, to where, and how many cards. */
+export interface LegalMove {
+  from: Place;
+  /** Nothing is ever moved to the waste. */
+  to: Exclude<Place, { type: 'waste' }>;
+  amount: number;
+}
+
 export interface SolitaireKlondikePrimitives {
   id: string;
   playerId: string;
@@ -193,6 +201,33 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
   /** In progress, but impossible to win whatever the player does. */
   isDeadEnd(): boolean {
     return this.status === 'in-progress' && new DeadEndDetector(this.toPrimitives()).isDeadEnd();
+  }
+
+  /**
+   * Every move of cards the rules allow right now, which is none once the game is over. Drawing
+   * from the stock and recycling the waste are left out: they are always there to try.
+   */
+  legalMoves(): LegalMove[] {
+    if (this.status !== 'in-progress') {
+      return [];
+    }
+
+    return this.movableCards().flatMap(({ from, cards }) => {
+      const [first] = cards;
+      const toFoundation: LegalMove[] =
+        from.type !== 'foundation' &&
+        cards.length === 1 &&
+        this.getFoundation(first.suit).canPlace(first)
+          ? [{ from, to: { type: 'foundation', suit: first.suit }, amount: 1 }]
+          : [];
+      const toColumns = this.columns.flatMap((column, index): LegalMove[] =>
+        (from.type === 'column' && from.index === index) || !column.canPlace(cards)
+          ? []
+          : [{ from, to: { type: 'column', index }, amount: cards.length }],
+      );
+
+      return [...toFoundation, ...toColumns];
+    });
   }
 
   /** Turns over cards from the stock to the waste: as many as the draw count, or those left. */
@@ -386,6 +421,31 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
 
   private assertAlreadyStarted(now: Date): void {
     invariant('A game cannot be played before it starts', now >= this.startedAt);
+  }
+
+  /** What can be taken: the top of the waste and of each foundation, and any face up run. */
+  private movableCards(): { from: Place; cards: Card[] }[] {
+    const movable: { from: Place; cards: Card[] }[] = [];
+
+    if (!this.waste.isEmpty()) {
+      movable.push({ from: { type: 'waste' }, cards: [this.waste.checkTopCard()] });
+    }
+
+    this.columns.forEach((column, index) => {
+      for (let amount = 1; amount <= column.faceUpCount; amount++) {
+        movable.push({ from: { type: 'column', index }, cards: column.peek(amount) });
+      }
+    });
+
+    for (const foundation of this.foundations) {
+      const top = foundation.top();
+
+      if (top) {
+        movable.push({ from: { type: 'foundation', suit: foundation.id }, cards: [top] });
+      }
+    }
+
+    return movable;
   }
 
   private peekWaste(): Card {

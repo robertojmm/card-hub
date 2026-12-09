@@ -1,9 +1,22 @@
 import type { Nullish } from '@card-hub/custom-types';
 import { Card, type CardPrimitives, type Suit } from '@card-hub/playing-cards';
-import type { DrawCount, GameStatus, SolitaireKlondike } from '@card-hub/solitaire-klondike-domain';
+import type {
+  DrawCount,
+  GameStatus,
+  LegalMove,
+  Place,
+  SolitaireKlondike,
+} from '@card-hub/solitaire-klondike-domain';
 
 export interface CardView extends CardPrimitives {
   id: string;
+}
+
+/** A move the player may make, as the API takes it: cards go to the foundation of their suit. */
+export interface MoveView {
+  from: Place;
+  to: { type: 'column'; index: number } | { type: 'foundation' };
+  amount: number;
 }
 
 /** What the player is allowed to see of a game: face down cards are only counted. */
@@ -20,6 +33,8 @@ export interface GameView {
   waste: CardView[];
   columns: { faceDownCount: number; faceUp: CardView[] }[];
   foundations: { suit: Suit; cards: CardView[] }[];
+  /** Every move of cards the rules allow now, so that the board need not know them. */
+  legalMoves: MoveView[];
 }
 
 export function toGameView(game: SolitaireKlondike): GameView {
@@ -43,9 +58,14 @@ export function toGameView(game: SolitaireKlondike): GameView {
       suit: foundation.suit,
       cards: foundation.cards.map(toCardView),
     })),
+    legalMoves: game.legalMoves().map(toMoveView),
   };
 }
 
 function toCardView(primitives: CardPrimitives): CardView {
   return { id: new Card(primitives).id, rank: primitives.rank, suit: primitives.suit };
+}
+
+function toMoveView({ from, to, amount }: LegalMove): MoveView {
+  return { from, to: to.type === 'foundation' ? { type: 'foundation' } : to, amount };
 }

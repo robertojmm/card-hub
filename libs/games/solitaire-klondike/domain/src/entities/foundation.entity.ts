@@ -1,3 +1,4 @@
+import type { Nullish } from '@card-hub/custom-types';
 import { Entity, invariant } from '@card-hub/domain-driven-design-domain';
 import { Card, type CardPrimitives, Rank, type Suit } from '@card-hub/playing-cards';
 
@@ -32,8 +33,12 @@ export class Foundation extends Entity<Suit> {
     );
   }
 
+  canPlace(card: Card): boolean {
+    return card.suit === this.id && rankValue(card) === this.cards.length + 1;
+  }
+
   place(card: Card): void {
-    if (card.suit !== this.id || rankValue(card) !== this.cards.length + 1) {
+    if (!this.canPlace(card)) {
       throw new IllegalMoveException(`Cannot place ${card} on the ${this.id} foundation`);
     }
 
@@ -49,6 +54,11 @@ export class Foundation extends Entity<Suit> {
     }
 
     return card;
+  }
+
+  /** The top card, if there is any. */
+  top(): Nullish<Card> {
+    return this.cards.at(-1);
   }
 
   take(): Card {

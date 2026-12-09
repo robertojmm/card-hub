@@ -13,6 +13,19 @@ export const GameResponseSchema = Schema.create(Type => {
     STRICT,
   );
   const Foundation = Type.Object({ suit: Type.Enum(Suit), cards: Type.Array(Card) }, STRICT);
+  const ColumnPlace = Type.Object({ type: Type.Literal('column'), index: Type.Integer() }, STRICT);
+  const Move = Type.Object(
+    {
+      from: Type.Union([
+        Type.Object({ type: Type.Literal('waste') }, STRICT),
+        ColumnPlace,
+        Type.Object({ type: Type.Literal('foundation'), suit: Type.Enum(Suit) }, STRICT),
+      ]),
+      to: Type.Union([ColumnPlace, Type.Object({ type: Type.Literal('foundation') }, STRICT)]),
+      amount: Type.Integer({ minimum: 1 }),
+    },
+    STRICT,
+  );
 
   return Type.Object(
     {
@@ -33,6 +46,10 @@ export const GameResponseSchema = Schema.create(Type => {
       waste: Type.Array(Card),
       columns: Type.Array(Column, { minItems: 7, maxItems: 7 }),
       foundations: Type.Array(Foundation, { minItems: 4, maxItems: 4 }),
+      legalMoves: Type.Array(Move, {
+        description:
+          'Every move of cards the rules allow now, in the shape the move endpoint takes',
+      }),
     },
     STRICT,
   );

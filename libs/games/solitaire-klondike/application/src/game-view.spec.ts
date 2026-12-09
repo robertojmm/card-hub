@@ -32,6 +32,17 @@ describe('GameView', () => {
     );
   });
 
+  test('lists the legal moves as the move endpoint takes them', () => {
+    // The 3 of hearts on top of the waste, and the ace of spades atop the first column.
+    assert.deepEqual(
+      view.legalMoves.filter(move => move.to.type === 'foundation'),
+      [
+        { from: { type: 'waste' }, to: { type: 'foundation' }, amount: 1 },
+        { from: { type: 'column', index: 0 }, to: { type: 'foundation' }, amount: 1 },
+      ],
+    );
+  });
+
   test('never reveals hidden cards', () => {
     const shown = new Set(
       JSON.stringify(view).match(/(?<="id":")[^"]+-(spades|hearts|diamonds|clubs)/g),

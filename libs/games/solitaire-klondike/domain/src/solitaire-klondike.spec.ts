@@ -8,7 +8,7 @@ import {
 import { CardFactory, Suit } from '@card-hub/playing-cards';
 
 import { IllegalMoveException } from './exceptions';
-import { type DrawCount, SolitaireKlondike } from './solitaire-klondike.game';
+import { type DrawCount, type LegalMove, SolitaireKlondike } from './solitaire-klondike.game';
 import { createGame, gamePrimitives, look, NOW, STARTED_AT, startGame } from './test-support/game';
 
 /** Asserts that the move is rejected and nothing changes. */
@@ -23,6 +23,68 @@ function assertRejected(
   assert.throws(move, exception);
   assert.deepEqual(game.toPrimitives(), before);
   assert.deepEqual(game.getEvents(), eventsBefore);
+}
+
+/** Plays a move with the method the aggregate has for it. */
+function play(game: SolitaireKlondike, { from, to, amount }: LegalMove): void {
+  if (from.type === 'column' && to.type === 'column') {
+    game.moveColumnToColumn(from.index, to.index, amount);
+  } else if (to.type === 'column') {
+    if (from.type === 'foundation') {
+      game.moveFoundationToColumn(from.suit, to.index);
+    } else {
+      game.moveWasteToColumn(to.index);
+    }
+  } else if (from.type === 'waste') {
+    game.moveWasteToFoundation(NOW);
+  } else if (from.type === 'column') {
+    game.moveColumnToFoundation(from.index, NOW);
+  }
+}
+
+/**
+ * Every move one could try, whether the rules allow it or not. A card always goes to the
+ * foundation of its suit, so one foundation stands for the four.
+ */
+function candidateMoves(): LegalMove[] {
+  const columns = Array.from({ length: 7 }, (_, index) => ({ type: 'column' as const, index }));
+  const foundation = { type: 'foundation' as const, suit: Suit.Spades };
+  const moves: LegalMove[] = [{ from: { type: 'waste' }, to: foundation, amount: 1 }];
+
+  for (const suit of Object.values(Suit)) {
+    for (const to of columns) {
+      moves.push({ from: { type: 'foundation', suit }, to, amount: 1 });
+    }
+  }
+  for (const to of columns) {
+    moves.push({ from: { type: 'waste' }, to, amount: 1 });
+  }
+  for (const from of columns) {
+    moves.push({ from, to: foundation, amount: 1 });
+    for (const to of columns) {
+      for (let amount = 1; amount <= 13; amount++) {
+        moves.push({ from, to, amount });
+      }
+    }
+  }
+
+  return moves;
+}
+
+/** Leaves out which foundation, which follows from the card. */
+function withoutSuitOfTarget({ from, to, amount }: LegalMove): string {
+  return JSON.stringify({ from, to: to.type === 'foundation' ? 'foundation' : to, amount });
+}
+
+function succeeds(game: SolitaireKlondike, move: LegalMove): boolean {
+  const copy = SolitaireKlondike.fromPrimitives(game.toPrimitives());
+
+  try {
+    play(copy, move);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Deterministic random source (mulberry32). */
@@ -383,6 +445,83 @@ describe('SolitaireKlondike', () => {
 
       assertRejected(game, () => game.moveFoundationToColumn(Suit.Clubs, 0));
       assert.equal(game.status, 'won');
+    });
+  });
+
+  describe('legal moves', () => {
+    test('come from the waste, the columns and the foundations', () => {
+      const game = createGame({
+        waste: '2H',
+        foundations: { hearts: 1, spades: 2 },
+        columns: { 0: { faceUp: '3S' }, 1: { faceDown: '5D', faceUp: '4D' } },
+      });
+
+      assert.deepEqual(game.legalMoves(), [
+        { from: { type: 'waste' }, to: { type: 'foundation', suit: Suit.Hearts }, amount: 1 },
+        { from: { type: 'waste' }, to: { type: 'column', index: 0 }, amount: 1 },
+        {
+          from: { type: 'column', index: 0 },
+          to: { type: 'foundation', suit: Suit.Spades },
+          amount: 1,
+        },
+        { from: { type: 'column', index: 0 }, to: { type: 'column', index: 1 }, amount: 1 },
+      ]);
+    });
+
+    test('move runs of any length, and kings to empty columns', () => {
+      const game = createGame({
+        columns: {
+          0: { faceDown: 'AS', faceUp: 'KH QS JH' },
+          1: { faceDown: '2S', faceUp: 'KD' },
+          2: { faceUp: '3S' },
+          3: { faceUp: '3C' },
+          4: { faceUp: '3D' },
+          5: { faceUp: '3H' },
+        },
+      });
+      const fromFirstColumn = game
+        .legalMoves()
+        .filter(({ from }) => from.type === 'column' && from.index === 0);
+
+      assert.deepEqual(fromFirstColumn, [
+        { from: { type: 'column', index: 0 }, to: { type: 'column', index: 1 }, amount: 2 },
+        { from: { type: 'column', index: 0 }, to: { type: 'column', index: 6 }, amount: 3 },
+      ]);
+    });
+
+    test('are none once the game is over', () => {
+      const game = createGame({ waste: 'AH', finishedAt: NOW });
+
+      assert.deepEqual(game.legalMoves(), []);
+    });
+
+    test('are exactly the moves the game accepts, all along random games', () => {
+      for (const seed of [1, 2, 3, 4, 5]) {
+        const random = seededRandom(seed);
+        const game = startGame({ random, drawCount: seed % 2 === 0 ? 3 : 1 });
+
+        for (let turn = 0; turn < 60 && game.status === 'in-progress'; turn++) {
+          const legal = game.legalMoves();
+          const isListed = (move: LegalMove) =>
+            legal.some(listed => withoutSuitOfTarget(listed) === withoutSuitOfTarget(move));
+
+          for (const move of candidateMoves()) {
+            assert.equal(
+              succeeds(game, move),
+              isListed(move),
+              `seed ${seed}, turn ${turn}: ${JSON.stringify(move)}`,
+            );
+          }
+
+          if (legal.length > 0 && random() < 0.6) {
+            play(game, legal[Math.floor(random() * legal.length)]);
+          } else if (game.toPrimitives().stock.length > 0) {
+            game.drawFromStock();
+          } else if (game.toPrimitives().waste.length > 0) {
+            game.recycleWaste();
+          }
+        }
+      }
     });
   });
 
