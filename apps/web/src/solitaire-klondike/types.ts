@@ -8,6 +8,10 @@ export interface Game {
   status: 'in-progress' | 'won' | 'abandoned';
   /** In progress, but impossible to win whatever the player does. */
   isDeadEnd: boolean;
+  /** Whether the same cards can be dealt again: only at a dead end. */
+  canRestart: boolean;
+  /** How many times the game has been started over. */
+  restarts: number;
   score: number;
   drawCount: DrawCount;
   startedAt: string;

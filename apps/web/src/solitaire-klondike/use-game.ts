@@ -11,6 +11,7 @@ import {
   type Mode,
   moveCards,
   recycleWaste,
+  restartGame,
   startGame,
 } from './api';
 import { applyMove } from './apply-move';
@@ -23,6 +24,7 @@ type ErrorReason = keyof Translations['solitaireKlondike']['errors'];
 type Action =
   | { type: 'start'; drawCount: DrawCount }
   | { type: 'abandon' }
+  | { type: 'restart' }
   | { type: 'draw' }
   | { type: 'recycle' }
   | { type: 'move'; move: Move };
@@ -92,6 +94,7 @@ export function useGame() {
     error: mutation.error ? { id: mutation.submittedAt, reason: getReason(mutation.error) } : null,
     start: (drawCount: DrawCount) => act({ type: 'start', drawCount }),
     abandon: () => act({ type: 'abandon' }),
+    restart: () => act({ type: 'restart' }),
     draw: () => act({ type: 'draw' }),
     recycle: () => act({ type: 'recycle' }),
     move: (move: Move) => act({ type: 'move', move }),
@@ -104,6 +107,8 @@ function perform(mode: Mode, action: Action): Promise<Game> {
       return startGame(mode, action.drawCount);
     case 'abandon':
       return abandonGame(mode);
+    case 'restart':
+      return restartGame(mode);
     case 'draw':
       return drawFromStock(mode);
     case 'recycle':
@@ -117,6 +122,7 @@ function perform(mode: Mode, action: Action): Promise<Game> {
 function soundOf(action: Action): SoundEffect | undefined {
   switch (action.type) {
     case 'start':
+    case 'restart':
     case 'recycle':
       return 'shuffle';
     case 'draw':

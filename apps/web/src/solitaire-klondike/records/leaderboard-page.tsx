@@ -8,6 +8,7 @@ import type { DrawCount } from '../types';
 import { useLeaderboard } from './api';
 import { formatDate } from './format';
 import { Panel, RecordsLayout } from './records-layout';
+import { RestartsMark } from './restarts-mark';
 
 const DRAW_COUNTS: DrawCount[] = [1, 3];
 
@@ -90,7 +91,10 @@ export default function LeaderboardPage() {
                     <td className="max-w-40 truncate py-2 pr-4">
                       {entry.playerName} {isMine && t('leaderboard.you')}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums">{entry.score}</td>
+                    <td className="py-2 pr-4 text-right tabular-nums">
+                      <RestartsMark restarts={entry.restarts} />
+                      {entry.score}
+                    </td>
                     <td className="py-2 text-right text-sm max-sm:hidden">
                       {formatDate(entry.wonAt, i18n.language)}
                     </td>
@@ -99,6 +103,10 @@ export default function LeaderboardPage() {
               })}
             </tbody>
           </table>
+        )}
+
+        {leaderboard.data?.some(entry => entry.restarts > 0) && (
+          <p className="text-cream/60 text-sm">{t('leaderboard.restartsNote')}</p>
         )}
       </Panel>
 

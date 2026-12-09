@@ -21,6 +21,8 @@ export interface FinishedGame {
   drawCount: DrawCount;
   status: 'won' | 'abandoned';
   score: number;
+  /** How many times it was started over. */
+  restarts: number;
   startedAt: string;
   finishedAt: string;
 }
@@ -34,6 +36,8 @@ export interface LeaderboardEntry {
   position: number;
   playerName: string;
   score: number;
+  /** How many times the game was started over before winning it. */
+  restarts: number;
   wonAt: string;
 }
 

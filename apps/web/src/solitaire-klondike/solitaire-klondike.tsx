@@ -30,6 +30,7 @@ export default function SolitaireKlondike() {
     error,
     start,
     abandon,
+    restart,
     draw,
     recycle,
     move,
@@ -39,6 +40,8 @@ export default function SolitaireKlondike() {
   const [deadEndSeenIn, setDeadEndSeenIn] = useState<string>();
 
   const deck = useCardDeck();
+  // Starting over deals again: the score starts afresh, and a new dead end shows its dialog.
+  const dealKey = game ? `${game.id}:${game.restarts}` : '';
 
   useEffect(() => preloadCards(deck), [deck]);
 
@@ -109,7 +112,7 @@ export default function SolitaireKlondike() {
             <p className="flex items-baseline gap-2 whitespace-nowrap sm:gap-6">
               <span>
                 <span className="text-cream/70">{t('solitaireKlondike.score')}</span>{' '}
-                <Score gameId={game.id} score={game.score} />
+                <Score gameId={dealKey} score={game.score} />
               </span>
               <span>
                 <span className="text-cream/70 max-sm:sr-only">{t('solitaireKlondike.time')}</span>{' '}
@@ -165,12 +168,25 @@ export default function SolitaireKlondike() {
           </Dialog>
 
           <Dialog
-            isOpen={game.isDeadEnd && deadEndSeenIn !== game.id}
-            onClose={() => setDeadEndSeenIn(game.id)}
+            isOpen={game.isDeadEnd && deadEndSeenIn !== dealKey}
+            onClose={() => setDeadEndSeenIn(dealKey)}
           >
             <h2 className="font-display text-3xl">{t('solitaireKlondike.deadEnd')}</h2>
             <p>{t('solitaireKlondike.deadEndDetail')}</p>
             <DrawCountPicker isDisabled={isBusy} onPick={startAnother} />
+            {game.canRestart && (
+              <div className="flex flex-col items-center gap-1">
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  className="cursor-pointer rounded-full border-2 border-felt-dark px-6 py-2.5 font-semibold text-felt-dark hover:bg-felt-dark/10 disabled:opacity-60"
+                  onClick={restart}
+                >
+                  ↻ {t('solitaireKlondike.restart')}
+                </button>
+                <p className="text-felt-dark/70 text-sm">{t('solitaireKlondike.restartDetail')}</p>
+              </div>
+            )}
             <button type="button" className="cursor-pointer underline" onClick={confirmAbandon}>
               {t('solitaireKlondike.abandon')}
             </button>
