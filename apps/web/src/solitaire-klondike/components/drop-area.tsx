@@ -14,11 +14,17 @@ export function DropArea({ id, to, className = '', children }: DropAreaProps) {
   const { setNodeRef, isOver } = useDroppable({ id, data: { to } });
 
   return (
-    <div
-      ref={setNodeRef}
-      className={`rounded-md ${isOver ? 'outline-2 outline-offset-2 outline-gold' : ''} ${className}`}
-    >
+    <div ref={setNodeRef} className={`relative ${className}`}>
       {children}
+      {/*
+       * The highlight lies in a layer of its own, and only its opacity changes. Drawing it in
+       * the area itself made the browser paint the cards below again, each time it came or went:
+       * the frame rate fell to a fraction while dragging over the board.
+       */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute -inset-1 rounded-lg border-2 border-gold will-change-[opacity] ${isOver ? 'opacity-100' : 'opacity-0'}`}
+      />
     </div>
   );
 }
