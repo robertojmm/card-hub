@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router';
 
 import { AccountMenu } from '../auth/account-menu';
 import { LanguagePicker } from '../i18n/language-picker';
-import { debugOverlaySetting, soundSetting } from '../settings';
+import { debugOverlaySetting, performanceRecorderSetting, soundSetting } from '../settings';
 import { DeckPicker } from './deck-picker';
 import { KlondikeRules } from './klondike-rules';
 
@@ -64,6 +64,11 @@ export default function OptionsPage() {
             setting={debugOverlaySetting}
             label={t('options.showDebug')}
             detail={t('options.showDebugDetail')}
+          />
+          <SettingToggle
+            setting={performanceRecorderSetting}
+            label={t('options.recordPerformance')}
+            detail={t('options.recordPerformanceDetail')}
           />
         </Section>
 

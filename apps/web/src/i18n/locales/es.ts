@@ -159,6 +159,9 @@ export const es = {
     debug: 'Depuración',
     showDebug: 'Mostrar ajustes de depuración',
     showDebugDetail: 'Muestra en la partida los FPS y otras medidas de rendimiento.',
+    recordPerformance: 'Grabar el rendimiento',
+    recordPerformanceDetail:
+      'Muestra en la partida un botón para grabar cómo va mientras juegas, y descargar la grabación para compartirla.',
     klondike: {
       goalTitle: 'Objetivo',
       goal: 'Llevar las 52 cartas a las cuatro bases, una por palo, en orden: del as al rey.',

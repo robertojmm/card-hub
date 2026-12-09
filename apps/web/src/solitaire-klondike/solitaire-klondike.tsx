@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 
 import { AccountMenu } from '../auth/account-menu';
 import { PerformanceOverlay } from '../debug/performance-overlay';
+import { PerformanceRecorderControl } from '../debug/performance-recorder-control';
 import { LanguagePicker } from '../i18n/language-picker';
 import { OptionsLink } from '../options/options-link';
 import { useCardDeck } from '../playing-cards/card-decks';
@@ -60,6 +61,8 @@ export default function SolitaireKlondike() {
       <title>{`${t('catalog.games.solitaireKlondike.name')} · Card Hub`}</title>
 
       {isLoading && <p className="m-auto">{t('solitaireKlondike.loading')}</p>}
+
+      <PerformanceRecorderControl />
 
       {hasFailedToLoad && (
         <div className="m-auto flex flex-col items-center gap-4 p-4 text-center">

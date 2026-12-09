@@ -162,6 +162,9 @@ export const en: Translations = {
     debug: 'Debugging',
     showDebug: 'Show debug settings',
     showDebugDetail: 'Shows FPS and other performance figures during a game.',
+    recordPerformance: 'Record performance',
+    recordPerformanceDetail:
+      'Shows a button in the game to record how it runs while you play, and to download the recording to share it.',
     klondike: {
       goalTitle: 'Goal',
       goal: 'Move all 52 cards to the four foundations, one per suit, in order: from ace to king.',

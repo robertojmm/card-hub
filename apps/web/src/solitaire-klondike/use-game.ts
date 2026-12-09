@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSession } from '../auth/auth-client';
+import { performanceRecorder } from '../debug/performance-recorder';
 import type { Translations } from '../i18n/locales/es';
 import { playSound, type SoundEffect } from '../sound/sound-effects';
 import {
@@ -73,6 +74,11 @@ export function useGame() {
 
   // One action at a time: each one depends on how the previous ended.
   const act = (action: Action) => {
+    performanceRecorder.record(
+      'action',
+      action.type === 'move' ? `move ${JSON.stringify(action.move)}` : action.type,
+    );
+
     if (!mutation.isPending) {
       const sound = soundOf(action);
 

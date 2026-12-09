@@ -12,6 +12,7 @@ import {
 } from '@dnd-kit/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { performanceRecorder } from '../../debug/performance-recorder';
 import { CardImage } from '../../playing-cards/card-image';
 import type { Card } from '../../playing-cards/types';
 import { playSound } from '../../sound/sound-effects';
@@ -41,10 +42,12 @@ export function Board({ game, isBusy, draw, recycle, move }: BoardProps) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
   const handleDragStart = ({ active }: DragStartEvent) => {
+    performanceRecorder.record('drag', `start ${ids((active.data.current as DragData).cards)}`);
     setDraggedCards((active.data.current as DragData).cards);
   };
 
   const handleDragEnd = ({ active, over, delta }: DragEndEvent) => {
+    performanceRecorder.record('drag', `end over ${over?.id ?? 'nothing'}`);
     setDraggedCards([]);
 
     const { from, cards } = active.data.current as DragData;
