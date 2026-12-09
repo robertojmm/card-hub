@@ -1,7 +1,6 @@
 export * from './abandon-game.use-case';
 export * from './draw-from-stock.use-case';
 export type { GameActionInput } from './game-action.use-case';
-export * from './get-game-in-progress.use-case';
 export * from './move-column-to-column.use-case';
 export * from './move-column-to-foundation.use-case';
 export * from './move-foundation-to-column.use-case';

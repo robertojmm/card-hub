@@ -8,12 +8,12 @@ import { PlayerId } from '@card-hub/shared-kernel';
 import { IllegalMoveException } from '@card-hub/solitaire-klondike-domain';
 
 import type { GameView } from '../game-view';
+import { GetGameInProgressQuery } from '../queries';
 import { createContext } from '../test-support/fakes';
 import { createGame, createRecyclableGame, NOW, PLAYER_ID } from '../test-support/games';
 import {
   AbandonGameUseCase,
   DrawFromStockUseCase,
-  GetGameInProgressUseCase,
   MoveColumnToColumnUseCase,
   MoveColumnToFoundationUseCase,
   MoveFoundationToColumnUseCase,
@@ -132,7 +132,7 @@ describe('Game actions', () => {
     const view = await drawFromStock.execute(input);
 
     assert.equal(view.waste.length, 4);
-    assert.deepEqual(await new GetGameInProgressUseCase(repository).execute(input), view);
+    assert.deepEqual(await new GetGameInProgressQuery(repository).execute(input), view);
   });
 
   test('changes nothing when the move is illegal', async () => {

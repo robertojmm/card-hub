@@ -8,7 +8,7 @@ import { SchemaValidationPipe } from '@card-hub/schema-validation-pipe';
 import {
   AbandonGameUseCase,
   DrawFromStockUseCase,
-  GetGameInProgressUseCase,
+  GetGameInProgressQuery,
   MoveColumnToColumnUseCase,
   MoveColumnToFoundationUseCase,
   MoveFoundationToColumnUseCase,
@@ -32,8 +32,8 @@ type Player = Pick<SessionUser, 'id'>;
 
 export abstract class BaseSolitaireKlondikeController {
   constructor(
-    @Inject(GetGameInProgressUseCase)
-    private readonly getGameInProgress: GetGameInProgressUseCase,
+    @Inject(GetGameInProgressQuery)
+    private readonly getGameInProgress: GetGameInProgressQuery,
     @Inject(StartGameUseCase)
     private readonly startGame: StartGameUseCase,
     @Inject(AbandonGameUseCase)

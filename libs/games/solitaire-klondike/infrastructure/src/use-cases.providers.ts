@@ -8,7 +8,7 @@ import {
 import {
   AbandonGameUseCase,
   DrawFromStockUseCase,
-  GetGameInProgressUseCase,
+  GetGameInProgressQuery,
   MoveColumnToColumnUseCase,
   MoveColumnToFoundationUseCase,
   MoveFoundationToColumnUseCase,
@@ -19,7 +19,7 @@ import {
   StartGameUseCase,
 } from '@card-hub/solitaire-klondike-application';
 
-const COMMANDS = [
+const WRITE_USE_CASES = [
   StartGameUseCase,
   AbandonGameUseCase,
   DrawFromStockUseCase,
@@ -32,7 +32,7 @@ const COMMANDS = [
 ];
 
 export const USE_CASES: Provider[] = [
-  ...COMMANDS.map(UseCase => ({
+  ...WRITE_USE_CASES.map(UseCase => ({
     provide: UseCase,
     useFactory: (
       repository: SolitaireKlondikeRepository,
@@ -43,9 +43,8 @@ export const USE_CASES: Provider[] = [
     inject: [SolitaireKlondikeRepository, DomainEventPublisher, UnitOfWork, Clock],
   })),
   {
-    provide: GetGameInProgressUseCase,
-    useFactory: (repository: SolitaireKlondikeRepository) =>
-      new GetGameInProgressUseCase(repository),
+    provide: GetGameInProgressQuery,
+    useFactory: (repository: SolitaireKlondikeRepository) => new GetGameInProgressQuery(repository),
     inject: [SolitaireKlondikeRepository],
   },
 ];

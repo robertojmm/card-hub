@@ -5,7 +5,7 @@ import { PlayerId } from '@card-hub/shared-kernel';
 
 import { createContext } from '../test-support/fakes';
 import { createGame, NOW, PLAYER_ID } from '../test-support/games';
-import { GetGameInProgressUseCase } from './get-game-in-progress.use-case';
+import { GetGameInProgressQuery } from './get-game-in-progress.query';
 
 describe('GetGameInProgress', () => {
   test('gets the game the player can resume', async () => {
@@ -16,7 +16,7 @@ describe('GetGameInProgress', () => {
       game,
     );
 
-    const view = await new GetGameInProgressUseCase(repository).execute({ playerId: PLAYER_ID });
+    const view = await new GetGameInProgressQuery(repository).execute({ playerId: PLAYER_ID });
 
     assert.equal(view?.id, game.id);
   });
@@ -24,7 +24,7 @@ describe('GetGameInProgress', () => {
   test('gets nothing when there is none', async () => {
     const { repository } = createContext(createGame({ finishedAt: NOW.toISOString() }));
 
-    const view = await new GetGameInProgressUseCase(repository).execute({ playerId: PLAYER_ID });
+    const view = await new GetGameInProgressQuery(repository).execute({ playerId: PLAYER_ID });
 
     assert.equal(view, undefined);
   });

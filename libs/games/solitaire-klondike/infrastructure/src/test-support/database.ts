@@ -16,7 +16,7 @@ export async function createDatabase(): Promise<Kysely<Database>> {
   return db;
 }
 
-export async function createPlayer(db: Kysely<Database>): Promise<PlayerId> {
+export async function createPlayer(db: Kysely<Database>, username?: string): Promise<PlayerId> {
   const playerId = PlayerId.generate();
   const id = playerId.toPrimitives();
 
@@ -24,7 +24,9 @@ export async function createPlayer(db: Kysely<Database>): Promise<PlayerId> {
     .insertInto('user')
     .values({
       id,
-      name: 'player',
+      name: username ?? 'player',
+      username: username?.toLowerCase(),
+      displayUsername: username,
       email: `${id}@card-hub.com`,
       emailVerified: true,
       role: 'reader',

@@ -5,7 +5,11 @@ import { type Kysely, sql } from 'kysely';
 
 import type { UnknownAny } from '@card-hub/custom-types';
 import type { Database } from '@card-hub/database';
-import { GameResponseSchema } from '@card-hub/solitaire-klondike-infrastructure';
+import {
+  GameResponseSchema,
+  LeaderboardResponseSchema,
+  PlayerStatsResponseSchema,
+} from '@card-hub/solitaire-klondike-infrastructure';
 
 import { callAuth, startTestApp } from './test-support/test-app.js';
 
@@ -228,6 +232,94 @@ describe('Solitaire Klondike API', () => {
       const { setCookie } = await createClient('', 'demo')('POST', '/start');
 
       assert.equal((await createClient(setCookie[0].split(';')[0])('GET')).status, 401);
+    });
+  });
+
+  describe('stats and leaderboard', () => {
+    async function get(path: string, cookie = '') {
+      const response = await fetch(`${url}/api/v1/solitaire-klondike/${path}`, {
+        headers: { cookie },
+      });
+
+      return { status: response.status, body: (await response.json()) as UnknownAny };
+    }
+
+    async function signUp(username: string) {
+      const response = await callAuth(url, 'sign-up/email', {
+        username,
+        name: username,
+        password: 'Password1234!',
+      });
+      assert.equal(response.status, 200, await response.text());
+
+      return response.headers
+        .getSetCookie()
+        .map(cookie => cookie.split(';')[0])
+        .join('; ');
+    }
+
+    test('sum up the finished games of the player', async () => {
+      const cookie = await signUp('statistician');
+      const player = createClient(cookie);
+      await player('POST', '/start');
+      await player('POST', '/abandon');
+      await player('POST', '/start', { drawCount: 3 });
+      await player('POST', '/start', { drawCount: 3 });
+
+      const { status, body } = await get('stats', cookie);
+
+      assert.equal(status, 200);
+      PlayerStatsResponseSchema.validate(body);
+      assert.deepEqual(
+        body.byDrawCount.map(({ drawCount, played, abandoned }: UnknownAny) => [
+          drawCount,
+          played,
+          abandoned,
+        ]),
+        [
+          [1, 1, 1],
+          [3, 1, 1],
+        ],
+      );
+      assert.equal(body.recentGames.length, 2);
+    });
+
+    test('are only for players with an account', async () => {
+      assert.equal((await get('stats')).status, 401);
+    });
+
+    test('rank the best wins, for anyone to see', async () => {
+      const cookie = await signUp('champion');
+      const champion = createClient(cookie);
+      await champion('POST', '/start', { drawCount: 3 });
+      await db
+        .updateTable('gameSession')
+        .set({ status: 'won', score: 1234, finishedAt: new Date() })
+        .where('status', '=', 'in-progress')
+        .where('mode', '=', 'draw-3')
+        .where(eb =>
+          eb(
+            'playerId',
+            '=',
+            eb.selectFrom('user').select('id').where('username', '=', 'champion'),
+          ),
+        )
+        .execute();
+
+      const { status, body } = await get('leaderboard?drawCount=3');
+
+      assert.equal(status, 200);
+      LeaderboardResponseSchema.validate(body);
+      assert.deepEqual(
+        body.map(({ position, playerName, score }: UnknownAny) => ({
+          position,
+          playerName,
+          score,
+        })),
+        [{ position: 1, playerName: 'champion', score: 1234 }],
+      );
+      assert.deepEqual((await get('leaderboard')).body, []);
+      assert.equal((await get('leaderboard?drawCount=2')).status, 400);
     });
   });
 });
