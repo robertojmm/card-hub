@@ -10,12 +10,13 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { CardImage } from '../../playing-cards/card-image';
 import type { Card } from '../../playing-cards/types';
 import { playSound } from '../../sound/sound-effects';
 import { isLegal, pickMove } from '../legal-moves';
+import { turnedOver } from '../turned-over';
 import type { Game, Move, MoveSource, MoveTarget } from '../types';
 import { returnToPlace, shake } from './card-animations';
 import { Column } from './column';
@@ -35,6 +36,7 @@ interface BoardProps {
 
 export function Board({ game, isBusy, draw, recycle, move }: BoardProps) {
   const [draggedCards, setDraggedCards] = useState<Card[]>([]);
+  const turned = useTurnedOver(game);
   // So that clicks are not mistaken for drags.
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
@@ -83,14 +85,21 @@ export function Board({ game, isBusy, draw, recycle, move }: BoardProps) {
       <main className="mx-auto grid grow grid-cols-[repeat(7,var(--card-width))] grid-rows-[auto_1fr] gap-x-(--gap) gap-y-6 pb-6">
         <Stock game={game} draw={draw} recycle={recycle} />
         <div className="col-span-2">
-          <Waste game={game} isBusy={isBusy} play={play} />
+          <Waste game={game} isBusy={isBusy} turnedOver={turned} play={play} />
         </div>
         {game.foundations.map(foundation => (
           <Foundation key={foundation.suit} foundation={foundation} isBusy={isBusy} />
         ))}
 
         {game.columns.map((column, index) => (
-          <Column key={index} column={column} index={index} isBusy={isBusy} play={play} />
+          <Column
+            key={index}
+            column={column}
+            index={index}
+            isBusy={isBusy}
+            turnedOver={turned}
+            play={play}
+          />
         ))}
       </main>
 
@@ -122,4 +131,24 @@ function isWhereItWas(from: MoveSource, to: MoveTarget): boolean {
 
 function ids(cards: Card[]): string[] {
   return cards.map(({ id }) => id);
+}
+
+/**
+ * The cards turned over by the last change of the game. Cards uncovered in a column are only
+ * known once the API answers, so they sound then; drawing already sounded as the player clicked.
+ */
+function useTurnedOver(game: Game): Set<string> {
+  const previous = useRef<Game>(undefined);
+  const turned = useMemo(() => turnedOver(previous.current, game), [game]);
+
+  useEffect(() => {
+    previous.current = game;
+
+    const shown = new Set(game.columns.flatMap(column => column.faceUp.map(card => card.id)));
+    if ([...turned].some(id => shown.has(id))) {
+      playSound('flip');
+    }
+  }, [game, turned]);
+
+  return turned;
 }

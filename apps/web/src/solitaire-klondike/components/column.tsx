@@ -11,10 +11,12 @@ interface ColumnProps {
   column: Game['columns'][number];
   index: number;
   isBusy: boolean;
+  /** Ids of the cards that have just been turned over. */
+  turnedOver: Set<string>;
   play: (data: DragData) => void;
 }
 
-export function Column({ column, index, isBusy, play }: ColumnProps) {
+export function Column({ column, index, isBusy, turnedOver, play }: ColumnProps) {
   const { faceDownCount, faceUp } = column;
 
   return (
@@ -31,6 +33,7 @@ export function Column({ column, index, isBusy, play }: ColumnProps) {
           from={{ type: 'column', index }}
           cards={faceUp.slice(position)}
           isDisabled={isBusy}
+          isTurning={turnedOver.has(card.id)}
           onPlay={play}
           className="relative"
           style={getStyle(position, faceDownCount)}
