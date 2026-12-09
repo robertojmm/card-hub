@@ -10,6 +10,8 @@ import { ComingSoonTile } from './components/coming-soon-tile';
 import { GameTile } from './components/game-tile';
 import { useGames } from './use-games';
 
+const REPOSITORY_URL = 'https://github.com/robertojmm/card-hub';
+
 export function Home() {
   const { t } = useTranslation();
   const { data: games = [], isPending, isError, refetch } = useGames();
@@ -62,6 +64,19 @@ export function Home() {
           </div>
         )}
       </main>
+
+      <footer className="absolute right-3 bottom-2 flex gap-2 text-cream/40 text-xs">
+        <span className="tabular-nums">v{__APP_VERSION__}</span>
+        <span aria-hidden="true">·</span>
+        <a
+          href={REPOSITORY_URL}
+          target="_blank"
+          rel="noreferrer"
+          className="hover:text-cream hover:underline"
+        >
+          GitHub
+        </a>
+      </footer>
     </div>
   );
 }
