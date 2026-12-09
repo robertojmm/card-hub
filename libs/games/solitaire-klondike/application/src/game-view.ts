@@ -3,6 +3,7 @@ import { Card, type CardPrimitives, type Suit } from '@card-hub/playing-cards';
 import type {
   DrawCount,
   GameStatus,
+  Hint,
   LegalMove,
   Place,
   SolitaireKlondike,
@@ -18,6 +19,9 @@ export interface MoveView {
   to: { type: 'column'; index: number } | { type: 'foundation' };
   amount: number;
 }
+
+/** What to do next, for a player who asks. */
+export type HintView = { type: 'move'; move: MoveView } | { type: 'draw' } | { type: 'recycle' };
 
 /** What the player is allowed to see of a game: face down cards are only counted. */
 export interface GameView {
@@ -35,6 +39,8 @@ export interface GameView {
   foundations: { suit: Suit; cards: CardView[] }[];
   /** Every move of cards the rules allow now, so that the board need not know them. */
   legalMoves: MoveView[];
+  /** A move worth making. None once the game is over, or when nothing at all can be done. */
+  hint: Nullish<HintView>;
 }
 
 export function toGameView(game: SolitaireKlondike): GameView {
@@ -59,6 +65,7 @@ export function toGameView(game: SolitaireKlondike): GameView {
       cards: foundation.cards.map(toCardView),
     })),
     legalMoves: game.legalMoves().map(toMoveView),
+    hint: toHintView(game.hint()),
   };
 }
 
@@ -68,4 +75,8 @@ function toCardView(primitives: CardPrimitives): CardView {
 
 function toMoveView({ from, to, amount }: LegalMove): MoveView {
   return { from, to: to.type === 'foundation' ? { type: 'foundation' } : to, amount };
+}
+
+function toHintView(hint: Nullish<Hint>): Nullish<HintView> {
+  return hint?.type === 'move' ? { type: 'move', move: toMoveView(hint.move) } : hint;
 }

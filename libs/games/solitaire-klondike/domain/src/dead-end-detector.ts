@@ -36,6 +36,32 @@ interface Position {
   foundations: Map<Suit, number>;
 }
 
+/** The cards that drawing, again and again, brings to the top of the waste. */
+export function cardsReachableFromStock(game: SolitaireKlondikePrimitives): Card[] {
+  let stock = game.stock.map(shared);
+  let waste = game.waste.map(shared);
+  const reachable = new Map<string, Card>();
+  // Enough to go through the stock twice: the first time starts where the player left it.
+  const steps = 2 * (stock.length + waste.length) + 2;
+
+  for (let step = 0; step < steps; step++) {
+    const top = waste.at(-1);
+
+    if (top) {
+      reachable.set(top.id, top);
+    }
+
+    if (stock.length > 0) {
+      waste = [...waste, ...stock.splice(-game.drawCount).reverse()];
+    } else {
+      stock = waste.reverse();
+      waste = [];
+    }
+  }
+
+  return [...reachable.values()];
+}
+
 /**
  * Tells whether a game can no longer be won, whatever the player does.
  *
@@ -49,7 +75,7 @@ export class DeadEndDetector {
   private readonly start: Position;
 
   constructor(game: SolitaireKlondikePrimitives) {
-    this.reachableFromStock = DeadEndDetector.findReachableFromStock(game);
+    this.reachableFromStock = cardsReachableFromStock(game);
     this.start = {
       columns: game.columns.map(column => ({
         hasFaceDown: column.faceDown.length > 0,
@@ -91,31 +117,6 @@ export class DeadEndDetector {
     }
 
     return true;
-  }
-
-  private static findReachableFromStock(game: SolitaireKlondikePrimitives): Card[] {
-    let stock = game.stock.map(shared);
-    let waste = game.waste.map(shared);
-    const reachable = new Map<string, Card>();
-    // Enough to go through the stock twice: the first time starts where the player left it.
-    const steps = 2 * (stock.length + waste.length) + 2;
-
-    for (let step = 0; step < steps; step++) {
-      const top = waste.at(-1);
-
-      if (top) {
-        reachable.set(top.id, top);
-      }
-
-      if (stock.length > 0) {
-        waste = [...waste, ...stock.splice(-game.drawCount).reverse()];
-      } else {
-        stock = waste.reverse();
-        waste = [];
-      }
-    }
-
-    return [...reachable.values()];
   }
 
   private canTurnOverOrTakeFromStock(position: Position): boolean {

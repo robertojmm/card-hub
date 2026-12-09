@@ -46,6 +46,16 @@ export const GameResponseSchema = Schema.create(Type => {
       waste: Type.Array(Card),
       columns: Type.Array(Column, { minItems: 7, maxItems: 7 }),
       foundations: Type.Array(Foundation, { minItems: 4, maxItems: 4 }),
+      hint: Type.Optional(
+        Type.Union(
+          [
+            Type.Object({ type: Type.Literal('move'), move: Move }, STRICT),
+            Type.Object({ type: Type.Literal('draw') }, STRICT),
+            Type.Object({ type: Type.Literal('recycle') }, STRICT),
+          ],
+          { description: 'A move worth making, for a player who asks' },
+        ),
+      ),
       legalMoves: Type.Array(Move, {
         description:
           'Every move of cards the rules allow now, in the shape the move endpoint takes',

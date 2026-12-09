@@ -14,6 +14,7 @@ import { PlayerId } from '@card-hub/shared-kernel';
 import { DeadEndDetector } from './dead-end-detector';
 import { Column, type ColumnPrimitives, Foundation, type FoundationPrimitives } from './entities';
 import { IllegalMoveException } from './exceptions';
+import { chooseHint, type Hint } from './hint';
 import { CARD_TURNED_OVER_POINTS, movePoints, recyclePoints, timeBonus } from './scoring';
 import {
   CardsDrawnDomainEvent,
@@ -228,6 +229,13 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
 
       return [...toFoundation, ...toColumns];
     });
+  }
+
+  /** A move worth making, for a player who asks. None once the game is over, or when stuck. */
+  hint(): Hint | undefined {
+    return this.status === 'in-progress'
+      ? chooseHint(this.legalMoves(), this.toPrimitives())
+      : undefined;
   }
 
   /** Turns over cards from the stock to the waste: as many as the draw count, or those left. */
