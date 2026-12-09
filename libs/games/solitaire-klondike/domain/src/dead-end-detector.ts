@@ -1,6 +1,6 @@
 import { Card, type CardPrimitives, Rank, Suit } from '@card-hub/playing-cards';
 
-import { canFollowInColumn, rankValue } from './rules';
+import { canPlaceOnColumn, canPlaceOnFoundation } from './rules';
 import type { SolitaireKlondikePrimitives } from './solitaire-klondike.game';
 
 /** Beyond it, the game is given the benefit of the doubt. */
@@ -188,17 +188,14 @@ export class DeadEndDetector {
   }
 
   private fitsFoundation(card: Card, position: Position): boolean {
-    return position.foundations.get(card.suit) === rankValue(card) - 1;
+    return canPlaceOnFoundation(position.foundations.get(card.suit) ?? 0, card);
   }
 
+  /** A column whose last face up card was taken is not empty: a card is about to be turned over. */
   private fitsColumn(card: Card, column: PositionColumn): boolean {
-    const top = column.faceUp.at(-1);
+    const isAboutToTurnOver = column.faceUp.length === 0 && column.hasFaceDown;
 
-    if (top) {
-      return canFollowInColumn(top, card);
-    }
-
-    return !column.hasFaceDown && card.rank === Rank.King;
+    return !isAboutToTurnOver && canPlaceOnColumn(column.faceUp.at(-1), card);
   }
 
   private withColumns(position: Position, faceUpByIndex: Record<number, Card[]>): Position {

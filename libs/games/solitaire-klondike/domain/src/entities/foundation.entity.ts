@@ -3,7 +3,7 @@ import { Entity, invariant } from '@card-hub/domain-driven-design-domain';
 import { Card, type CardPrimitives, Rank, type Suit } from '@card-hub/playing-cards';
 
 import { IllegalMoveException } from '../exceptions';
-import { rankValue } from '../rules';
+import { canPlaceOnFoundation, rankValue } from '../rules';
 
 export interface FoundationPrimitives {
   suit: Suit;
@@ -34,7 +34,7 @@ export class Foundation extends Entity<Suit> {
   }
 
   canPlace(card: Card): boolean {
-    return card.suit === this.id && rankValue(card) === this.cards.length + 1;
+    return card.suit === this.id && canPlaceOnFoundation(this.cards.length, card);
   }
 
   place(card: Card): void {

@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { canFollowInColumn, isColumnSequence } from './rules';
+import {
+  canFollowInColumn,
+  canPlaceOnColumn,
+  canPlaceOnFoundation,
+  isColumnSequence,
+} from './rules';
 import { card, cards } from './test-support/cards';
 
 describe('Column rules', () => {
@@ -22,5 +27,21 @@ describe('Column rules', () => {
     assert.ok(isColumnSequence(cards('7C')));
     assert.ok(isColumnSequence(cards('10S 9H 8C')));
     assert.ok(!isColumnSequence(cards('10S 9H 8D')));
+  });
+});
+
+describe('Placing cards', () => {
+  test('columns take what follows their top card, and kings when empty', () => {
+    assert.ok(canPlaceOnColumn(card('10S'), card('9D')));
+    assert.ok(!canPlaceOnColumn(card('10S'), card('9C')));
+    assert.ok(canPlaceOnColumn(undefined, card('KH')));
+    assert.ok(!canPlaceOnColumn(undefined, card('QH')));
+  });
+
+  test('foundations take the next rank, from the ace up', () => {
+    assert.ok(canPlaceOnFoundation(0, card('AS')));
+    assert.ok(canPlaceOnFoundation(2, card('3S')));
+    assert.ok(!canPlaceOnFoundation(0, card('2S')));
+    assert.ok(!canPlaceOnFoundation(2, card('2S')));
   });
 });

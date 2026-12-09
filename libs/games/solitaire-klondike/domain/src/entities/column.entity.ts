@@ -1,9 +1,9 @@
 import type { Nullish } from '@card-hub/custom-types';
 import { Entity, invariant } from '@card-hub/domain-driven-design-domain';
-import { Card, type CardPrimitives, Rank } from '@card-hub/playing-cards';
+import { Card, type CardPrimitives } from '@card-hub/playing-cards';
 
 import { IllegalMoveException } from '../exceptions';
-import { canFollowInColumn, isColumnSequence } from '../rules';
+import { canPlaceOnColumn, isColumnSequence } from '../rules';
 
 export interface ColumnPrimitives {
   /** From bottom to top. */
@@ -84,11 +84,11 @@ export class Column extends Entity<string> {
   }
 
   canPlace(cards: readonly Card[]): boolean {
-    const first = cards.at(0);
-    const top = this.faceUp.at(-1);
-    const fits = first && (top ? canFollowInColumn(top, first) : first.rank === Rank.King);
+    const [first] = cards;
 
-    return Boolean(fits) && isColumnSequence(cards);
+    return (
+      first !== undefined && canPlaceOnColumn(this.faceUp.at(-1), first) && isColumnSequence(cards)
+    );
   }
 
   assertCanPlace(cards: readonly Card[]): void {

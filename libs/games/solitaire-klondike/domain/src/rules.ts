@@ -1,3 +1,4 @@
+import type { Nullish } from '@card-hub/custom-types';
 import { type Card, Rank } from '@card-hub/playing-cards';
 
 /** In Klondike aces are always low. Other games may order ranks differently. */
@@ -28,4 +29,14 @@ export function canFollowInColumn(upper: Card, lower: Card): boolean {
 
 export function isColumnSequence(cards: readonly Card[]): boolean {
   return cards.every((card, index) => index === 0 || canFollowInColumn(cards[index - 1], card));
+}
+
+/** Onto the top card of a column, or onto an empty column if it is a king. */
+export function canPlaceOnColumn(top: Nullish<Card>, card: Card): boolean {
+  return top ? canFollowInColumn(top, card) : card.rank === Rank.King;
+}
+
+/** Foundations take the next rank of their suit, from the ace up. */
+export function canPlaceOnFoundation(cardsInFoundation: number, card: Card): boolean {
+  return rankValue(card) === cardsInFoundation + 1;
 }
