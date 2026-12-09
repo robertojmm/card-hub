@@ -16,6 +16,7 @@ import { ExceptionFilter } from '../exception.filter.js';
 import { HealthCheckController } from '../health-check.controller.js';
 import { GamesModule } from './games/index.js';
 import { HelloModule } from './hello/index.js';
+import { REDACTED, redactHeaders } from './log-redaction.js';
 
 export class AppModule {
   static forRoot(config: AppConfig): DynamicModule {
@@ -31,7 +32,14 @@ export class AppModule {
               config.environment === 'prod'
                 ? undefined
                 : { target: 'pino-pretty', options: { singleLine: true, colorize: true } },
-            redact: ['req.headers.authorization', 'req.headers.cookie'],
+            serializers: {
+              req: req => ({
+                ...req,
+                headers: redactHeaders(req.headers),
+                remoteAddress: REDACTED,
+              }),
+              res: res => ({ ...res, headers: redactHeaders(res.headers ?? {}) }),
+            },
           },
         }),
         TerminusModule,
