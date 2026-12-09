@@ -127,4 +127,55 @@ export const en: Translations = {
     failedToLoad: 'The leaderboard could not be loaded.',
     signUpToCompete: 'Create an account to enter the leaderboard.',
   },
+  options: {
+    title: 'Options',
+    open: 'Options',
+    deck: 'Card deck',
+    deckDetail: 'Kept in this browser, and used in every game.',
+    decks: {
+      classic: 'Classic',
+      ornamental: 'Ornamental',
+      'deck-builder': 'Deck Builder',
+    },
+    language: 'Language',
+    rules: 'Rules',
+    credits: 'Credits',
+    creditsDetail:
+      'Thanks to those who made these decks and left them for anyone to use. We adapted them to the web, optimizing and resizing them.',
+    creditClassic:
+      'Classic: by <author>Adrian Kennard</author>, with court cards based on 19th century Goodall & Son designs. Public domain (CC0).',
+    creditOrnamental:
+      'Ornamental: by <author>Nicu Buculei</author>. Public domain. It uses the back of the classic deck.',
+    creditDeckBuilder: 'Deck Builder: by <author>Deck Builder</author>. Public domain (CC0).',
+    klondike: {
+      goalTitle: 'Goal',
+      goal: 'Move all 52 cards to the four foundations, one per suit, in order: from ace to king.',
+      setupTitle: 'Setup',
+      setup:
+        'Seven columns are dealt, holding from one to seven cards, with the last one face up. The rest of the cards make the stock.',
+      columnsTitle: 'Columns',
+      columns:
+        'They are built downwards in alternating colors: a red 9 on a black 10. You can move a whole sequence or just part of it. An empty column only takes a king. When a face down card is uncovered, it is turned over.',
+      stockTitle: 'Stock and waste',
+      stock:
+        'Tapping the stock moves one or three cards to the waste, depending on the mode you pick; only the top one can be played. Once the stock runs out, you can turn the waste over as many times as you like.',
+      foundationsTitle: 'Foundations',
+      foundations:
+        'You can also bring the top card of a foundation back down to a column, should you need it.',
+      scoringTitle: 'Scoring',
+      scoring: {
+        toFoundation: 'Card to a foundation',
+        wasteToColumn: 'From the waste to a column',
+        turnOver: 'Turning a card over',
+        fromFoundation: 'From a foundation to a column',
+        recycle: 'Turning the waste over, drawing one card at a time',
+        timeBonus: 'On winning, for speed: 70,000 divided by the seconds played',
+        timeBonusPoints: 'up to +1,000',
+      },
+      scoringDetail:
+        'The score never drops below zero. Drawing three cards at a time, turning the waste over costs nothing.',
+      endTitle: 'End',
+      end: "You win by completing the four foundations. If no move is left that lets you make progress, we'll let you know the game can no longer be won.",
+    },
+  },
 };

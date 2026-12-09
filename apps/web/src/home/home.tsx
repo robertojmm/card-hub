@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AccountMenu } from '../auth/account-menu';
 import { LanguagePicker } from '../i18n/language-picker';
+import { OptionsLink } from '../options/options-link';
 import { CardImage } from '../playing-cards/card-image';
 import { CATALOG, HERO_CARDS } from './catalog';
 import { CardFan } from './components/card-fan';
@@ -20,6 +21,7 @@ export function Home() {
       <div className="absolute top-3 right-3 flex items-center gap-3">
         <AccountMenu />
         <LanguagePicker />
+        <OptionsLink />
       </div>
 
       <header className="flex flex-col items-center px-4 pt-14 pb-12 text-center lg:px-0 lg:py-8">

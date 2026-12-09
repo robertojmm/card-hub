@@ -4,6 +4,8 @@ import { Link } from 'react-router';
 
 import { AccountMenu } from '../auth/account-menu';
 import { LanguagePicker } from '../i18n/language-picker';
+import { OptionsLink } from '../options/options-link';
+import { useCardDeck } from '../playing-cards/card-decks';
 import { preloadCards } from '../playing-cards/card-image';
 import { Board } from './components/board';
 import { Dialog } from './components/dialog';
@@ -32,7 +34,9 @@ export default function SolitaireKlondike() {
   const [isAbandoning, setIsAbandoning] = useState(false);
   const [deadEndSeenIn, setDeadEndSeenIn] = useState<string>();
 
-  useEffect(preloadCards, []);
+  const deck = useCardDeck();
+
+  useEffect(() => preloadCards(deck), [deck]);
 
   const startAnother = (drawCount: DrawCount) => {
     setIsChoosingNewGame(false);
@@ -71,6 +75,7 @@ export default function SolitaireKlondike() {
           <div className="absolute top-3 right-3 flex items-center gap-3">
             <AccountMenu />
             <LanguagePicker />
+            <OptionsLink />
           </div>
           <h1 className="font-display text-5xl sm:text-6xl">
             {t('catalog.games.solitaireKlondike.name')}
@@ -104,6 +109,7 @@ export default function SolitaireKlondike() {
             <div className="flex items-center gap-2">
               <AccountMenu className="max-sm:hidden" />
               <LanguagePicker className="max-sm:hidden" />
+              <OptionsLink className="max-sm:hidden" />
               <button
                 type="button"
                 className="cursor-pointer rounded-full px-3 py-1.5 text-cream/80 text-sm hover:text-cream"

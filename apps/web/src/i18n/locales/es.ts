@@ -124,6 +124,57 @@ export const es = {
     failedToLoad: 'No se ha podido cargar el ranking.',
     signUpToCompete: 'Crea una cuenta para aparecer en el ranking.',
   },
+  options: {
+    title: 'Opciones',
+    open: 'Opciones',
+    deck: 'Baraja',
+    deckDetail: 'Se guarda en este navegador y se usa en todos los juegos.',
+    decks: {
+      classic: 'Clásica',
+      ornamental: 'Ornamental',
+      'deck-builder': 'Deck Builder',
+    },
+    language: 'Idioma',
+    rules: 'Reglas',
+    credits: 'Créditos',
+    creditsDetail:
+      'Gracias a quienes han hecho estas barajas y las han dejado para que cualquiera las use. Las hemos adaptado a la web, optimizándolas y cambiando su tamaño.',
+    creditClassic:
+      'Clásica: de <author>Adrian Kennard</author>, con figuras basadas en las de Goodall & Son del siglo XIX. Dominio público (CC0).',
+    creditOrnamental:
+      'Ornamental: de <author>Nicu Buculei</author>. Dominio público. Usa el reverso de la clásica.',
+    creditDeckBuilder: 'Deck Builder: de <author>Deck Builder</author>. Dominio público (CC0).',
+    klondike: {
+      goalTitle: 'Objetivo',
+      goal: 'Llevar las 52 cartas a las cuatro bases, una por palo, en orden: del as al rey.',
+      setupTitle: 'Preparación',
+      setup:
+        'Se reparten 28 cartas en siete columnas, de una a siete cartas, con la última boca arriba. El resto forma el mazo.',
+      columnsTitle: 'Columnas',
+      columns:
+        'Se construyen hacia abajo alternando colores: un 9 rojo sobre un 10 negro. Puedes mover una escalera entera o solo una parte. Una columna vacía solo admite un rey. Cuando una carta boca abajo queda al descubierto, se gira.',
+      stockTitle: 'Mazo y descarte',
+      stock:
+        'Al tocar el mazo pasas al descarte una o tres cartas, según el modo que elijas; solo se puede jugar la de arriba. Cuando el mazo se acaba, puedes darle la vuelta al descarte tantas veces como quieras.',
+      foundationsTitle: 'Bases',
+      foundations:
+        'También puedes bajar a una columna la carta de arriba de una base, si te hace falta.',
+      scoringTitle: 'Puntuación',
+      scoring: {
+        toFoundation: 'Carta a una base',
+        wasteToColumn: 'Del descarte a una columna',
+        turnOver: 'Girar una carta',
+        fromFoundation: 'De una base a una columna',
+        recycle: 'Dar la vuelta al descarte, robando de una en una',
+        timeBonus: 'Al ganar, por rapidez: 70.000 entre los segundos de partida',
+        timeBonusPoints: 'hasta +1.000',
+      },
+      scoringDetail:
+        'La puntuación nunca baja de cero. Robando de tres en tres, dar la vuelta al descarte no resta.',
+      endTitle: 'Final',
+      end: 'Ganas al completar las cuatro bases. Si ya no queda ningún movimiento que te permita avanzar, te avisaremos de que la partida no se puede ganar.',
+    },
+  },
 };
 
 export type Translations = typeof es;

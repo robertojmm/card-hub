@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 
 import { AccountMenu } from '../../auth/account-menu';
 import { LanguagePicker } from '../../i18n/language-picker';
+import { OptionsLink } from '../../options/options-link';
 
 /** The frame of the pages about finished games: stats and leaderboard. */
 export function RecordsLayout({ title, children }: { title: string; children: ReactNode }) {
@@ -17,6 +18,7 @@ export function RecordsLayout({ title, children }: { title: string; children: Re
         <div className="flex items-center gap-3">
           <AccountMenu className="max-sm:hidden" />
           <LanguagePicker />
+          <OptionsLink />
         </div>
       </header>
 
