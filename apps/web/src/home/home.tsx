@@ -29,7 +29,7 @@ export function Home() {
       <header className="flex flex-col items-center px-4 pt-14 pb-12 text-center lg:px-0 lg:py-8">
         <CardFan className="card-fan-hero">
           {HERO_CARDS.map(card => (
-            <CardImage key={card.id} card={card} />
+            <CardImage key={card.id} card={card} format="vector" />
           ))}
         </CardFan>
         <h1 className="mt-12 font-display text-6xl tracking-tight sm:text-8xl lg:text-7xl xl:text-8xl">
