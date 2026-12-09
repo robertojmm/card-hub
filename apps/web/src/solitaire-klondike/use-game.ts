@@ -1,10 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import type { Translations } from '../i18n/locales/es';
 import { ApiError, drawFromStock, getGame, moveCards, recycleWaste, startGame } from './api';
 import { applyMove } from './apply-move';
 import type { DrawCount, Game, Move } from './types';
 
 const GAME_KEY = ['solitaire-klondike'];
+
+type ErrorReason = keyof Translations['solitaireKlondike']['errors'];
 
 type Action =
   | { type: 'start'; drawCount: DrawCount }
@@ -53,7 +56,7 @@ export function useGame() {
     hasFailedToLoad: query.isError,
     reload: () => query.refetch(),
     isBusy: mutation.isPending,
-    error: mutation.error ? { id: mutation.submittedAt, message: describe(mutation.error) } : null,
+    error: mutation.error ? { id: mutation.submittedAt, reason: getReason(mutation.error) } : null,
     start: (drawCount: DrawCount) => act({ type: 'start', drawCount }),
     draw: () => act({ type: 'draw' }),
     recycle: () => act({ type: 'recycle' }),
@@ -78,13 +81,13 @@ function isGameLost(error: Error): boolean {
   return error instanceof ApiError && error.status === 404;
 }
 
-function describe(error: Error): string {
+function getReason(error: Error): ErrorReason {
   if (isGameLost(error)) {
-    return 'La partida ha caducado. Empieza otra cuando quieras.';
+    return 'expired';
   }
   if (error instanceof ApiError && error.status < 500) {
-    return 'Ese movimiento no está permitido.';
+    return 'illegalMove';
   }
 
-  return 'No se ha podido conectar. Inténtalo de nuevo.';
+  return 'offline';
 }

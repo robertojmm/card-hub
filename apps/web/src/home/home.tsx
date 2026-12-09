@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next';
+
+import { LanguagePicker } from '../i18n/language-picker';
 import { CardImage } from '../playing-cards/card-image';
 import { CATALOG, HERO_CARDS } from './catalog';
 import { CardFan } from './components/card-fan';
@@ -6,11 +9,14 @@ import { GameTile } from './components/game-tile';
 import { useGames } from './use-games';
 
 export function Home() {
+  const { t } = useTranslation();
   const { data: games = [], isPending, isError, refetch } = useGames();
 
   return (
-    <div className="suit-pattern min-h-dvh overflow-x-clip lg:grid lg:grid-cols-[2fr_3fr] lg:items-center lg:gap-8 lg:px-8 xl:px-16">
+    <div className="suit-pattern relative min-h-dvh overflow-x-clip lg:grid lg:grid-cols-[2fr_3fr] lg:items-center lg:gap-8 lg:px-8 xl:px-16">
       <title>Card Hub</title>
+
+      <LanguagePicker className="absolute top-3 right-3" />
 
       <header className="flex flex-col items-center px-4 pt-14 pb-12 text-center lg:px-0 lg:py-8">
         <CardFan className="card-fan-hero">
@@ -21,23 +27,21 @@ export function Home() {
         <h1 className="mt-12 font-display text-6xl tracking-tight sm:text-8xl lg:text-7xl xl:text-8xl">
           Card <span className="text-gold">Hub</span>
         </h1>
-        <p className="mt-4 text-lg text-cream/80">
-          Juegos de cartas clásicos, gratis y sin registro.
-        </p>
+        <p className="mt-4 text-lg text-cream/80">{t('home.tagline')}</p>
       </header>
 
       <main className="mx-auto w-full max-w-5xl px-4 pb-8 lg:px-0 lg:py-8">
-        <h2 className="mb-6 font-display text-3xl">Elige tu juego</h2>
+        <h2 className="mb-6 font-display text-3xl">{t('home.pickGame')}</h2>
 
         {isError ? (
           <div className="flex flex-col items-center gap-4 rounded-3xl border border-cream/15 p-10 text-center">
-            <p>No se han podido cargar los juegos.</p>
+            <p>{t('home.gamesFailedToLoad')}</p>
             <button
               type="button"
               className="cursor-pointer rounded-full bg-gold px-5 py-2 font-semibold text-felt-dark"
               onClick={() => refetch()}
             >
-              Reintentar
+              {t('common.retry')}
             </button>
           </div>
         ) : (

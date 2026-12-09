@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
+import { LanguagePicker } from '../i18n/language-picker';
 import { preloadCards } from '../playing-cards/card-image';
 import { Board } from './components/board';
 import { Dialog } from './components/dialog';
@@ -10,6 +12,7 @@ import type { DrawCount } from './types';
 import { useGame } from './use-game';
 
 export default function SolitaireKlondike() {
+  const { t } = useTranslation();
   const { game, isLoading, hasFailedToLoad, reload, isBusy, error, start, draw, recycle, move } =
     useGame();
   const [isChoosingNewGame, setIsChoosingNewGame] = useState(false);
@@ -24,33 +27,36 @@ export default function SolitaireKlondike() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <title>Solitario Klondike · Card Hub</title>
+      <title>{`${t('catalog.games.solitaireKlondike.name')} · Card Hub`}</title>
 
-      {isLoading && <p className="m-auto">Cargando…</p>}
+      {isLoading && <p className="m-auto">{t('solitaireKlondike.loading')}</p>}
 
       {hasFailedToLoad && (
         <div className="m-auto flex flex-col items-center gap-4 p-4 text-center">
-          <p>No se ha podido cargar la partida.</p>
+          <p>{t('solitaireKlondike.failedToLoad')}</p>
           <button
             type="button"
             className="cursor-pointer rounded-full bg-gold px-5 py-2 font-semibold text-felt-dark"
             onClick={reload}
           >
-            Reintentar
+            {t('common.retry')}
           </button>
           <Link to="/" className="underline underline-offset-4">
-            Ver todos los juegos
+            {t('common.allGames')}
           </Link>
         </div>
       )}
 
       {game === null && (
         <main className="m-auto flex flex-col items-center gap-6 p-4 text-center">
-          <h1 className="font-display text-5xl sm:text-6xl">Solitario Klondike</h1>
-          <p className="text-cream/80">Juega sin registrarte. ¿Cuántas cartas quieres robar?</p>
+          <LanguagePicker className="absolute top-3 right-3" />
+          <h1 className="font-display text-5xl sm:text-6xl">
+            {t('catalog.games.solitaireKlondike.name')}
+          </h1>
+          <p className="text-cream/80">{t('solitaireKlondike.intro')}</p>
           <DrawCountPicker isDisabled={isBusy} onPick={start} />
           <Link to="/" className="text-cream/80 underline underline-offset-4 hover:text-cream">
-            Ver todos los juegos
+            {t('common.allGames')}
           </Link>
         </main>
       )}
@@ -62,23 +68,26 @@ export default function SolitaireKlondike() {
               <span aria-hidden="true">←</span> Card Hub
             </Link>
             <p>
-              <span className="text-cream/70">Puntos</span>{' '}
+              <span className="text-cream/70">{t('solitaireKlondike.score')}</span>{' '}
               <strong className="text-gold tabular-nums">{game.score}</strong>
             </p>
-            <button
-              type="button"
-              className="cursor-pointer rounded-full border border-cream/40 px-4 py-1.5 text-sm hover:bg-cream/10"
-              onClick={() => setIsChoosingNewGame(true)}
-            >
-              Nueva partida
-            </button>
+            <div className="flex items-center gap-2">
+              <LanguagePicker className="max-sm:hidden" />
+              <button
+                type="button"
+                className="cursor-pointer rounded-full border border-cream/40 px-4 py-1.5 text-sm hover:bg-cream/10"
+                onClick={() => setIsChoosingNewGame(true)}
+              >
+                {t('solitaireKlondike.newGame')}
+              </button>
+            </div>
           </header>
 
           <Board game={game} isBusy={isBusy} draw={draw} recycle={recycle} move={move} />
 
           <Dialog isOpen={isChoosingNewGame} onClose={() => setIsChoosingNewGame(false)}>
-            <h2 className="font-display text-3xl">Nueva partida</h2>
-            <p>Abandonarás la que tienes en curso. ¿Cuántas cartas quieres robar?</p>
+            <h2 className="font-display text-3xl">{t('solitaireKlondike.newGame')}</h2>
+            <p>{t('solitaireKlondike.newGameWarning')}</p>
             <DrawCountPicker isDisabled={isBusy} onPick={startAnother} />
           </Dialog>
 
@@ -86,22 +95,29 @@ export default function SolitaireKlondike() {
             isOpen={game.isDeadEnd && deadEndSeenIn !== game.id}
             onClose={() => setDeadEndSeenIn(game.id)}
           >
-            <h2 className="font-display text-3xl">No quedan jugadas</h2>
-            <p>Esta partida ya no se puede ganar. ¿Empiezas otra?</p>
+            <h2 className="font-display text-3xl">{t('solitaireKlondike.deadEnd')}</h2>
+            <p>{t('solitaireKlondike.deadEndDetail')}</p>
             <DrawCountPicker isDisabled={isBusy} onPick={startAnother} />
           </Dialog>
 
           <Dialog isOpen={game.status === 'won'}>
-            <h2 className="font-display text-4xl">¡Has ganado!</h2>
+            <h2 className="font-display text-4xl">{t('solitaireKlondike.won')}</h2>
             <p>
-              Has conseguido <strong>{game.score}</strong> puntos. ¿Otra?
+              <Trans
+                i18nKey="solitaireKlondike.wonDetail"
+                values={{ score: game.score }}
+                components={{ strong: <strong /> }}
+              />
             </p>
             <DrawCountPicker isDisabled={isBusy} onPick={start} />
           </Dialog>
         </>
       )}
 
-      <Toast key={error?.id} message={error?.message} />
+      <Toast
+        key={error?.id}
+        message={error ? t(`solitaireKlondike.errors.${error.reason}`) : undefined}
+      />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { CardImage } from '../../playing-cards/card-image';
@@ -6,7 +7,9 @@ import { CardFan } from './card-fan';
 
 type GameTileProps = NonNullable<(typeof CATALOG)[string]>;
 
-export function GameTile({ path, name, description, tags, cards }: GameTileProps) {
+export function GameTile({ path, textKey, tags, cards }: GameTileProps) {
+  const { t } = useTranslation();
+
   return (
     <Link
       to={path}
@@ -21,19 +24,19 @@ export function GameTile({ path, name, description, tags, cards }: GameTileProps
       </div>
 
       <div className="flex grow flex-col gap-3 p-6">
-        <h3 className="font-display text-2xl">{name}</h3>
-        <p className="text-cream/75">{description}</p>
+        <h3 className="font-display text-2xl">{t(`catalog.games.${textKey}.name`)}</h3>
+        <p className="text-cream/75">{t(`catalog.games.${textKey}.description`)}</p>
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-3">
           {tags.map(tag => (
             <span
               key={tag}
               className="rounded-full border border-cream/20 px-3 py-1 text-xs text-cream/75"
             >
-              {tag}
+              {t(`catalog.tags.${tag}`)}
             </span>
           ))}
           <span className="ml-auto rounded-full bg-gold px-5 py-2 font-semibold text-felt-dark transition group-hover:brightness-110">
-            Jugar
+            {t('home.play')}
           </span>
         </div>
       </div>

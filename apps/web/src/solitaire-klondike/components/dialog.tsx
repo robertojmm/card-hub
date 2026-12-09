@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface DialogProps {
   isOpen: boolean;
@@ -8,6 +9,7 @@ interface DialogProps {
 }
 
 export function Dialog({ isOpen, onClose, children }: DialogProps) {
+  const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -31,7 +33,7 @@ export function Dialog({ isOpen, onClose, children }: DialogProps) {
         {children}
         {onClose && (
           <button type="button" className="cursor-pointer underline" onClick={onClose}>
-            Seguir jugando
+            {t('common.keepPlaying')}
           </button>
         )}
       </div>
