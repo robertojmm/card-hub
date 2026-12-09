@@ -1,4 +1,4 @@
-import { useDndContext, useDraggable } from '@dnd-kit/core';
+import { useDraggable } from '@dnd-kit/core';
 import type { CSSProperties } from 'react';
 
 import { CardImage } from '../../playing-cards/card-image';
@@ -28,13 +28,15 @@ export function DraggableCard({
 }: DraggableCardProps) {
   const [card] = cards;
   const data: DragData = { from, cards };
-  const { attributes, listeners, setNodeRef } = useDraggable({
+  // `active` comes from dnd-kit's inner context, which changes when a drag starts, ends or
+  // goes over something else; `useDndContext()` changes on every move of the pointer, which
+  // would render every card on the board again, many times a second.
+  const { attributes, listeners, setNodeRef, active } = useDraggable({
     id: card.id,
     data,
     disabled: isDisabled,
     attributes: { roleDescription: 'carta' },
   });
-  const { active } = useDndContext();
   const dragged = active?.data.current as DragData | undefined;
   const isDragged = dragged?.cards.some(({ id }) => id === card.id);
 
