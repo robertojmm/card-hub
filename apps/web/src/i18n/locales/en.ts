@@ -147,6 +147,9 @@ export const en: Translations = {
     creditOrnamental:
       'Ornamental: by <author>Nicu Buculei</author>. Public domain. It uses the back of the classic deck.',
     creditDeckBuilder: 'Deck Builder: by <author>Deck Builder</author>. Public domain (CC0).',
+    debug: 'Debugging',
+    showDebug: 'Show debug settings',
+    showDebugDetail: 'Shows FPS and other performance figures during a game.',
     klondike: {
       goalTitle: 'Goal',
       goal: 'Move all 52 cards to the four foundations, one per suit, in order: from ace to king.',

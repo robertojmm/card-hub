@@ -144,6 +144,9 @@ export const es = {
     creditOrnamental:
       'Ornamental: de <author>Nicu Buculei</author>. Dominio público. Usa el reverso de la clásica.',
     creditDeckBuilder: 'Deck Builder: de <author>Deck Builder</author>. Dominio público (CC0).',
+    debug: 'Depuración',
+    showDebug: 'Mostrar ajustes de depuración',
+    showDebugDetail: 'Muestra en la partida los FPS y otras medidas de rendimiento.',
     klondike: {
       goalTitle: 'Objetivo',
       goal: 'Llevar las 52 cartas a las cuatro bases, una por palo, en orden: del as al rey.',

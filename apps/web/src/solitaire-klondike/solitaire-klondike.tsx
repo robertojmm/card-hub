@@ -3,6 +3,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import { AccountMenu } from '../auth/account-menu';
+import { PerformanceOverlay } from '../debug/performance-overlay';
 import { LanguagePicker } from '../i18n/language-picker';
 import { OptionsLink } from '../options/options-link';
 import { useCardDeck } from '../playing-cards/card-decks';
@@ -127,7 +128,9 @@ export default function SolitaireKlondike() {
             </div>
           </header>
 
-          <Board game={game} isBusy={isBusy} draw={draw} recycle={recycle} move={move} />
+          <PerformanceOverlay id="board">
+            <Board game={game} isBusy={isBusy} draw={draw} recycle={recycle} move={move} />
+          </PerformanceOverlay>
 
           <Dialog isOpen={isChoosingNewGame} onClose={() => setIsChoosingNewGame(false)}>
             <h2 className="font-display text-3xl">{t('solitaireKlondike.newGame')}</h2>
