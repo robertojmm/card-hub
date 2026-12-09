@@ -68,6 +68,7 @@ export const es = {
     intro: 'Juega sin registrarte. ¿Cuántas cartas quieres robar?',
     introSignedIn: '¿Cuántas cartas quieres robar?',
     score: 'Puntos',
+    time: 'Tiempo',
     newGame: 'Nueva partida',
     newGameWarning: 'Abandonarás la que tienes en curso. ¿Cuántas cartas quieres robar?',
     won: '¡Has ganado!',

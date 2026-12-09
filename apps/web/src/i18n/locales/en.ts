@@ -71,6 +71,7 @@ export const en: Translations = {
     intro: 'Play with no sign-up. How many cards do you want to draw?',
     introSignedIn: 'How many cards do you want to draw?',
     score: 'Score',
+    time: 'Time',
     newGame: 'New game',
     newGameWarning: 'You will abandon the one in progress. How many cards do you want to draw?',
     won: 'You won!',

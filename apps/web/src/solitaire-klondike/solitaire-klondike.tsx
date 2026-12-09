@@ -11,6 +11,8 @@ import { preloadCards } from '../playing-cards/card-image';
 import { Board } from './components/board';
 import { Dialog } from './components/dialog';
 import { DrawCountPicker } from './components/draw-count-picker';
+import { GameClock } from './components/game-clock';
+import { Score } from './components/score';
 import { Toast } from './components/toast';
 import type { DrawCount } from './types';
 import { useGame } from './use-game';
@@ -103,9 +105,15 @@ export default function SolitaireKlondike() {
             <Link to="/" className="font-display text-xl hover:text-gold sm:text-2xl">
               <span aria-hidden="true">←</span> <span className="max-sm:sr-only">Card Hub</span>
             </Link>
-            <p className="whitespace-nowrap">
-              <span className="text-cream/70">{t('solitaireKlondike.score')}</span>{' '}
-              <strong className="text-gold tabular-nums">{game.score}</strong>
+            <p className="flex items-baseline gap-4 whitespace-nowrap sm:gap-6">
+              <span>
+                <span className="text-cream/70">{t('solitaireKlondike.score')}</span>{' '}
+                <Score gameId={game.id} score={game.score} />
+              </span>
+              <span>
+                <span className="text-cream/70 max-sm:sr-only">{t('solitaireKlondike.time')}</span>{' '}
+                <GameClock startedAt={game.startedAt} finishedAt={game.finishedAt} />
+              </span>
             </p>
             <div className="flex items-center gap-2">
               <AccountMenu className="max-sm:hidden" />
