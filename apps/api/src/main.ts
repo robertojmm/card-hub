@@ -25,4 +25,4 @@ async function bootstrap(getConfig: () => Promise<AppConfig>): Promise<void> {
   Logger.log(`Application is running on port ${port}`);
 }
 
-export const started = bootstrap(loadConfig);
+bootstrap(loadConfig);
