@@ -38,6 +38,7 @@ export function Waste({ game, isBusy, turnedOver, play }: WasteProps) {
             cards={[card]}
             isDisabled={isBusy}
             isTurning={turnedOver.has(card.id)}
+            turnedFrom="stock"
             turningDelay={turningDelay(card.id)}
             onPlay={play}
             className="absolute top-0"
@@ -48,6 +49,7 @@ export function Waste({ game, isBusy, turnedOver, play }: WasteProps) {
             <TurningCard
               card={card}
               isTurning={turnedOver.has(card.id)}
+              from="stock"
               delay={turningDelay(card.id)}
             />
           </div>

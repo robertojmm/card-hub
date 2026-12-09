@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { Card } from '../../playing-cards/types';
 import type { MoveSource } from '../types';
-import { TurningCard } from './turning-card';
+import { type TurnedFrom, TurningCard } from './turning-card';
 
 /** What is being dragged: a card, along with those on top of it. */
 export interface DragData {
@@ -16,6 +16,7 @@ interface DraggableCardProps extends DragData {
   isDisabled: boolean;
   /** Whether it has just been turned over. */
   isTurning?: boolean;
+  turnedFrom?: TurnedFrom;
   turningDelay?: number;
   /** With a click, or with Enter: the cards go wherever they can. */
   onPlay?: (data: DragData) => void;
@@ -28,6 +29,7 @@ export function DraggableCard({
   cards,
   isDisabled,
   isTurning,
+  turnedFrom,
   turningDelay,
   onPlay,
   className = '',
@@ -74,7 +76,7 @@ export function DraggableCard({
       className={`w-(--card-width) cursor-grab touch-none select-none ${isDragged ? 'opacity-0' : ''} ${isDisabled ? '' : 'card-lift'} ${className}`}
       style={style}
     >
-      <TurningCard card={card} isTurning={isTurning} delay={turningDelay} />
+      <TurningCard card={card} isTurning={isTurning} from={turnedFrom} delay={turningDelay} />
     </div>
   );
 }

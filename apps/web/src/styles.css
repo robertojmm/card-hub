@@ -204,13 +204,9 @@ body {
   }
 }
 
-/*
- * A card turning over: it starts showing its back, and turns half a revolution to its face. Each
- * side hides when it faces away.
- */
+/* A card turning over (see TurningCard): each side hides when it faces away. */
 .turn-over {
   transform-style: preserve-3d;
-  animation: turn-over 380ms cubic-bezier(0.3, 0.7, 0.4, 1) backwards;
 }
 
 .turn-over > * {
@@ -219,19 +215,4 @@ body {
 
 .turn-over-back {
   transform: rotateY(180deg);
-}
-
-@keyframes turn-over {
-  from {
-    transform: perspective(60rem) rotateY(-180deg) scale(1.06);
-  }
-  to {
-    transform: perspective(60rem) rotateY(0) scale(1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .turn-over {
-    animation: none;
-  }
 }
