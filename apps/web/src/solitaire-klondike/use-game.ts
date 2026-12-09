@@ -4,6 +4,7 @@ import { useSession } from '../auth/auth-client';
 import type { Translations } from '../i18n/locales/es';
 import {
   ApiError,
+  abandonGame,
   drawFromStock,
   getGame,
   type Mode,
@@ -20,6 +21,7 @@ type ErrorReason = keyof Translations['solitaireKlondike']['errors'];
 
 type Action =
   | { type: 'start'; drawCount: DrawCount }
+  | { type: 'abandon' }
   | { type: 'draw' }
   | { type: 'recycle' }
   | { type: 'move'; move: Move };
@@ -50,7 +52,8 @@ export function useGame() {
       return { previous };
     },
     onSuccess: game => {
-      queryClient.setQueryData(key, game);
+      // Once abandoned, there is no game to show: the player picks how to start the next one.
+      queryClient.setQueryData(key, game.status === 'abandoned' ? null : game);
     },
     onError: (error, _action, context) => {
       queryClient.setQueryData(key, isGameLost(error) ? null : context?.previous);
@@ -73,6 +76,7 @@ export function useGame() {
     isBusy: mutation.isPending,
     error: mutation.error ? { id: mutation.submittedAt, reason: getReason(mutation.error) } : null,
     start: (drawCount: DrawCount) => act({ type: 'start', drawCount }),
+    abandon: () => act({ type: 'abandon' }),
     draw: () => act({ type: 'draw' }),
     recycle: () => act({ type: 'recycle' }),
     move: (move: Move) => act({ type: 'move', move }),
@@ -83,6 +87,8 @@ function perform(mode: Mode, action: Action): Promise<Game> {
   switch (action.type) {
     case 'start':
       return startGame(mode, action.drawCount);
+    case 'abandon':
+      return abandonGame(mode);
     case 'draw':
       return drawFromStock(mode);
     case 'recycle':

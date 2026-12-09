@@ -35,9 +35,13 @@ export function AccountMenu({ className = '' }: { className?: string }) {
 
   return (
     <div className={`flex items-center gap-2 text-sm ${className}`}>
-      <span className="max-w-40 truncate font-semibold">
+      <Link
+        to="/solitaire-klondike/stats"
+        title={t('stats.title')}
+        className="max-w-40 truncate font-semibold underline-offset-4 hover:underline"
+      >
         {session.user.displayUsername ?? session.user.username ?? session.user.name}
-      </span>
+      </Link>
       <button
         type="button"
         className="cursor-pointer rounded-full px-3 py-1.5 text-cream/80 hover:text-cream"

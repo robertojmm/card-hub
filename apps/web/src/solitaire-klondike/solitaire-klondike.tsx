@@ -23,11 +23,13 @@ export default function SolitaireKlondike() {
     isBusy,
     error,
     start,
+    abandon,
     draw,
     recycle,
     move,
   } = useGame();
   const [isChoosingNewGame, setIsChoosingNewGame] = useState(false);
+  const [isAbandoning, setIsAbandoning] = useState(false);
   const [deadEndSeenIn, setDeadEndSeenIn] = useState<string>();
 
   useEffect(preloadCards, []);
@@ -35,6 +37,11 @@ export default function SolitaireKlondike() {
   const startAnother = (drawCount: DrawCount) => {
     setIsChoosingNewGame(false);
     start(drawCount);
+  };
+
+  const confirmAbandon = () => {
+    setIsAbandoning(false);
+    abandon();
   };
 
   return (
@@ -72,6 +79,12 @@ export default function SolitaireKlondike() {
             {t(isGuest ? 'solitaireKlondike.intro' : 'solitaireKlondike.introSignedIn')}
           </p>
           <DrawCountPicker isDisabled={isBusy} onPick={start} />
+          <Link
+            to="/solitaire-klondike/leaderboard"
+            className="text-gold underline underline-offset-4"
+          >
+            {t('solitaireKlondike.seeLeaderboard')}
+          </Link>
           <Link to="/" className="text-cream/80 underline underline-offset-4 hover:text-cream">
             {t('common.allGames')}
           </Link>
@@ -82,15 +95,22 @@ export default function SolitaireKlondike() {
         <>
           <header className="flex items-center justify-between gap-4 px-3 py-3 sm:px-6">
             <Link to="/" className="font-display text-xl hover:text-gold sm:text-2xl">
-              <span aria-hidden="true">←</span> Card Hub
+              <span aria-hidden="true">←</span> <span className="max-sm:sr-only">Card Hub</span>
             </Link>
-            <p>
+            <p className="whitespace-nowrap">
               <span className="text-cream/70">{t('solitaireKlondike.score')}</span>{' '}
               <strong className="text-gold tabular-nums">{game.score}</strong>
             </p>
             <div className="flex items-center gap-2">
               <AccountMenu className="max-sm:hidden" />
               <LanguagePicker className="max-sm:hidden" />
+              <button
+                type="button"
+                className="cursor-pointer rounded-full px-3 py-1.5 text-cream/80 text-sm hover:text-cream"
+                onClick={() => setIsAbandoning(true)}
+              >
+                {t('solitaireKlondike.abandon')}
+              </button>
               <button
                 type="button"
                 className="cursor-pointer rounded-full border border-cream/40 px-4 py-1.5 text-sm hover:bg-cream/10"
@@ -116,6 +136,9 @@ export default function SolitaireKlondike() {
             <h2 className="font-display text-3xl">{t('solitaireKlondike.deadEnd')}</h2>
             <p>{t('solitaireKlondike.deadEndDetail')}</p>
             <DrawCountPicker isDisabled={isBusy} onPick={startAnother} />
+            <button type="button" className="cursor-pointer underline" onClick={confirmAbandon}>
+              {t('solitaireKlondike.abandon')}
+            </button>
           </Dialog>
 
           <Dialog isOpen={game.status === 'won'}>
@@ -128,6 +151,30 @@ export default function SolitaireKlondike() {
               />
             </p>
             <DrawCountPicker isDisabled={isBusy} onPick={start} />
+            {!isGuest && (
+              <Link to="/solitaire-klondike/leaderboard" className="underline">
+                {t('solitaireKlondike.seeLeaderboard')}
+              </Link>
+            )}
+          </Dialog>
+
+          <Dialog isOpen={isAbandoning} onClose={() => setIsAbandoning(false)}>
+            <h2 className="font-display text-3xl">{t('solitaireKlondike.abandonTitle')}</h2>
+            <p>
+              {t(
+                isGuest
+                  ? 'solitaireKlondike.abandonGuestWarning'
+                  : 'solitaireKlondike.abandonWarning',
+              )}
+            </p>
+            <button
+              type="button"
+              disabled={isBusy}
+              className="cursor-pointer rounded-full bg-felt-dark px-6 py-3 font-semibold text-cream shadow hover:brightness-125 disabled:opacity-60"
+              onClick={confirmAbandon}
+            >
+              {t('solitaireKlondike.abandon')}
+            </button>
           </Dialog>
         </>
       )}
