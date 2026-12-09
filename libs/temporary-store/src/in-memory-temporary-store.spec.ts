@@ -44,6 +44,18 @@ describe('InMemoryTemporaryStore', () => {
     assert.equal(await store.get('a'), 2);
   });
 
+  test('counts until the counter expires, which adding does not delay', async () => {
+    const store = new InMemoryTemporaryStore();
+
+    assert.equal(await store.increment('a', 0.3), 1);
+    await setTimeout(100);
+    assert.equal(await store.increment('a', 0.3), 2);
+    // Had adding delayed it, the counter would last until 400 ms.
+    await setTimeout(250);
+
+    assert.equal(await store.increment('a', 0.3), 1);
+  });
+
   test('makes room by forgetting the value unused for the longest', async () => {
     const store = new InMemoryTemporaryStore(2);
 

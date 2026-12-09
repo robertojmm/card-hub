@@ -35,6 +35,18 @@ export class RedisTemporaryStore extends TemporaryStore implements OnModuleDestr
     await this.client.del(key);
   }
 
+  async increment(key: string, ttlInSeconds: number): Promise<number> {
+    await this.connect();
+    const [count] = await this.client
+      .multi()
+      .incr(key)
+      // NX: only when the counter has no expiration yet, that is, when it has just been created.
+      .expire(key, ttlInSeconds, 'NX')
+      .exec();
+
+    return Number(count);
+  }
+
   onModuleDestroy(): void {
     if (this.client.isOpen) {
       this.client.destroy();

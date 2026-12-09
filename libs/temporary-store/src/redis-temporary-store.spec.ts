@@ -38,6 +38,19 @@ describe('RedisTemporaryStore', { timeout: 10_000 }, () => {
     assert.deepEqual(redis.commands.at(-1), ['SET', 'a', '1', 'EX', '60']);
   });
 
+  test('counts, making the counter expire only from when it is created', async () => {
+    assert.equal(await store.increment('a', 60), 1);
+    assert.equal(await store.increment('a', 60), 2);
+
+    assert.deepEqual(
+      redis.commands.filter(([name]) => name === 'EXPIRE'),
+      [
+        ['EXPIRE', 'a', '60', 'NX'],
+        ['EXPIRE', 'a', '60', 'NX'],
+      ],
+    );
+  });
+
   test('connects once for simultaneous commands', async () => {
     await Promise.all([store.set('a', 1, 60), store.set('b', 2, 60)]);
 

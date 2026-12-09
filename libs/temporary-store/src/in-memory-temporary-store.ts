@@ -24,6 +24,14 @@ export class InMemoryTemporaryStore extends TemporaryStore {
     this.values.set(key, JSON.stringify(value), { ttl: ttlInSeconds * 1000 });
   }
 
+  async increment(key: string, ttlInSeconds: number): Promise<number> {
+    const count = Number(this.values.get(key) ?? 0) + 1;
+
+    this.values.set(key, JSON.stringify(count), { ttl: ttlInSeconds * 1000, noUpdateTTL: true });
+
+    return count;
+  }
+
   async delete(key: string): Promise<void> {
     this.values.delete(key);
   }

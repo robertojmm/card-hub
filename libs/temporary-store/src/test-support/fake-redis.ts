@@ -18,6 +18,13 @@ export async function startFakeRedis() {
         return '+OK\r\n';
       case 'DEL':
         return `:${values.delete(key) ? 1 : 0}\r\n`;
+      case 'INCR': {
+        const count = Number(values.get(key) ?? 0) + 1;
+        values.set(key, String(count));
+        return `:${count}\r\n`;
+      }
+      case 'EXPIRE':
+        return `:${values.has(key) ? 1 : 0}\r\n`;
       case 'HELLO':
         return `%1\r\n${bulk('proto')}:3\r\n`;
       default:
@@ -27,6 +34,8 @@ export async function startFakeRedis() {
 
   const server = createServer(socket => {
     let pending = '';
+    // Commands sent after a MULTI wait for the EXEC.
+    let transaction: string[][] | undefined;
     sockets.add(socket);
     socket.on('error', () => {});
     socket.on('close', () => sockets.delete(socket));
@@ -36,7 +45,21 @@ export async function startFakeRedis() {
       for (let parsed = parse(pending); parsed; parsed = parse(pending)) {
         pending = pending.slice(parsed.length);
         commands.push(parsed.command);
-        socket.write(reply(parsed.command));
+        const name = parsed.command[0].toUpperCase();
+
+        if (name === 'MULTI') {
+          transaction = [];
+          socket.write('+OK\r\n');
+        } else if (name === 'EXEC') {
+          const queued = transaction ?? [];
+          transaction = undefined;
+          socket.write(`*${queued.length}\r\n${queued.map(reply).join('')}`);
+        } else if (transaction) {
+          transaction.push(parsed.command);
+          socket.write('+QUEUED\r\n');
+        } else {
+          socket.write(reply(parsed.command));
+        }
       }
     });
   });
