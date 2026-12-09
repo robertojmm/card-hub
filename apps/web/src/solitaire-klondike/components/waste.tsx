@@ -1,15 +1,15 @@
 import { CardImage } from '../../playing-cards/card-image';
 import type { Game } from '../types';
-import { DraggableCard } from './draggable-card';
+import { type DragData, DraggableCard } from './draggable-card';
 import { Slot } from './slot';
 
 interface WasteProps {
   game: Game;
   isBusy: boolean;
-  sendToFoundation: () => void;
+  play: (data: DragData) => void;
 }
 
-export function Waste({ game, isBusy, sendToFoundation }: WasteProps) {
+export function Waste({ game, isBusy, play }: WasteProps) {
   const isFanned = game.drawCount === 3;
   // When it is not fanned, the second card only shows while dragging the first.
   const visible = game.waste.slice(isFanned ? -3 : -2);
@@ -26,7 +26,7 @@ export function Waste({ game, isBusy, sendToFoundation }: WasteProps) {
             from={{ type: 'waste' }}
             cards={[card]}
             isDisabled={isBusy}
-            onDoubleClick={sendToFoundation}
+            onPlay={play}
             className="absolute top-0"
             style={style}
           />

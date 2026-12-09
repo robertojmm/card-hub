@@ -13,7 +13,8 @@ export interface DragData {
 
 interface DraggableCardProps extends DragData {
   isDisabled: boolean;
-  onDoubleClick?: () => void;
+  /** With a click, or with Enter: the cards go wherever they can. */
+  onPlay?: (data: DragData) => void;
   className?: string;
   style?: CSSProperties;
 }
@@ -22,7 +23,7 @@ export function DraggableCard({
   from,
   cards,
   isDisabled,
-  onDoubleClick,
+  onPlay,
   className = '',
   style,
 }: DraggableCardProps) {
@@ -39,6 +40,11 @@ export function DraggableCard({
   });
   const dragged = active?.data.current as DragData | undefined;
   const isDragged = dragged?.cards.some(({ id }) => id === card.id);
+  const play = () => {
+    if (onPlay && !isDisabled) {
+      onPlay(data);
+    }
+  };
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: dnd-kit gives it the role of a button
@@ -46,7 +52,18 @@ export function DraggableCard({
       ref={setNodeRef}
       {...attributes}
       {...listeners}
-      onDoubleClick={onDoubleClick}
+      data-card-id={card.id}
+      onClick={event => {
+        // The second click of a double click would play whatever card took this one's place.
+        if (event.detail <= 1) {
+          play();
+        }
+      }}
+      onKeyDown={event => {
+        if (event.key === 'Enter') {
+          play();
+        }
+      }}
       className={`w-(--card-width) cursor-grab touch-none select-none ${isDragged ? 'opacity-0' : ''} ${className}`}
       style={style}
     >

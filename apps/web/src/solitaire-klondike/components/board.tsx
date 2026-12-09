@@ -14,7 +14,9 @@ import { useState } from 'react';
 
 import { CardImage } from '../../playing-cards/card-image';
 import type { Card } from '../../playing-cards/types';
+import { isLegal, pickMove } from '../legal-moves';
 import type { Game, Move, MoveSource, MoveTarget } from '../types';
+import { returnToPlace, shake } from './card-animations';
 import { Column } from './column';
 import type { DragData } from './draggable-card';
 import { Foundation } from './foundation';
@@ -39,23 +41,30 @@ export function Board({ game, isBusy, draw, recycle, move }: BoardProps) {
     setDraggedCards((active.data.current as DragData).cards);
   };
 
-  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+  const handleDragEnd = ({ active, over, delta }: DragEndEvent) => {
     setDraggedCards([]);
 
-    if (!over) {
-      return;
-    }
-
     const { from, cards } = active.data.current as DragData;
-    const { to } = over.data.current as { to: MoveTarget };
+    const to = (over?.data.current as { to: MoveTarget } | undefined)?.to;
+    const attempt = to && { from, to, amount: cards.length };
 
-    if (isWorthTrying(from, to, cards.length)) {
-      move({ from, to, amount: cards.length });
+    if (attempt && isLegal(game, attempt)) {
+      move(attempt);
+    } else {
+      const isRefused = to !== undefined && !isWhereItWas(from, to);
+      returnToPlace(ids(cards), delta, isRefused);
     }
   };
 
-  const sendToFoundation = (from: MoveSource) =>
-    move({ from, to: { type: 'foundation' }, amount: 1 });
+  const play = ({ from, cards }: DragData) => {
+    const found = pickMove(game, from, cards.length);
+
+    if (found) {
+      move(found);
+    } else {
+      shake(ids(cards));
+    }
+  };
 
   return (
     <DndContext
@@ -68,24 +77,14 @@ export function Board({ game, isBusy, draw, recycle, move }: BoardProps) {
       <main className="mx-auto grid grow grid-cols-[repeat(7,var(--card-width))] grid-rows-[auto_1fr] gap-x-(--gap) gap-y-6 pb-6">
         <Stock game={game} draw={draw} recycle={recycle} />
         <div className="col-span-2">
-          <Waste
-            game={game}
-            isBusy={isBusy}
-            sendToFoundation={() => sendToFoundation({ type: 'waste' })}
-          />
+          <Waste game={game} isBusy={isBusy} play={play} />
         </div>
         {game.foundations.map(foundation => (
           <Foundation key={foundation.suit} foundation={foundation} isBusy={isBusy} />
         ))}
 
         {game.columns.map((column, index) => (
-          <Column
-            key={index}
-            column={column}
-            index={index}
-            isBusy={isBusy}
-            sendToFoundation={() => sendToFoundation({ type: 'column', index })}
-          />
+          <Column key={index} column={column} index={index} isBusy={isBusy} play={play} />
         ))}
       </main>
 
@@ -107,11 +106,14 @@ const detectCollision: CollisionDetection = args => {
   return collisions.length > 0 ? collisions : rectIntersection(args);
 };
 
-/** Spares the API moves that make no sense. The rules are up to it. */
-function isWorthTrying(from: MoveSource, to: MoveTarget, amount: number): boolean {
-  if (to.type === 'foundation') {
-    return from.type !== 'foundation' && amount === 1;
-  }
+/** Dropped back on its own pile: not a mistake, but a change of mind. */
+function isWhereItWas(from: MoveSource, to: MoveTarget): boolean {
+  return (
+    (from.type === 'column' && to.type === 'column' && from.index === to.index) ||
+    (from.type === 'foundation' && to.type === 'foundation')
+  );
+}
 
-  return from.type !== 'column' || from.index !== to.index;
+function ids(cards: Card[]): string[] {
+  return cards.map(({ id }) => id);
 }

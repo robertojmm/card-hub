@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 
 import { CardBack } from '../../playing-cards/card-image';
 import type { Game } from '../types';
-import { DraggableCard } from './draggable-card';
+import { type DragData, DraggableCard } from './draggable-card';
 import { DropArea } from './drop-area';
 import { FACE_DOWN_GAP, FACE_UP_GAP, overlap } from './overlap';
 import { Slot } from './slot';
@@ -11,10 +11,10 @@ interface ColumnProps {
   column: Game['columns'][number];
   index: number;
   isBusy: boolean;
-  sendToFoundation: () => void;
+  play: (data: DragData) => void;
 }
 
-export function Column({ column, index, isBusy, sendToFoundation }: ColumnProps) {
+export function Column({ column, index, isBusy, play }: ColumnProps) {
   const { faceDownCount, faceUp } = column;
 
   return (
@@ -31,7 +31,7 @@ export function Column({ column, index, isBusy, sendToFoundation }: ColumnProps)
           from={{ type: 'column', index }}
           cards={faceUp.slice(position)}
           isDisabled={isBusy}
-          onDoubleClick={position === faceUp.length - 1 ? sendToFoundation : undefined}
+          onPlay={play}
           className="relative"
           style={getStyle(position, faceDownCount)}
         />

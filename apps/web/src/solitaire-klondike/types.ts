@@ -16,6 +16,8 @@ export interface Game {
   waste: Card[];
   columns: { faceDownCount: number; faceUp: Card[] }[];
   foundations: { suit: Suit; cards: Card[] }[];
+  /** Every move of cards the rules allow now, as the API takes them. */
+  legalMoves: Move[];
 }
 
 export type MoveSource =

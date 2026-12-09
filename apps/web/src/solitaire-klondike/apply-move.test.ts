@@ -16,6 +16,7 @@ const game: Game = {
   drawCount: 1,
   startedAt: '2026-01-01T10:00:00.000Z',
   stockCount: 20,
+  legalMoves: [],
   waste: [card('9', 'clubs'), card('2', 'hearts')],
   columns: [
     { faceDownCount: 2, faceUp: [card('6', 'hearts'), card('5', 'spades'), card('4', 'hearts')] },
