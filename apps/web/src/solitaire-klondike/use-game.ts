@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useSession } from '../auth/auth-client';
 import type { Translations } from '../i18n/locales/es';
+import { playSound, type SoundEffect } from '../sound/sound-effects';
 import {
   ApiError,
   abandonGame,
@@ -51,11 +52,19 @@ export function useGame() {
 
       return { previous };
     },
-    onSuccess: game => {
+    onSuccess: (game, _action, context) => {
+      if (game.status === 'won' && context?.previous?.status === 'in-progress') {
+        playSound('win');
+      }
+
       // Once abandoned, there is no game to show: the player picks how to start the next one.
       queryClient.setQueryData(key, game.status === 'abandoned' ? null : game);
     },
     onError: (error, _action, context) => {
+      if (getReason(error) === 'illegalMove') {
+        playSound('refuse');
+      }
+
       queryClient.setQueryData(key, isGameLost(error) ? null : context?.previous);
     },
   });
@@ -63,6 +72,12 @@ export function useGame() {
   // One action at a time: each one depends on how the previous ended.
   const act = (action: Action) => {
     if (!mutation.isPending) {
+      const sound = soundOf(action);
+
+      if (sound) {
+        playSound(sound);
+      }
+
       mutation.mutate(action);
     }
   };
@@ -95,6 +110,21 @@ function perform(mode: Mode, action: Action): Promise<Game> {
       return recycleWaste(mode);
     case 'move':
       return moveCards(mode, action.move);
+  }
+}
+
+/** Played as the player acts, without waiting for the API. */
+function soundOf(action: Action): SoundEffect | undefined {
+  switch (action.type) {
+    case 'start':
+    case 'recycle':
+      return 'shuffle';
+    case 'draw':
+      return 'flip';
+    case 'move':
+      return action.move.to.type === 'foundation' ? 'foundation' : 'place';
+    case 'abandon':
+      return undefined;
   }
 }
 

@@ -101,11 +101,11 @@ export default function SolitaireKlondike() {
 
       {game && (
         <>
-          <header className="flex items-center justify-between gap-4 px-3 py-3 sm:px-6">
+          <header className="flex items-center justify-between gap-1.5 px-2 py-3 sm:gap-4 sm:px-6">
             <Link to="/" className="font-display text-xl hover:text-gold sm:text-2xl">
               <span aria-hidden="true">←</span> <span className="max-sm:sr-only">Card Hub</span>
             </Link>
-            <p className="flex items-baseline gap-4 whitespace-nowrap sm:gap-6">
+            <p className="flex items-baseline gap-2 whitespace-nowrap sm:gap-6">
               <span>
                 <span className="text-cream/70">{t('solitaireKlondike.score')}</span>{' '}
                 <Score gameId={game.id} score={game.score} />
@@ -115,20 +115,35 @@ export default function SolitaireKlondike() {
                 <GameClock startedAt={game.startedAt} finishedAt={game.finishedAt} />
               </span>
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center sm:gap-2">
               <AccountMenu className="max-sm:hidden" />
               <LanguagePicker className="max-sm:hidden" />
-              <OptionsLink className="max-sm:hidden" />
+              {/* On phones, the options also hold the account and the language. */}
+              <OptionsLink />
               <button
                 type="button"
-                className="cursor-pointer rounded-full px-3 py-1.5 text-cream/80 text-sm hover:text-cream"
+                className="cursor-pointer whitespace-nowrap rounded-full px-2 py-1.5 text-cream/80 text-sm hover:text-cream sm:px-3"
                 onClick={() => setIsAbandoning(true)}
+                title={t('solitaireKlondike.abandon')}
               >
-                {t('solitaireKlondike.abandon')}
+                {/* On phones, a white flag: the words do not fit. */}
+                <svg
+                  viewBox="0 0 24 24"
+                  className="size-5 sm:hidden"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                  <path d="M4 22v-7" />
+                </svg>
+                <span className="max-sm:sr-only">{t('solitaireKlondike.abandon')}</span>
               </button>
               <button
                 type="button"
-                className="cursor-pointer rounded-full border border-cream/40 px-4 py-1.5 text-sm hover:bg-cream/10"
+                className="cursor-pointer whitespace-nowrap rounded-full border border-cream/40 px-2.5 py-1.5 text-sm hover:bg-cream/10 sm:px-4"
                 onClick={() => setIsChoosingNewGame(true)}
               >
                 {t('solitaireKlondike.newGame')}

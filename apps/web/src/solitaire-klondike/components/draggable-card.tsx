@@ -1,5 +1,6 @@
 import { useDraggable } from '@dnd-kit/core';
 import type { CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { CardImage } from '../../playing-cards/card-image';
 import type { Card } from '../../playing-cards/types';
@@ -27,6 +28,7 @@ export function DraggableCard({
   className = '',
   style,
 }: DraggableCardProps) {
+  const { t } = useTranslation();
   const [card] = cards;
   const data: DragData = { from, cards };
   // `active` comes from dnd-kit's inner context, which changes when a drag starts, ends or
@@ -36,7 +38,7 @@ export function DraggableCard({
     id: card.id,
     data,
     disabled: isDisabled,
-    attributes: { roleDescription: 'carta' },
+    attributes: { roleDescription: t('solitaireKlondike.card') },
   });
   const dragged = active?.data.current as DragData | undefined;
   const isDragged = dragged?.cards.some(({ id }) => id === card.id);

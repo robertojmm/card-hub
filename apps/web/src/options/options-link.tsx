@@ -1,12 +1,15 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 
 export function OptionsLink({ className = '' }: { className?: string }) {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
 
   return (
     <Link
       to="/options"
+      // So that the options lead back where the player was.
+      state={{ backTo: pathname }}
       aria-label={t('options.open')}
       title={t('options.open')}
       className={`rounded-full p-1.5 text-cream/70 hover:text-cream ${className}`}

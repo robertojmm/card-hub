@@ -1,5 +1,6 @@
 export const es = {
   common: {
+    back: 'Volver',
     retry: 'Reintentar',
     allGames: 'Ver todos los juegos',
     keepPlaying: 'Seguir jugando',
@@ -75,6 +76,7 @@ export const es = {
     wonDetail: 'Has conseguido <strong>{{score}}</strong> puntos. ¿Otra?',
     deadEnd: 'No quedan jugadas',
     deadEndDetail: 'Esta partida ya no se puede ganar. ¿Empiezas otra?',
+    card: 'carta',
     abandon: 'Abandonar',
     abandonTitle: '¿Abandonar la partida?',
     abandonWarning: 'Contará como abandonada en tus estadísticas.',
@@ -136,6 +138,9 @@ export const es = {
       'deck-builder': 'Deck Builder',
     },
     language: 'Idioma',
+    sound: 'Sonido',
+    soundEffects: 'Efectos de sonido',
+    soundEffectsDetail: 'Al mover las cartas, al robar y al ganar.',
     rules: 'Reglas',
     credits: 'Créditos',
     creditsDetail:

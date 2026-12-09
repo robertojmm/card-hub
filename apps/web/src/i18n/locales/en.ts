@@ -2,6 +2,7 @@ import type { Translations } from './es';
 
 export const en: Translations = {
   common: {
+    back: 'Back',
     retry: 'Try again',
     allGames: 'See all games',
     keepPlaying: 'Keep playing',
@@ -78,6 +79,7 @@ export const en: Translations = {
     wonDetail: 'You scored <strong>{{score}}</strong> points. Another one?',
     deadEnd: 'No moves left',
     deadEndDetail: 'This game can no longer be won. Start another one?',
+    card: 'card',
     abandon: 'Abandon',
     abandonTitle: 'Abandon the game?',
     abandonWarning: 'It will count as abandoned in your stats.',
@@ -139,6 +141,9 @@ export const en: Translations = {
       'deck-builder': 'Deck Builder',
     },
     language: 'Language',
+    sound: 'Sound',
+    soundEffects: 'Sound effects',
+    soundEffectsDetail: 'When moving cards, drawing and winning.',
     rules: 'Rules',
     credits: 'Credits',
     creditsDetail:

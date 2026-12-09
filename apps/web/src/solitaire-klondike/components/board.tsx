@@ -14,6 +14,7 @@ import { useState } from 'react';
 
 import { CardImage } from '../../playing-cards/card-image';
 import type { Card } from '../../playing-cards/types';
+import { playSound } from '../../sound/sound-effects';
 import { isLegal, pickMove } from '../legal-moves';
 import type { Game, Move, MoveSource, MoveTarget } from '../types';
 import { returnToPlace, shake } from './card-animations';
@@ -53,6 +54,10 @@ export function Board({ game, isBusy, draw, recycle, move }: BoardProps) {
     } else {
       const isRefused = to !== undefined && !isWhereItWas(from, to);
       returnToPlace(ids(cards), delta, isRefused);
+
+      if (isRefused) {
+        playSound('refuse');
+      }
     }
   };
 
@@ -63,6 +68,7 @@ export function Board({ game, isBusy, draw, recycle, move }: BoardProps) {
       move(found);
     } else {
       shake(ids(cards));
+      playSound('refuse');
     }
   };
 

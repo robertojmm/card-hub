@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 
 import { AccountMenu } from '../auth/account-menu';
 import { LanguagePicker } from '../i18n/language-picker';
-import { debugOverlaySetting } from '../settings';
+import { debugOverlaySetting, soundSetting } from '../settings';
 import { DeckPicker } from './deck-picker';
 import { KlondikeRules } from './klondike-rules';
 
@@ -16,14 +16,15 @@ const CREDITS = [
 
 export default function OptionsPage() {
   const { t } = useTranslation();
+  const backTo = getBackTo(useLocation().state);
 
   return (
     <div className="suit-pattern min-h-dvh">
       <title>{`${t('options.title')} · Card Hub`}</title>
 
       <header className="flex items-center justify-between gap-4 px-3 py-3 sm:px-6">
-        <Link to="/" className="font-display text-xl hover:text-gold sm:text-2xl">
-          <span aria-hidden="true">←</span> Card Hub
+        <Link to={backTo ?? '/'} className="font-display text-xl hover:text-gold sm:text-2xl">
+          <span aria-hidden="true">←</span> {backTo ? t('common.back') : 'Card Hub'}
         </Link>
         <AccountMenu />
       </header>
@@ -39,6 +40,14 @@ export default function OptionsPage() {
           <LanguagePicker className="text-base" />
         </Section>
 
+        <Section title={t('options.sound')}>
+          <SettingToggle
+            setting={soundSetting}
+            label={t('options.soundEffects')}
+            detail={t('options.soundEffectsDetail')}
+          />
+        </Section>
+
         <Section title={t('options.rules')}>
           <details className="group" open>
             <summary className="cursor-pointer font-display text-xl">
@@ -51,7 +60,11 @@ export default function OptionsPage() {
         </Section>
 
         <Section title={t('options.debug')}>
-          <DebugToggle />
+          <SettingToggle
+            setting={debugOverlaySetting}
+            label={t('options.showDebug')}
+            detail={t('options.showDebugDetail')}
+          />
         </Section>
 
         <Section title={t('options.credits')} detail={t('options.creditsDetail')}>
@@ -81,9 +94,17 @@ export default function OptionsPage() {
   );
 }
 
-function DebugToggle() {
-  const { t } = useTranslation();
-  const isEnabled = debugOverlaySetting.use();
+/** A checkbox for a setting that is on or off. */
+function SettingToggle({
+  setting,
+  label,
+  detail,
+}: {
+  setting: { use: () => boolean; set: (value: boolean) => void };
+  label: string;
+  detail: string;
+}) {
+  const isEnabled = setting.use();
 
   return (
     <label className="flex cursor-pointer items-start gap-3">
@@ -91,14 +112,24 @@ function DebugToggle() {
         type="checkbox"
         className="mt-1 size-4 accent-gold"
         checked={isEnabled}
-        onChange={event => debugOverlaySetting.set(event.target.checked)}
+        onChange={event => setting.set(event.target.checked)}
       />
       <span>
-        {t('options.showDebug')}
-        <span className="block text-cream/70 text-sm">{t('options.showDebugDetail')}</span>
+        {label}
+        <span className="block text-cream/70 text-sm">{detail}</span>
       </span>
     </label>
   );
+}
+
+/** Where the options were opened from, if it was another page of the site than the home one. */
+function getBackTo(state: unknown): string | undefined {
+  const backTo = (state as { backTo?: unknown } | null)?.backTo;
+
+  // Only paths of this site: not `//elsewhere.com`.
+  const isOwnPath = typeof backTo === 'string' && /^\/[^/]/.test(backTo);
+
+  return isOwnPath ? backTo : undefined;
 }
 
 function Section({
