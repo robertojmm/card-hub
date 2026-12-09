@@ -77,6 +77,7 @@ export const es = {
     deadEnd: 'No quedan jugadas',
     deadEndDetail: 'Esta partida ya no se puede ganar. ¿Empiezas otra?',
     card: 'carta',
+    hint: 'Pista',
     abandon: 'Abandonar',
     abandonTitle: '¿Abandonar la partida?',
     abandonWarning: 'Contará como abandonada en tus estadísticas.',

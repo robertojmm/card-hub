@@ -12,6 +12,7 @@ import { Board } from './components/board';
 import { Dialog } from './components/dialog';
 import { DrawCountPicker } from './components/draw-count-picker';
 import { GameClock } from './components/game-clock';
+import { HintButton } from './components/hint-button';
 import { Score } from './components/score';
 import { Toast } from './components/toast';
 import type { DrawCount } from './types';
@@ -154,6 +155,8 @@ export default function SolitaireKlondike() {
           <PerformanceOverlay id="board">
             <Board game={game} isBusy={isBusy} draw={draw} recycle={recycle} move={move} />
           </PerformanceOverlay>
+
+          {game.status === 'in-progress' && <HintButton game={game} isBusy={isBusy} />}
 
           <Dialog isOpen={isChoosingNewGame} onClose={() => setIsChoosingNewGame(false)}>
             <h2 className="font-display text-3xl">{t('solitaireKlondike.newGame')}</h2>

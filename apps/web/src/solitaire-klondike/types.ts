@@ -18,7 +18,11 @@ export interface Game {
   foundations: { suit: Suit; cards: Card[] }[];
   /** Every move of cards the rules allow now, as the API takes them. */
   legalMoves: Move[];
+  /** A move worth making, for a player who asks. */
+  hint?: Hint;
 }
+
+export type Hint = { type: 'move'; move: Move } | { type: 'draw' } | { type: 'recycle' };
 
 export type MoveSource =
   | { type: 'waste' }

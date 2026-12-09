@@ -17,6 +17,7 @@ export function Stock({ game, draw, recycle }: StockProps) {
   return (
     <button
       type="button"
+      data-stock
       className="cursor-pointer touch-manipulation select-none disabled:cursor-default"
       aria-label={
         isEmpty

@@ -14,7 +14,7 @@ export function DropArea({ id, to, className = '', children }: DropAreaProps) {
   const { setNodeRef, isOver } = useDroppable({ id, data: { to } });
 
   return (
-    <div ref={setNodeRef} className={`relative ${className}`}>
+    <div ref={setNodeRef} data-drop-id={id} className={`relative ${className}`}>
       {children}
       {/*
        * The highlight lies in a layer of its own, and only its opacity changes. Drawing it in
@@ -23,6 +23,7 @@ export function DropArea({ id, to, className = '', children }: DropAreaProps) {
        */}
       <div
         aria-hidden="true"
+        data-highlight
         className={`pointer-events-none absolute -inset-1 rounded-lg border-2 border-gold will-change-[opacity] ${isOver ? 'opacity-100' : 'opacity-0'}`}
       />
     </div>

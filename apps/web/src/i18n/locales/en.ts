@@ -80,6 +80,7 @@ export const en: Translations = {
     deadEnd: 'No moves left',
     deadEndDetail: 'This game can no longer be won. Start another one?',
     card: 'card',
+    hint: 'Hint',
     abandon: 'Abandon',
     abandonTitle: 'Abandon the game?',
     abandonWarning: 'It will count as abandoned in your stats.',

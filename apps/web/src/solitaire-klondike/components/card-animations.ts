@@ -49,6 +49,55 @@ export function returnToPlace(
   }
 }
 
+/**
+ * Points out a move: the cards to play hop, and the pile where they go lights up as when dragging
+ * over it. Only transforms and opacity change, so the cards are not painted again.
+ */
+export function pointOut({
+  cardIds,
+  stock,
+  target,
+}: {
+  cardIds?: string[];
+  stock?: boolean;
+  target?: string;
+}): void {
+  const hopping = [
+    ...elementsOf(cardIds ?? []),
+    ...(stock ? [document.querySelector<HTMLElement>('[data-stock]')].filter(isElement) : []),
+  ];
+
+  if (!prefersReducedMotion()) {
+    for (const element of hopping) {
+      element.animate(
+        [
+          { transform: 'translateY(0)' },
+          { transform: 'translateY(-10%)', offset: 0.15 },
+          { transform: 'translateY(0)', offset: 0.3 },
+          { transform: 'translateY(-10%)', offset: 0.45 },
+          { transform: 'translateY(0)', offset: 0.6 },
+        ],
+        { duration: 1200, easing: 'ease-in-out' },
+      );
+    }
+  }
+
+  const highlight = target
+    ? document.querySelector<HTMLElement>(
+        `[data-drop-id="${CSS.escape(target)}"] > [data-highlight]`,
+      )
+    : null;
+
+  highlight?.animate(
+    [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }],
+    { duration: 1600, easing: 'ease-in-out' },
+  );
+}
+
+function isElement(element: HTMLElement | null): element is HTMLElement {
+  return element !== null;
+}
+
 function elementsOf(cardIds: string[]): HTMLElement[] {
   return cardIds.flatMap(
     id => document.querySelector<HTMLElement>(`[data-card-id="${CSS.escape(id)}"]`) ?? [],
