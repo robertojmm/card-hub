@@ -17,6 +17,9 @@ interface CardFanProps {
   entrances?: FanEntrance[];
 }
 
+/** When each fan coming in will be still. */
+const stillAt = new Map<symbol, number>();
+
 /** Decorative: opens when hovering it, or the closest `group`. */
 export function CardFan({ children, className = '', entrances = [] }: CardFanProps) {
   const cards = Children.toArray(children);
@@ -37,13 +40,23 @@ export function CardFan({ children, className = '', entrances = [] }: CardFanPro
 
     const elements = [...fan.children] as HTMLElement[];
     const spread = Number.parseFloat(getComputedStyle(fan).getPropertyValue('--spread'));
+    // After any fan still coming in, so that each one gets the eye in turn.
+    const now = performance.now();
+    const wait = Math.max(0, ...[...stillAt.values()].map(at => at - now));
+    const self = Symbol();
     const animations = elements.map((element, index) => {
       const { keyframes, timing } = cardEntrance(entrance, index, elements.length, spread);
+      const delay = wait + Number(timing.delay ?? 0);
+      stillAt.set(
+        self,
+        Math.max(stillAt.get(self) ?? 0, now + delay + Number(timing.duration ?? 0)),
+      );
 
-      return element.animate(keyframes, { ...timing, fill: 'backwards' });
+      return element.animate(keyframes, { ...timing, delay, fill: 'backwards' });
     });
 
     return () => {
+      stillAt.delete(self);
       for (const animation of animations) {
         animation.cancel();
       }

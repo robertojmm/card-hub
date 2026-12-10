@@ -1,5 +1,5 @@
 /** Ways a fan of cards can come in, as the page loads. Each ends with the fan as CSS leaves it. */
-export type FanEntrance = 'open-and-flip' | 'magician' | 'ace-shines';
+export type FanEntrance = 'open-and-flip' | 'magician' | 'ace-shines' | 'solitaire-column';
 
 /** Entrances that turn the cards over, and so need them to have a back. */
 export const SHOWS_BACKS: ReadonlySet<FanEntrance> = new Set(['open-and-flip']);
@@ -66,6 +66,31 @@ export function cardEntrance(
           { opacity: 1, transform: `translateY(0) ${fanned}` },
         ],
         timing: { duration: 1050, easing: 'ease-out' },
+      };
+    }
+
+    // Laid one below another, as a column of the solitaire; then they gather and open.
+    case 'solitaire-column': {
+      const total = 260 + count * 130 + 490;
+      const gatherAt = 260 + count * 130;
+      const appearAt = index * 130;
+      const step = (index - (count - 1) / 2) * 17;
+      const laid = (rise: number) => `translateY(${step - rise}%) rotate(0deg)`;
+
+      return {
+        keyframes: [
+          { opacity: 0, transform: laid(6) },
+          { opacity: 0, transform: laid(6), offset: appearAt / total, easing: 'ease-out' },
+          { opacity: 1, transform: laid(0), offset: (appearAt + 220) / total },
+          {
+            opacity: 1,
+            transform: laid(0),
+            offset: gatherAt / total,
+            easing: 'cubic-bezier(0.3, 0.7, 0.3, 1.15)',
+          },
+          { opacity: 1, transform: `translateY(0) ${fanned}` },
+        ],
+        timing: { duration: total, easing: 'linear' },
       };
     }
 

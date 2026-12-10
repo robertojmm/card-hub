@@ -7,7 +7,7 @@ import { CardFan } from './card-fan';
 
 type GameTileProps = NonNullable<(typeof CATALOG)[string]>;
 
-export function GameTile({ path, textKey, tags, cards }: GameTileProps) {
+export function GameTile({ path, textKey, tags, cards, entrance }: GameTileProps) {
   const { t } = useTranslation();
 
   return (
@@ -16,7 +16,10 @@ export function GameTile({ path, textKey, tags, cards }: GameTileProps) {
       className="group flex flex-col overflow-hidden rounded-3xl border border-cream/15 bg-cream/5 shadow-xl transition duration-300 hover:-translate-y-1 hover:border-gold/70 hover:shadow-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
     >
       <div className="flex h-56 items-end justify-center overflow-hidden bg-linear-to-b from-felt to-felt-dark">
-        <CardFan className="translate-y-8 transition-transform duration-500 group-hover:translate-y-4">
+        <CardFan
+          className="translate-y-8 transition-transform duration-500 group-hover:translate-y-4"
+          entrances={entrance && [entrance]}
+        >
           {cards.map(card => (
             <CardImage key={card.id} card={card} />
           ))}
