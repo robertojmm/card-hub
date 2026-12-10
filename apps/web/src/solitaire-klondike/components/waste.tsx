@@ -5,6 +5,8 @@ import { TurningCard } from './turning-card';
 
 /** Between the cards drawn together, so that they turn over one after another. */
 const TURNING_STAGGER = 90;
+/** How many cards fan out, drawing three at a time. */
+const FAN_SIZE = 3;
 
 interface WasteProps {
   game: Game;
@@ -16,8 +18,10 @@ interface WasteProps {
 
 export function Waste({ game, isBusy, turnedOver, play }: WasteProps) {
   const isFanned = game.drawCount === 3;
-  // When it is not fanned, the second card only shows while dragging the first.
-  const visible = game.waste.slice(isFanned ? -3 : -2);
+  // When it is not fanned, the second card only shows while dragging the first. When it is, the
+  // fan before lies underneath: drawing again gathers it there, and playing spreads it out again.
+  const visible = game.waste.slice(isFanned ? -2 * FAN_SIZE : -2);
+  const fanStart = Math.max(0, visible.length - FAN_SIZE);
   const turning = visible.filter(card => turnedOver.has(card.id));
   const turningDelay = (id: string) =>
     Math.max(
@@ -29,7 +33,8 @@ export function Waste({ game, isBusy, turnedOver, play }: WasteProps) {
     <div data-waste className="relative">
       <Slot />
       {visible.map((card, index) => {
-        const style = { left: `calc(var(--card-width) * ${isFanned ? index * 0.28 : 0})` };
+        const place = isFanned ? Math.max(0, index - fanStart) : 0;
+        const style = { left: `calc(var(--card-width) * ${place * 0.28})` };
 
         return index === visible.length - 1 ? (
           <DraggableCard

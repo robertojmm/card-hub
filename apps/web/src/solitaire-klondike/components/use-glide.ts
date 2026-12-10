@@ -25,7 +25,8 @@ const EASING = 'cubic-bezier(0.2, 0.8, 0.3, 1)';
  * Cards that change pile glide from where they were to where they go, instead of jumping: it
  * remembers where each card lay, and once the board shows them in their new places, sends them
  * back there and lets them travel. Cards dropped by the player glide from where they were let go.
- * Cards just drawn or dealt have animations of their own.
+ * In the waste, cards also glide within it, as its fan gathers and spreads out. Cards just drawn
+ * or dealt have animations of their own.
  */
 export function useGlide(game: Game, isDealing: boolean, boardRef: RefObject<HTMLElement | null>) {
   const placed = useRef(new Map<string, Placed>());
@@ -47,8 +48,10 @@ export function useGlide(game: Game, isDealing: boolean, boardRef: RefObject<HTM
     if (canGlide) {
       for (const [id, { element, at }] of now) {
         const before = placed.current.get(id);
+        const pile = nowPiles.get(id);
+        const hasChangedPile = piles.current.get(id) !== pile;
 
-        if (!before || piles.current.get(id) === nowPiles.get(id)) {
+        if (!before || (!hasChangedPile && pile !== 'waste')) {
           continue;
         }
 
@@ -69,13 +72,19 @@ export function useGlide(game: Game, isDealing: boolean, boardRef: RefObject<HTM
             ],
             { duration: DROPPED_DURATION, easing: DROPPED_EASING },
           );
-        } else if (x !== 0 || y !== 0) {
+        } else if (hasChangedPile && (x !== 0 || y !== 0)) {
           // Above the other cards on its way.
           element.animate(
             [
               { transform: `translate(${x}px, ${y}px)`, zIndex: 50 },
               { transform: 'translate(0, 0)', zIndex: 50 },
             ],
+            { duration: DURATION, easing: EASING },
+          );
+        } else if (x !== 0 || y !== 0) {
+          // Within the waste, under the cards drawn on top.
+          element.animate(
+            [{ transform: `translate(${x}px, ${y}px)` }, { transform: 'translate(0, 0)' }],
             { duration: DURATION, easing: EASING },
           );
         }
