@@ -6,7 +6,6 @@ const SCORING = [
   ['wasteToColumn', '+5'],
   ['turnOver', '+5'],
   ['fromFoundation', '−15'],
-  ['recycle', '−100'],
 ] as const;
 
 /** As the API applies them: keep in step with the domain's rules and scoring. */

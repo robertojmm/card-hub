@@ -572,15 +572,14 @@ describe('SolitaireKlondike', () => {
       assert.equal(game.score, 85);
     });
 
-    test('drops when recycling only if drawing one card', () => {
+    test('does not change when recycling', () => {
       const scoreAfterRecycling = (drawCount: DrawCount, score: number) => {
         const game = createGame({ drawCount, score, restTo: 'waste' });
         game.recycleWaste();
         return game.score;
       };
 
-      assert.equal(scoreAfterRecycling(1, 150), 50);
-      assert.equal(scoreAfterRecycling(1, 50), 0);
+      assert.equal(scoreAfterRecycling(1, 150), 150);
       assert.equal(scoreAfterRecycling(3, 150), 150);
     });
 

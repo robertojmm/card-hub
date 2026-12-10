@@ -186,12 +186,11 @@ export const en: Translations = {
         wasteToColumn: 'From the waste to a column',
         turnOver: 'Turning a card over',
         fromFoundation: 'From a foundation to a column',
-        recycle: 'Turning the waste over, drawing one card at a time',
         timeBonus: 'On winning, for speed: 70,000 divided by the seconds played',
         timeBonusPoints: 'up to +1,000',
       },
       scoringDetail:
-        'The score never drops below zero. Drawing three cards at a time, turning the waste over costs nothing.',
+        'The score never drops below zero. Turning the waste over costs nothing, even drawing one card at a time.',
       endTitle: 'End',
       end: "You win by completing the four foundations. If no move is left that lets you make progress, we'll let you know the game can no longer be won.",
     },

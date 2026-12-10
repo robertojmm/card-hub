@@ -183,12 +183,11 @@ export const es = {
         wasteToColumn: 'Del descarte a una columna',
         turnOver: 'Girar una carta',
         fromFoundation: 'De una base a una columna',
-        recycle: 'Dar la vuelta al descarte, robando de una en una',
         timeBonus: 'Al ganar, por rapidez: 70.000 entre los segundos de partida',
         timeBonusPoints: 'hasta +1.000',
       },
       scoringDetail:
-        'La puntuación nunca baja de cero. Robando de tres en tres, dar la vuelta al descarte no resta.',
+        'La puntuación nunca baja de cero. Dar la vuelta al descarte no resta, ni robando de una en una.',
       endTitle: 'Final',
       end: 'Ganas al completar las cuatro bases. Si ya no queda ningún movimiento que te permita avanzar, te avisaremos de que la partida no se puede ganar.',
     },

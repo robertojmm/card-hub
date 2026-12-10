@@ -3,7 +3,7 @@ import { describe, test } from 'node:test';
 
 import { Suit } from '@card-hub/playing-cards';
 
-import { movePoints, recyclePoints, timeBonus } from './scoring';
+import { movePoints, timeBonus } from './scoring';
 import type { Place } from './solitaire-klondike.domain-events';
 
 const waste: Place = { type: 'waste' };
@@ -17,11 +17,6 @@ describe('Scoring', () => {
     assert.equal(movePoints(waste, column), 5);
     assert.equal(movePoints(column, column), 0);
     assert.equal(movePoints(foundation, column), -15);
-  });
-
-  test('recycling is only penalized when drawing one card', () => {
-    assert.equal(recyclePoints(1), -100);
-    assert.equal(recyclePoints(3), 0);
   });
 
   test('time bonus decreases with time, up to a maximum', () => {

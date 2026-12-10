@@ -1,5 +1,4 @@
 import type { Place } from './solitaire-klondike.domain-events';
-import type { DrawCount } from './solitaire-klondike.game';
 
 const TIME_BONUS_FACTOR = 70_000;
 const MAX_TIME_BONUS = 1_000;
@@ -15,10 +14,6 @@ export function movePoints(from: Place, to: Place): number {
   }
 
   return from.type === 'foundation' ? -15 : 0;
-}
-
-export function recyclePoints(drawCount: DrawCount): number {
-  return drawCount === 1 ? -100 : 0;
 }
 
 /** Rewards winning fast. Taking long is never penalized, so games need no pause. */

@@ -18,7 +18,7 @@ import { DeadEndDetector } from './dead-end-detector';
 import { Column, type ColumnPrimitives, Foundation, type FoundationPrimitives } from './entities';
 import { IllegalMoveException } from './exceptions';
 import { chooseHint, type Hint } from './hint';
-import { CARD_TURNED_OVER_POINTS, movePoints, recyclePoints, timeBonus } from './scoring';
+import { CARD_TURNED_OVER_POINTS, movePoints, timeBonus } from './scoring';
 import {
   CardsDrawnDomainEvent,
   CardsMovedDomainEvent,
@@ -306,7 +306,6 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
     }
 
     this.stock.addCards(this.waste.drawCards(this.waste.remainingCards));
-    this.currentScore = this.currentScore.add(recyclePoints(this.drawCount));
     this.apply(new WasteRecycledDomainEvent(this.id.toPrimitives(), {}));
   }
 
