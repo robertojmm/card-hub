@@ -47,6 +47,8 @@ export function useGame() {
 
   // The deal last started or started over here, as opposed to a game resumed: only that one deals.
   const [justDealt, setJustDealt] = useState<string>();
+  // The game won here, as opposed to one loaded already won: only that one is celebrated.
+  const [justWon, setJustWon] = useState<string>();
   const mutation = useMutation({
     mutationFn: (action: Action) => perform(mode, action),
     onMutate: action => {
@@ -65,6 +67,7 @@ export function useGame() {
 
       if (game.status === 'won' && context?.previous?.status === 'in-progress') {
         playSound('win');
+        setJustWon(dealKeyOf(game));
       }
 
       // Once abandoned, there is no game to show: the player picks how to start the next one.
@@ -105,6 +108,7 @@ export function useGame() {
     reload: () => query.refetch(),
     isBusy: mutation.isPending,
     justDealt,
+    justWon,
     error: mutation.error ? { id: mutation.submittedAt, reason: getReason(mutation.error) } : null,
     start: (drawCount: DrawCount) => act({ type: 'start', drawCount }),
     abandon: () => act({ type: 'abandon' }),

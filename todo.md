@@ -8,13 +8,12 @@ Every animation must respect `prefers-reduced-motion`: without motion, the final
 
 | # | Animation | What it does | Estimate |
 |---|---|---|---|
-| 4 | Victory | A celebration of our own: cards jumping from the foundations, golden sparkles or confetti. | 45 min |
 | 5 | Picking up and dropping | A tilt and a deeper shadow while dragging, and a settle when dropped. The lift on hover is done. | 20–30 min |
 | 8 | Animated autocomplete | Once every card is face up and the stock is empty, a "Finish" button sends the cards to the foundations one by one. It is a feature too: the API has to chain the moves. | 1.5–2 h |
 
-Suggested order: 4, then 5 whenever, and 8 last.
+Suggested order: 5, then 8.
 
-Done: cards gliding to where they go, dealing, turning over, dialogs fading and zooming in, foundations glowing as they take a card, and cards rising on hover.
+Done: the victory celebration, cards gliding to where they go, dealing, turning over, dialogs fading and zooming in, foundations glowing as they take a card, and cards rising on hover.
 
 
 ## Other

@@ -63,6 +63,28 @@ body {
   animation: none;
 }
 
+/* The game won: cards leaping off the foundations, and golden sparks. See Celebration. */
+.celebration-card {
+  position: absolute;
+  max-width: none;
+  border-radius: 5% / 3.6%;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.35);
+  will-change: transform;
+}
+
+.celebration-spark {
+  position: absolute;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6d8 0%, var(--color-gold) 55%, transparent 75%);
+  box-shadow: 0 0 0.75rem 0.25rem rgb(227 185 91 / 0.75);
+  /* Above the cards leaping. Hidden but while flying out. */
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Cards that turn over as they come in: each side hides when it faces away. */
 .card-fan-turning {
   position: relative;

@@ -10,6 +10,8 @@ import { OptionsLink } from '../options/options-link';
 import { useCardDeck } from '../playing-cards/card-decks';
 import { preloadCards } from '../playing-cards/card-image';
 import { Board } from './components/board';
+import { prefersReducedMotion } from './components/card-animations';
+import { Celebration } from './components/celebration';
 import { Dialog } from './components/dialog';
 import { DrawCountPicker } from './components/draw-count-picker';
 import { GameClock } from './components/game-clock';
@@ -29,6 +31,7 @@ export default function SolitaireKlondike() {
     reload,
     isBusy,
     justDealt,
+    justWon,
     error,
     start,
     abandon,
@@ -40,10 +43,13 @@ export default function SolitaireKlondike() {
   const [isChoosingNewGame, setIsChoosingNewGame] = useState(false);
   const [isAbandoning, setIsAbandoning] = useState(false);
   const [deadEndSeenIn, setDeadEndSeenIn] = useState<string>();
+  const [celebrated, setCelebrated] = useState<string>();
 
   const deck = useCardDeck();
   // Starting over deals again: the score starts afresh, and a new dead end shows its dialog.
   const dealKey = game ? dealKeyOf(game) : '';
+  // Until the celebration is over, the dialog of the victory waits.
+  const isCelebrating = justWon === dealKey && celebrated !== dealKey && !prefersReducedMotion();
 
   useEffect(() => {
     void preloadCards(deck);
@@ -206,7 +212,11 @@ export default function SolitaireKlondike() {
             </button>
           </Dialog>
 
-          <Dialog isOpen={game.status === 'won'}>
+          {isCelebrating && (
+            <Celebration game={game} deck={deck} onDone={() => setCelebrated(dealKey)} />
+          )}
+
+          <Dialog isOpen={game.status === 'won' && !isCelebrating}>
             <h2 className="font-display text-4xl">{t('solitaireKlondike.won')}</h2>
             <p>
               <Trans
