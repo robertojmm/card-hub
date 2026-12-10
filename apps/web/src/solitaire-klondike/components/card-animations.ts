@@ -104,6 +104,6 @@ function elementsOf(cardIds: string[]): HTMLElement[] {
   );
 }
 
-function prefersReducedMotion(): boolean {
+export function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }

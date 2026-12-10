@@ -17,7 +17,7 @@ import { HintButton } from './components/hint-button';
 import { Score } from './components/score';
 import { Toast } from './components/toast';
 import type { DrawCount } from './types';
-import { useGame } from './use-game';
+import { dealKeyOf, useGame } from './use-game';
 
 export default function SolitaireKlondike() {
   const { t } = useTranslation();
@@ -28,6 +28,7 @@ export default function SolitaireKlondike() {
     hasFailedToLoad,
     reload,
     isBusy,
+    justDealt,
     error,
     start,
     abandon,
@@ -42,9 +43,11 @@ export default function SolitaireKlondike() {
 
   const deck = useCardDeck();
   // Starting over deals again: the score starts afresh, and a new dead end shows its dialog.
-  const dealKey = game ? `${game.id}:${game.restarts}` : '';
+  const dealKey = game ? dealKeyOf(game) : '';
 
-  useEffect(() => preloadCards(deck), [deck]);
+  useEffect(() => {
+    void preloadCards(deck);
+  }, [deck]);
 
   const startAnother = (drawCount: DrawCount) => {
     setIsChoosingNewGame(false);
@@ -159,7 +162,15 @@ export default function SolitaireKlondike() {
           </header>
 
           <PerformanceOverlay id="board">
-            <Board game={game} isBusy={isBusy} draw={draw} recycle={recycle} move={move} />
+            <Board
+              game={game}
+              isBusy={isBusy}
+              justDealt={justDealt}
+              deck={deck}
+              draw={draw}
+              recycle={recycle}
+              move={move}
+            />
           </PerformanceOverlay>
 
           {game.status === 'in-progress' && <HintButton game={game} isBusy={isBusy} />}

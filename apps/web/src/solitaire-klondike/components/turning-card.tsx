@@ -2,9 +2,13 @@ import { useLayoutEffect, useRef } from 'react';
 
 import { CardBack, CardImage } from '../../playing-cards/card-image';
 import type { Card } from '../../playing-cards/types';
+import { flightFromStock, offsetFromStock } from './flight';
 
-/** Where a card turned over comes from: drawn from the stock, or uncovered where it lies. */
-export type TurnedFrom = 'stock' | 'place';
+/**
+ * Where a card turned over comes from: drawn from the stock, uncovered where it lies, or dealt.
+ * Dealt cards are animated by the deal, along with the rest of the cards.
+ */
+export type TurnedFrom = 'stock' | 'place' | 'deal';
 
 interface TurningCardProps {
   card: Card;
@@ -33,11 +37,18 @@ export function TurningCard({
   useLayoutEffect(() => {
     const element = ref.current;
 
-    if (!isTurning || !element || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (
+      !isTurning ||
+      !element ||
+      from === 'deal' ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
       return;
     }
 
-    const animation = element.animate(from === 'stock' ? fromStock(element) : inPlace(), {
+    const keyframes =
+      from === 'stock' ? flightFromStock(offsetFromStock(element), { turns: true }) : inPlace();
+    const animation = element.animate(keyframes, {
       duration: from === 'stock' ? 460 : 480,
       delay,
       easing: from === 'stock' ? 'cubic-bezier(0.4, 0, 0.2, 1)' : 'ease-in-out',
@@ -59,23 +70,6 @@ export function TurningCard({
       </div>
     </div>
   );
-}
-
-/** From on top of the stock, turning and rising halfway, to its place. */
-function fromStock(element: HTMLElement): Keyframe[] {
-  const stock = document.querySelector('[data-stock]')?.getBoundingClientRect();
-  const place = element.getBoundingClientRect();
-  const x = stock ? stock.left - place.left : 0;
-  const y = stock ? stock.top - place.top : 0;
-
-  return [
-    { transform: `${PERSPECTIVE} translate(${x}px, ${y}px) rotateY(-180deg)` },
-    {
-      transform: `${PERSPECTIVE} translate(${x / 2}px, ${y / 2 - 12}px) rotateY(-90deg) scale(1.12)`,
-      offset: 0.5,
-    },
-    { transform: `${PERSPECTIVE} translate(0, 0) rotateY(0) scale(1)` },
-  ];
 }
 
 /** Rising from the table as it turns, and settling back. */

@@ -5,7 +5,7 @@ import { soundSetting } from '../settings';
  * no licence to credit. A card is a short burst of noise through a filter; chimes are soft tones.
  */
 
-export type SoundEffect = 'place' | 'flip' | 'foundation' | 'refuse' | 'shuffle' | 'win';
+export type SoundEffect = 'place' | 'deal' | 'flip' | 'foundation' | 'refuse' | 'shuffle' | 'win';
 
 const VOLUME = 0.5;
 const NOTES = { C5: 523.25, E5: 659.25, G5: 783.99, C6: 1046.5 };
@@ -31,6 +31,10 @@ export function playSound(effect: SoundEffect): void {
   switch (effect) {
     case 'place':
       card(audio, now, { frequency: 1800, duration: 0.07 });
+      break;
+    case 'deal':
+      // Soft, as it sounds once for each card dealt.
+      card(audio, now, { frequency: 2200, duration: 0.035, volume: 0.35 });
       break;
     case 'flip':
       card(audio, now, { frequency: 3200, duration: 0.045, volume: 0.6 });

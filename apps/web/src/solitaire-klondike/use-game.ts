@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 
 import { useSession } from '../auth/auth-client';
 import { performanceRecorder } from '../debug/performance-recorder';
@@ -44,6 +45,8 @@ export function useGame() {
     retry: 1,
   });
 
+  // The deal last started or started over here, as opposed to a game resumed: only that one deals.
+  const [justDealt, setJustDealt] = useState<string>();
   const mutation = useMutation({
     mutationFn: (action: Action) => perform(mode, action),
     onMutate: action => {
@@ -55,7 +58,11 @@ export function useGame() {
 
       return { previous };
     },
-    onSuccess: (game, _action, context) => {
+    onSuccess: (game, action, context) => {
+      if (action.type === 'start' || action.type === 'restart') {
+        setJustDealt(dealKeyOf(game));
+      }
+
       if (game.status === 'won' && context?.previous?.status === 'in-progress') {
         playSound('win');
       }
@@ -97,6 +104,7 @@ export function useGame() {
     hasFailedToLoad: query.isError,
     reload: () => query.refetch(),
     isBusy: mutation.isPending,
+    justDealt,
     error: mutation.error ? { id: mutation.submittedAt, reason: getReason(mutation.error) } : null,
     start: (drawCount: DrawCount) => act({ type: 'start', drawCount }),
     abandon: () => act({ type: 'abandon' }),
@@ -153,4 +161,9 @@ function getReason(error: Error): ErrorReason {
   }
 
   return 'offline';
+}
+
+/** Which deal a game shows: starting over deals again. */
+export function dealKeyOf(game: Game): string {
+  return `${game.id}:${game.restarts}`;
 }

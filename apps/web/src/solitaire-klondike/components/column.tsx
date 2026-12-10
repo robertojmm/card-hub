@@ -6,6 +6,7 @@ import { type DragData, DraggableCard } from './draggable-card';
 import { DropArea } from './drop-area';
 import { FACE_DOWN_GAP, FACE_UP_GAP, overlap } from './overlap';
 import { Slot } from './slot';
+import type { TurnedFrom } from './turning-card';
 
 interface ColumnProps {
   column: Game['columns'][number];
@@ -13,17 +14,23 @@ interface ColumnProps {
   isBusy: boolean;
   /** Ids of the cards that have just been turned over. */
   turnedOver: Set<string>;
+  /** Where the cards turned over come from: uncovered, unless they are being dealt. */
+  turnedFrom?: TurnedFrom;
   play: (data: DragData) => void;
 }
 
-export function Column({ column, index, isBusy, turnedOver, play }: ColumnProps) {
+export function Column({ column, index, isBusy, turnedOver, turnedFrom, play }: ColumnProps) {
   const { faceDownCount, faceUp } = column;
 
   return (
     <DropArea id={`column-${index}`} to={{ type: 'column', index }}>
       {faceDownCount + faceUp.length === 0 && <Slot />}
       {Array.from({ length: faceDownCount }, (_, position) => (
-        <div key={position} style={position > 0 ? overlap(FACE_DOWN_GAP) : undefined}>
+        <div
+          key={position}
+          data-face-down
+          style={position > 0 ? overlap(FACE_DOWN_GAP) : undefined}
+        >
           <CardBack />
         </div>
       ))}
@@ -34,6 +41,7 @@ export function Column({ column, index, isBusy, turnedOver, play }: ColumnProps)
           cards={faceUp.slice(position)}
           isDisabled={isBusy}
           isTurning={turnedOver.has(card.id)}
+          turnedFrom={turnedFrom}
           onPlay={play}
           className="relative"
           style={getStyle(position, faceDownCount)}

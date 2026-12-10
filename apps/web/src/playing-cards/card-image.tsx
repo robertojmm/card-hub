@@ -38,22 +38,34 @@ export function CardBack() {
   return <img src={backUrl(useCardDeck())} alt="" draggable={false} className={CLASS_NAME} />;
 }
 
+const loading = new Map<CardDeck, Promise<void>>();
+
 /**
- * Otherwise, cards would flicker the first time they are turned over, and the frame that first
- * shows one could be late while the browser decodes it.
+ * Loads and decodes every card of the deck, once. Otherwise, cards would flicker the first time
+ * they are turned over, and the frame that first shows one could be late while the browser
+ * decodes it. Settles when all of them are ready, or have failed: a card that fails here gets
+ * another chance when shown.
  */
-export function preloadCards(deck: CardDeck): void {
+export function preloadCards(deck: CardDeck): Promise<void> {
+  const known = loading.get(deck);
+  if (known) {
+    return known;
+  }
+
   const urls = [
     backUrl(deck),
     ...SUITS.flatMap(suit => RANKS.map(rank => cardUrl(deck, rank, suit))),
   ];
+  const ready = Promise.allSettled(
+    urls.map(url => {
+      const image = new Image();
+      image.src = url;
+      return image.decode();
+    }),
+  ).then(() => undefined);
+  loading.set(deck, ready);
 
-  for (const url of urls) {
-    const image = new Image();
-    image.src = url;
-    // Only a head start: a card that fails to load here gets another chance when shown.
-    image.decode().catch(() => {});
-  }
+  return ready;
 }
 
 function isNamed(rank: Rank): rank is NamedRank {
