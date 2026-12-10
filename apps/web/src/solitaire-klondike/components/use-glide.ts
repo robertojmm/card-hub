@@ -2,7 +2,7 @@ import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
 
 import type { Game } from '../types';
 import { dealKeyOf } from '../use-game';
-import { prefersReducedMotion } from './card-animations';
+import { HELD_SCALE, prefersReducedMotion } from './card-animations';
 
 interface Point {
   x: number;
@@ -16,7 +16,9 @@ interface Placed {
 
 const DURATION = 240;
 /** Dropped cards are already close to their place. */
-const DROPPED_DURATION = 160;
+const DROPPED_DURATION = 220;
+/** Coming down from where they were held, they settle with a little bounce. */
+const DROPPED_EASING = 'cubic-bezier(0.2, 0.8, 0.3, 1.2)';
 const EASING = 'cubic-bezier(0.2, 0.8, 0.3, 1)';
 
 /**
@@ -29,7 +31,7 @@ export function useGlide(game: Game, isDealing: boolean, boardRef: RefObject<HTM
   const placed = useRef(new Map<string, Placed>());
   const piles = useRef(new Map<string, string>());
   const deal = useRef<string>(undefined);
-  const dropped = useRef<{ ids: Set<string>; offset: Point }>(undefined);
+  const dropped = useRef<{ ids: Set<string>; offset: Point; tilt: number }>(undefined);
 
   useLayoutEffect(() => {
     const board = boardRef.current;
@@ -55,14 +57,26 @@ export function useGlide(game: Game, isDealing: boolean, boardRef: RefObject<HTM
         const x = before.at.x + offset.x - at.x;
         const y = before.at.y + offset.y - at.y;
 
-        if (x !== 0 || y !== 0) {
+        if (isDropped) {
+          // From held, lifted and tilted, down onto the table.
+          element.animate(
+            [
+              {
+                transform: `translate(${x}px, ${y}px) rotate(${dropped.current?.tilt ?? 0}deg) scale(${HELD_SCALE})`,
+                zIndex: 50,
+              },
+              { transform: 'translate(0, 0) rotate(0deg) scale(1)', zIndex: 50 },
+            ],
+            { duration: DROPPED_DURATION, easing: DROPPED_EASING },
+          );
+        } else if (x !== 0 || y !== 0) {
           // Above the other cards on its way.
           element.animate(
             [
               { transform: `translate(${x}px, ${y}px)`, zIndex: 50 },
               { transform: 'translate(0, 0)', zIndex: 50 },
             ],
-            { duration: isDropped ? DROPPED_DURATION : DURATION, easing: EASING },
+            { duration: DURATION, easing: EASING },
           );
         }
       }
@@ -91,9 +105,9 @@ export function useGlide(game: Game, isDealing: boolean, boardRef: RefObject<HTM
   }, [boardRef]);
 
   return {
-    /** The cards about to move were dropped this far from their place. */
-    dropAt(ids: string[], offset: Point) {
-      dropped.current = { ids: new Set(ids), offset };
+    /** The cards about to move were dropped this far from their place, tilted so many degrees. */
+    dropAt(ids: string[], offset: Point, tilt: number) {
+      dropped.current = { ids: new Set(ids), offset, tilt };
     },
   };
 }

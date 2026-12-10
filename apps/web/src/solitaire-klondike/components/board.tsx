@@ -35,6 +35,7 @@ import { type Deal, dealCards } from './deal';
 import type { DragData } from './draggable-card';
 import { offsetFromStock } from './flight';
 import { Foundation } from './foundation';
+import { HeldCards } from './held-cards';
 import { FACE_UP_GAP, overlap } from './overlap';
 import { Stock } from './stock';
 import { useGlide } from './use-glide';
@@ -56,6 +57,7 @@ export function Board({ game, isBusy, justDealt, deck, draw, recycle, move }: Bo
   const turned = useTurnedOver(game);
   const { boardRef, isDealing, skipDeal } = useDeal(game, justDealt, deck);
   const { dropAt } = useGlide(game, isDealing, boardRef);
+  const tilt = useRef(0);
   const recycleWaste = useRecycle(boardRef, isBusy, recycle);
   const dealt = useMemo(
     () => new Set(game.columns.flatMap(column => column.faceUp.map(card => card.id))),
@@ -78,11 +80,11 @@ export function Board({ game, isBusy, justDealt, deck, draw, recycle, move }: Bo
     const attempt = to && { from, to, amount: cards.length };
 
     if (attempt && isLegal(game, attempt)) {
-      dropAt(ids(cards), delta);
+      dropAt(ids(cards), delta, tilt.current);
       move(attempt);
     } else {
       const isRefused = to !== undefined && !isWhereItWas(from, to);
-      returnToPlace(ids(cards), delta, isRefused);
+      returnToPlace(ids(cards), delta, isRefused, tilt.current);
 
       if (isRefused) {
         playSound('refuse');
@@ -139,12 +141,15 @@ export function Board({ game, isBusy, justDealt, deck, draw, recycle, move }: Bo
       </main>
 
       <DragOverlay dropAnimation={null} className="cursor-grabbing">
-        {draggedCards.length > 0 &&
-          draggedCards.map((card, position) => (
-            <div key={card.id} style={position > 0 ? overlap(FACE_UP_GAP) : undefined}>
-              <CardImage card={card} />
-            </div>
-          ))}
+        {draggedCards.length > 0 && (
+          <HeldCards tiltRef={tilt}>
+            {draggedCards.map((card, position) => (
+              <div key={card.id} style={position > 0 ? overlap(FACE_UP_GAP) : undefined}>
+                <CardImage card={card} />
+              </div>
+            ))}
+          </HeldCards>
+        )}
       </DragOverlay>
     </DndContext>
   );

@@ -186,6 +186,33 @@ body {
 }
 
 /*
+ * Cards being dragged: lifted off the table, with a deeper shadow, and tilting as they move (see
+ * HeldCards). The scale is HELD_SCALE, in card-animations.ts.
+ */
+.card-held {
+  transform: rotate(var(--tilt, 0deg)) scale(1.06);
+  transform-origin: 50% 10%;
+  animation: card-pick-up 140ms ease-out;
+}
+
+.card-held img {
+  box-shadow: 0 0.8rem 1.4rem rgb(0 0 0 / 0.45);
+}
+
+@keyframes card-pick-up {
+  from {
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-held {
+    transform: none;
+    animation: none;
+  }
+}
+
+/*
  * A foundation glows when it takes a card, and more when it is complete. Only its opacity and
  * size change, so that the browser need not paint the shadow again on each frame.
  */

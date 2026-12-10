@@ -23,11 +23,15 @@ export function shake(cardIds: string[]): void {
   }
 }
 
+/** How much bigger cards look while held, lifted off the table. Keep in step with styles.css. */
+export const HELD_SCALE = 1.06;
+
 /** Sends dragged cards back from where they were dropped, and shakes them if they were refused. */
 export function returnToPlace(
   cardIds: string[],
   from: { x: number; y: number },
   isRefused: boolean,
+  tilt = 0,
 ): void {
   if (prefersReducedMotion()) {
     return;
@@ -37,8 +41,11 @@ export function returnToPlace(
     // Above the other cards on its way back.
     const animation = element.animate(
       [
-        { transform: `translate(${from.x}px, ${from.y}px)`, zIndex: 50 },
-        { transform: 'translate(0, 0)', zIndex: 50 },
+        {
+          transform: `translate(${from.x}px, ${from.y}px) rotate(${tilt}deg) scale(${HELD_SCALE})`,
+          zIndex: 50,
+        },
+        { transform: 'translate(0, 0) rotate(0deg) scale(1)', zIndex: 50 },
       ],
       { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
     );
