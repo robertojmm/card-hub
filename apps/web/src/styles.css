@@ -58,6 +58,27 @@ body {
   animation: deal 600ms calc(var(--index) * 90ms) cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
 }
 
+/* Brought in by a script instead (see CardFan). */
+.card-fan-entering .card-fan-card {
+  animation: none;
+}
+
+/* Cards that turn over as they come in: each side hides when it faces away. */
+.card-fan-turning {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.card-fan-turning > * {
+  backface-visibility: hidden;
+}
+
+.card-fan-turning > .card-fan-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+
 @keyframes deal {
   from {
     opacity: 0;

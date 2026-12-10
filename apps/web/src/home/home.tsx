@@ -7,10 +7,14 @@ import { CardImage } from '../playing-cards/card-image';
 import { CATALOG, HERO_CARDS } from './catalog';
 import { CardFan } from './components/card-fan';
 import { ComingSoonTile } from './components/coming-soon-tile';
+import type { FanEntrance } from './components/fan-entrances';
 import { GameTile } from './components/game-tile';
 import { useGames } from './use-games';
 
 const REPOSITORY_URL = 'https://github.com/robertojmm/card-hub';
+
+/** Each visit, one of them at random. */
+const HERO_ENTRANCES: FanEntrance[] = ['open-and-flip', 'magician', 'ace-shines'];
 
 export function Home() {
   const { t } = useTranslation();
@@ -27,7 +31,7 @@ export function Home() {
       </div>
 
       <header className="flex flex-col items-center px-4 pt-14 pb-12 text-center lg:px-0 lg:py-8">
-        <CardFan className="card-fan-hero">
+        <CardFan className="card-fan-hero" entrances={HERO_ENTRANCES}>
           {HERO_CARDS.map(card => (
             <CardImage key={card.id} card={card} format="vector" />
           ))}
