@@ -4,7 +4,7 @@ import { pointedOutBy } from '../hint';
 import type { Game } from '../types';
 import { pointOut } from './card-animations';
 
-/** In a corner, out of the crowded header: shows a move worth making. */
+/** Shows a move worth making. */
 export function HintButton({ game, isBusy }: { game: Game; isBusy: boolean }) {
   const { t } = useTranslation();
   const { hint } = game;
@@ -14,7 +14,7 @@ export function HintButton({ game, isBusy }: { game: Game; isBusy: boolean }) {
       type="button"
       disabled={!hint || isBusy}
       title={t('solitaireKlondike.hint')}
-      className="fixed right-4 bottom-4 z-40 flex cursor-pointer items-center gap-2 rounded-full bg-gold px-4 py-3 font-semibold text-felt-dark shadow-lg hover:brightness-110 disabled:cursor-default disabled:opacity-50"
+      className="flex cursor-pointer items-center gap-2 rounded-full bg-gold px-4 py-3 font-semibold text-felt-dark shadow-lg hover:brightness-110 disabled:cursor-default disabled:opacity-50"
       onClick={() => hint && pointOut(pointedOutBy(game, hint))}
     >
       <svg

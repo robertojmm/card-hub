@@ -7,7 +7,7 @@ export const LeaderboardResponseSchema = Schema.create(Type =>
         position: Type.Integer({
           minimum: 1,
           description:
-            'Shared by players with the same score, unless one of them started the game over',
+            'Shared by players with the same score, unless they started the game over or undid moves a different number of times',
         }),
         playerName: Type.String(),
         score: Type.Integer(),
@@ -15,6 +15,7 @@ export const LeaderboardResponseSchema = Schema.create(Type =>
           minimum: 0,
           description: 'How many times the game was started over',
         }),
+        undos: Type.Integer({ minimum: 0, description: 'How many moves were taken back' }),
         wonAt: Type.String(),
       },
       { additionalProperties: false },

@@ -1,6 +1,7 @@
 import { Module, type Provider } from '@nestjs/common';
 
 import type { Database } from '@card-hub/database';
+import { GameActionHistory, KyselyGameActionHistory } from '@card-hub/game-action-history';
 import { InProcessDomainEventPublisherModule } from '@card-hub/in-process-domain-event-publisher';
 import { KyselyUnitOfWork, KyselyUnitOfWorkModule } from '@card-hub/kysely-unit-of-work';
 import {
@@ -18,10 +19,17 @@ import { KyselySolitaireKlondikeReadModel } from './kysely-solitaire-klondike.re
 import { KyselySolitaireKlondikeRepository } from './kysely-solitaire-klondike.repository';
 import { USE_CASES } from './use-cases.providers';
 
+const HISTORY: Provider = {
+  provide: GameActionHistory,
+  useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselyGameActionHistory(uow),
+  inject: [KyselyUnitOfWork],
+};
+
 const REPOSITORY: Provider = {
   provide: SolitaireKlondikeRepository,
-  useFactory: (uow: KyselyUnitOfWork<Database>) => new KyselySolitaireKlondikeRepository(uow),
-  inject: [KyselyUnitOfWork],
+  useFactory: (uow: KyselyUnitOfWork<Database>, history: GameActionHistory) =>
+    new KyselySolitaireKlondikeRepository(uow, history),
+  inject: [KyselyUnitOfWork, GameActionHistory],
 };
 
 const READ_MODEL: Provider = {
@@ -44,7 +52,7 @@ const READ_MODEL_QUERIES: Provider[] = [GetPlayerStatsQuery, GetLeaderboardQuery
     SolitaireKlondikeStatsController,
     SolitaireKlondikeLeaderboardController,
   ],
-  providers: [REPOSITORY, READ_MODEL, ...USE_CASES, ...READ_MODEL_QUERIES],
+  providers: [HISTORY, REPOSITORY, READ_MODEL, ...USE_CASES, ...READ_MODEL_QUERIES],
   exports: USE_CASES,
 })
 export class SolitaireKlondikeModule {}

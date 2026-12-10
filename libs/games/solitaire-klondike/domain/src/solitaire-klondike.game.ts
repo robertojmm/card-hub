@@ -18,7 +18,7 @@ import { DeadEndDetector } from './dead-end-detector';
 import { Column, type ColumnPrimitives, Foundation, type FoundationPrimitives } from './entities';
 import { IllegalMoveException } from './exceptions';
 import { chooseHint, type Hint } from './hint';
-import { CARD_TURNED_OVER_POINTS, movePoints, timeBonus } from './scoring';
+import { CARD_TURNED_OVER_POINTS, movePoints, timeBonus, UNDO_PENALTY } from './scoring';
 import {
   CardsDrawnDomainEvent,
   CardsMovedDomainEvent,
@@ -27,6 +27,7 @@ import {
   GameRestartedDomainEvent,
   GameStartedDomainEvent,
   GameWonDomainEvent,
+  MoveUndoneDomainEvent,
   type Place,
   type SolitaireKlondikeDomainEvent,
   WasteRecycledDomainEvent,
@@ -69,6 +70,13 @@ export interface SolitaireKlondikePrimitives {
   seed?: Nullish<Seed>;
   /** How many times the game has been started over. Missing in games saved before it existed. */
   restarts?: number;
+  /** How many moves have been taken back. Missing in games saved before undoing existed. */
+  undos?: number;
+  /**
+   * How many moves lead from the deal to the cards as they are: those that can be taken back.
+   * Missing in games saved before undoing existed, which have none to take back.
+   */
+  moves?: number;
 }
 
 interface Deal {
@@ -87,6 +95,8 @@ interface SolitaireKlondikeProperties extends Deal {
   finishedAt: Nullish<Date>;
   seed: Nullish<Seed>;
   restarts: number;
+  undos: number;
+  moves: number;
 }
 
 export interface GameOptions {
@@ -105,6 +115,8 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
   private currentScore: Score;
   private readonly seed: Nullish<Seed>;
   private timesRestarted: number;
+  private timesUndone: number;
+  private movesMade: number;
   private columns: Column[];
   private foundations: Foundation[];
   private stock: Pile;
@@ -151,6 +163,14 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
       'A game cannot be started over a negative or fractional number of times',
       Number.isInteger(props.restarts) && props.restarts >= 0,
     );
+    invariant(
+      'A game cannot have a negative or fractional number of moves undone',
+      Number.isInteger(props.undos) && props.undos >= 0,
+    );
+    invariant(
+      'A game cannot have a negative or fractional number of moves',
+      Number.isInteger(props.moves) && props.moves >= 0,
+    );
 
     this.playerId = props.playerId;
     this.drawCount = props.drawCount;
@@ -159,6 +179,8 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
     this.currentScore = props.score;
     this.seed = props.seed;
     this.timesRestarted = props.restarts;
+    this.timesUndone = props.undos;
+    this.movesMade = props.moves;
     this.columns = props.columns;
     this.foundations = props.foundations;
     this.stock = props.stock;
@@ -177,6 +199,8 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
       finishedAt: undefined,
       seed,
       restarts: 0,
+      undos: 0,
+      moves: 0,
       ...deal(seed),
     });
 
@@ -210,6 +234,8 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
       waste: toPile('waste', primitives.waste),
       seed: primitives.seed,
       restarts: primitives.restarts ?? 0,
+      undos: primitives.undos ?? 0,
+      moves: primitives.moves ?? 0,
     });
   }
 
@@ -228,6 +254,16 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
   /** How many times the game has been started over. */
   get restarts(): number {
     return this.timesRestarted;
+  }
+
+  /** How many moves have been taken back. */
+  get undos(): number {
+    return this.timesUndone;
+  }
+
+  /** Whether {@link undo} is allowed: while in progress, if a move was made since the deal. */
+  canUndo(): boolean {
+    return this.status === 'in-progress' && this.movesMade > 0;
   }
 
   /** Whether {@link restart} is allowed: only at a dead end, and only if the deal can be repeated. */
@@ -320,6 +356,7 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
     const cards = this.stock.drawCards(amount);
 
     this.waste.addCards(cards);
+    this.movesMade++;
     this.apply(
       new CardsDrawnDomainEvent(this.id.toPrimitives(), {
         cards: cards.map(card => card.toPrimitives()),
@@ -339,6 +376,7 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
     }
 
     this.stock.addCards(this.waste.drawCards(this.waste.remainingCards));
+    this.movesMade++;
     this.apply(new WasteRecycledDomainEvent(this.id.toPrimitives(), {}));
   }
 
@@ -446,11 +484,55 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
     this.stock = stock;
     this.waste = waste;
     this.currentScore = new Score(0);
+    this.movesMade = 0;
     this.timesRestarted++;
     this.apply(
       new GameRestartedDomainEvent(
         this.id.toPrimitives(),
         { playerId: this.playerId.toPrimitives(), restarts: this.timesRestarted },
+        now,
+      ),
+    );
+  }
+
+  /**
+   * Takes the last move back, leaving the cards as they were before it: as in `previous`, which is
+   * this game as it was saved then. The points the move gave are lost, and each move taken back
+   * costs {@link UNDO_PENALTY} more. The clock, the restarts and the undos carry on.
+   */
+  undo(previous: SolitaireKlondikePrimitives, now: Date): void {
+    this.assertInProgress();
+    this.assertAlreadyStarted(now);
+
+    if (!this.canUndo()) {
+      throw new IllegalMoveException('There is no move to undo');
+    }
+
+    const before = SolitaireKlondike.fromPrimitives(previous);
+
+    if (
+      before.id.toPrimitives() !== this.id.toPrimitives() ||
+      before.status !== 'in-progress' ||
+      before.restarts !== this.restarts ||
+      before.movesMade !== this.movesMade - 1
+    ) {
+      throw new IllegalMoveException('That is not how the game was before its last move');
+    }
+
+    this.columns = before.columns;
+    this.foundations = before.foundations;
+    this.stock = before.stock;
+    this.waste = before.waste;
+    this.movesMade = before.movesMade;
+    this.timesUndone++;
+    // Its score already paid for the moves undone before it was saved, not for those undone since.
+    this.currentScore = before.currentScore.add(
+      -UNDO_PENALTY * (this.timesUndone - before.timesUndone),
+    );
+    this.apply(
+      new MoveUndoneDomainEvent(
+        this.id.toPrimitives(),
+        { playerId: this.playerId.toPrimitives(), undos: this.timesUndone },
         now,
       ),
     );
@@ -470,10 +552,13 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
       waste: this.waste.getCards().map(card => card.toPrimitives()),
       seed: this.seed,
       restarts: this.timesRestarted,
+      undos: this.timesUndone,
+      moves: this.movesMade,
     };
   }
 
   private applyMove(cards: readonly Card[], from: Place, to: Place, now?: Date): void {
+    this.movesMade++;
     this.currentScore = this.currentScore.add(movePoints(from, to));
     this.apply(
       new CardsMovedDomainEvent(

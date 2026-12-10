@@ -10,3 +10,4 @@ export * from './move-waste-to-foundation.use-case';
 export * from './recycle-waste.use-case';
 export * from './restart-game.use-case';
 export * from './start-game.use-case';
+export * from './undo-move.use-case';

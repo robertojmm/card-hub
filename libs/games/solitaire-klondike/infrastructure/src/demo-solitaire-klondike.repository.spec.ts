@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, test } from 'node:test';
 
+import { TemporaryStoreGameActionHistory } from '@card-hub/game-action-history';
 import { PlayerId } from '@card-hub/shared-kernel';
 import { SolitaireKlondike } from '@card-hub/solitaire-klondike-domain';
 import { InMemoryTemporaryStore } from '@card-hub/temporary-store';
@@ -17,7 +18,10 @@ describe('DemoSolitaireKlondikeRepository', () => {
 
   beforeEach(() => {
     store = new InMemoryTemporaryStore();
-    repository = new DemoSolitaireKlondikeRepository(store);
+    repository = new DemoSolitaireKlondikeRepository(
+      store,
+      new TemporaryStoreGameActionHistory(store, 3600),
+    );
   });
 
   test('finds a saved game exactly as it was', async () => {
@@ -46,6 +50,18 @@ describe('DemoSolitaireKlondikeRepository', () => {
     assert.equal(await repository.findInProgressByPlayerId(playerId), undefined);
   });
 
+  test('keeps the history of the game, to undo its moves', async () => {
+    const game = startGame(playerId);
+    await repository.save(game);
+    game.pullEvents();
+    game.drawFromStock();
+    await repository.save(game);
+
+    const history = await store.lastOfList(`game-action-history:${game.id.toPrimitives()}`, 5);
+
+    assert.equal(history.length, 2);
+  });
+
   test('gives the player one more hour each time', async t => {
     const set = t.mock.method(store, 'set');
     const game = startGame(playerId);
@@ -55,7 +71,9 @@ describe('DemoSolitaireKlondikeRepository', () => {
     await repository.save(game);
 
     assert.deepEqual(
-      set.mock.calls.map(call => call.arguments[2]),
+      set.mock.calls
+        .filter(call => String(call.arguments[0]).startsWith('demo:'))
+        .map(call => call.arguments[2]),
       [3600, 3600],
     );
   });

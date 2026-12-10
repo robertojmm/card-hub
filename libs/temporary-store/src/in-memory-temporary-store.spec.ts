@@ -56,6 +56,42 @@ describe('InMemoryTemporaryStore', () => {
     assert.equal(await store.increment('a', 0.3), 1);
   });
 
+  test('keeps lists, giving back their last values in order', async () => {
+    const store = new InMemoryTemporaryStore();
+    assert.deepEqual(await store.lastOfList('a', 2), []);
+
+    for (const value of [{ value: 1 }, { value: 2 }, { value: 3 }]) {
+      await store.pushToList('a', value, 60);
+    }
+
+    assert.deepEqual(await store.lastOfList('a', 2), [{ value: 2 }, { value: 3 }]);
+    assert.deepEqual(await store.lastOfList('a', 5), [{ value: 1 }, { value: 2 }, { value: 3 }]);
+    assert.deepEqual(await store.lastOfList('a', 0), []);
+
+    await store.popFromList('a');
+    assert.deepEqual(await store.lastOfList('a', 5), [{ value: 1 }, { value: 2 }]);
+
+    await store.delete('a');
+    await store.popFromList('a');
+    assert.deepEqual(await store.lastOfList('a', 5), []);
+  });
+
+  test('makes lists expire afresh with each value added, but not when taking one away', async () => {
+    const store = new InMemoryTemporaryStore();
+
+    await store.pushToList('a', 1, 1);
+    await setTimeout(400);
+    await store.pushToList('a', 2, 1);
+    // Past when the first value would have made it expire.
+    await setTimeout(800);
+    assert.deepEqual(await store.lastOfList('a', 5), [1, 2]);
+
+    await store.popFromList('a');
+    await setTimeout(400);
+
+    assert.deepEqual(await store.lastOfList('a', 5), []);
+  });
+
   test('makes room by forgetting the value unused for the longest', async () => {
     const store = new InMemoryTemporaryStore(2);
 

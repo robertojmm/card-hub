@@ -6,10 +6,11 @@ const bulk = (value: string) => `$${Buffer.byteLength(value)}\r\n${value}\r\n`;
 /** A server that speaks just enough of the Redis protocol, so that tests need no actual Redis. */
 export async function startFakeRedis() {
   const values = new Map<string, string>();
+  const lists = new Map<string, string[]>();
   const commands: string[][] = [];
   const sockets = new Set<Socket>();
 
-  function reply([name, key, value]: string[]): string {
+  function reply([name, key, value, stop]: string[]): string {
     switch (name.toUpperCase()) {
       case 'GET':
         return values.has(key) ? bulk(values.get(key) as string) : '$-1\r\n';
@@ -17,14 +18,30 @@ export async function startFakeRedis() {
         values.set(key, value);
         return '+OK\r\n';
       case 'DEL':
-        return `:${values.delete(key) ? 1 : 0}\r\n`;
+        return `:${values.delete(key) || lists.delete(key) ? 1 : 0}\r\n`;
+      case 'RPUSH': {
+        const list = lists.get(key) ?? [];
+        list.push(value);
+        lists.set(key, list);
+        return `:${list.length}\r\n`;
+      }
+      case 'RPOP': {
+        const popped = lists.get(key)?.pop();
+        return popped === undefined ? '$-1\r\n' : bulk(popped);
+      }
+      case 'LRANGE': {
+        const list = lists.get(key) ?? [];
+        const at = (index: number) => (index < 0 ? list.length + index : index);
+        const range = list.slice(Math.max(0, at(Number(value))), at(Number(stop)) + 1);
+        return `*${range.length}\r\n${range.map(bulk).join('')}`;
+      }
       case 'INCR': {
         const count = Number(values.get(key) ?? 0) + 1;
         values.set(key, String(count));
         return `:${count}\r\n`;
       }
       case 'EXPIRE':
-        return `:${values.has(key) ? 1 : 0}\r\n`;
+        return `:${values.has(key) || lists.has(key) ? 1 : 0}\r\n`;
       case 'HELLO':
         return `%1\r\n${bulk('proto')}:3\r\n`;
       default:

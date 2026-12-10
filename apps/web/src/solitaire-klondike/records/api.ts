@@ -23,6 +23,8 @@ export interface FinishedGame {
   score: number;
   /** How many times it was started over. */
   restarts: number;
+  /** How many moves were taken back. */
+  undos: number;
   startedAt: string;
   finishedAt: string;
 }
@@ -38,6 +40,8 @@ export interface LeaderboardEntry {
   score: number;
   /** How many times the game was started over before winning it. */
   restarts: number;
+  /** How many moves were taken back before winning it. */
+  undos: number;
   wonAt: string;
 }
 

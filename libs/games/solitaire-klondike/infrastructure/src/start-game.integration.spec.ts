@@ -3,6 +3,7 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import type { Kysely } from 'kysely';
 
 import type { Database } from '@card-hub/database';
+import { KyselyGameActionHistory } from '@card-hub/game-action-history';
 import { InProcessDomainEventPublisher } from '@card-hub/in-process-domain-event-publisher';
 import { KyselyUnitOfWork } from '@card-hub/kysely-unit-of-work';
 import { StartGameUseCase } from '@card-hub/solitaire-klondike-application';
@@ -26,7 +27,7 @@ describe('Starting a game against the database', () => {
     const uow = new KyselyUnitOfWork(db);
     publisher = new InProcessDomainEventPublisher();
     startGame = new StartGameUseCase(
-      new KyselySolitaireKlondikeRepository(uow),
+      new KyselySolitaireKlondikeRepository(uow, new KyselyGameActionHistory(uow)),
       publisher,
       uow,
       new SystemClock(),

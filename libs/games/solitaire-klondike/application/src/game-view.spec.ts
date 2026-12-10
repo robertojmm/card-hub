@@ -79,6 +79,17 @@ describe('GameView', () => {
     );
   });
 
+  test('offers to undo only once a move was made, and counts the moves undone', () => {
+    const viewOf = (changes: Parameters<typeof createGame>[0]) =>
+      toGameView(SolitaireKlondike.fromPrimitives(createGame(changes)));
+
+    assert.equal(view.canUndo, false);
+    assert.equal(view.undos, 0);
+    assert.equal(viewOf({ moves: 2, undos: 3 }).canUndo, true);
+    assert.equal(viewOf({ moves: 2, undos: 3 }).undos, 3);
+    assert.equal(viewOf({ moves: 2, finishedAt: STARTED_AT.toISOString() }).canUndo, false);
+  });
+
   test('never reveals the seed, which would give the whole deal away', () => {
     const seed = 1234567;
     const shown = toGameView(SolitaireKlondike.fromPrimitives(createGame({ seed })));

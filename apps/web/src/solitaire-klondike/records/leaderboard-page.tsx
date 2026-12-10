@@ -73,6 +73,7 @@ export default function LeaderboardPage() {
                 <th className="py-2 pr-4 font-normal">{t('leaderboard.position')}</th>
                 <th className="py-2 pr-4 font-normal">{t('leaderboard.player')}</th>
                 <th className="py-2 pr-4 text-right font-normal">{t('leaderboard.score')}</th>
+                <th className="py-2 pr-4 text-right font-normal">{t('leaderboard.undos')}</th>
                 <th className="py-2 text-right font-normal max-sm:hidden">
                   {t('leaderboard.date')}
                 </th>
@@ -95,6 +96,12 @@ export default function LeaderboardPage() {
                       <RestartsMark restarts={entry.restarts} />
                       {entry.score}
                     </td>
+                    <td
+                      title={t('solitaireKlondike.undos', { count: entry.undos })}
+                      className={`py-2 pr-4 text-right tabular-nums ${entry.undos === 0 ? 'text-cream/40' : ''}`}
+                    >
+                      ↶ {entry.undos}
+                    </td>
                     <td className="py-2 text-right text-sm max-sm:hidden">
                       {formatDate(entry.wonAt, i18n.language)}
                     </td>
@@ -107,6 +114,9 @@ export default function LeaderboardPage() {
 
         {leaderboard.data?.some(entry => entry.restarts > 0) && (
           <p className="text-cream/60 text-sm">{t('leaderboard.restartsNote')}</p>
+        )}
+        {leaderboard.data?.some(entry => entry.undos > 0) && (
+          <p className="text-cream/60 text-sm">{t('leaderboard.undosNote')}</p>
         )}
       </Panel>
 

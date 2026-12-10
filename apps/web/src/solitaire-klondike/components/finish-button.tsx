@@ -9,7 +9,7 @@ export function FinishButton({ isBusy, onFinish }: { isBusy: boolean; onFinish: 
       type="button"
       disabled={isBusy}
       title={t('solitaireKlondike.finishDetail')}
-      className="finish-button fixed right-4 bottom-4 z-40 flex cursor-pointer items-center gap-2 rounded-full bg-gold px-5 py-3 font-semibold text-felt-dark shadow-lg hover:brightness-110 disabled:cursor-default disabled:opacity-50"
+      className="finish-button flex cursor-pointer items-center gap-2 rounded-full bg-gold px-5 py-3 font-semibold text-felt-dark shadow-lg hover:brightness-110 disabled:cursor-default disabled:opacity-50"
       onClick={onFinish}
     >
       <svg

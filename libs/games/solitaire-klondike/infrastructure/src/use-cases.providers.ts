@@ -5,6 +5,7 @@ import {
   DomainEventPublisher,
   UnitOfWork,
 } from '@card-hub/domain-driven-design-application';
+import { GameActionHistory } from '@card-hub/game-action-history';
 import {
   AbandonGameUseCase,
   DrawFromStockUseCase,
@@ -19,6 +20,7 @@ import {
   RestartGameUseCase,
   SolitaireKlondikeRepository,
   StartGameUseCase,
+  UndoMoveUseCase,
 } from '@card-hub/solitaire-klondike-application';
 
 const WRITE_USE_CASES = [
@@ -46,6 +48,23 @@ export const USE_CASES: Provider[] = [
     ) => new UseCase(repository, eventPublisher, uow, clock),
     inject: [SolitaireKlondikeRepository, DomainEventPublisher, UnitOfWork, Clock],
   })),
+  {
+    provide: UndoMoveUseCase,
+    useFactory: (
+      repository: SolitaireKlondikeRepository,
+      eventPublisher: DomainEventPublisher,
+      uow: UnitOfWork,
+      clock: Clock,
+      history: GameActionHistory,
+    ) => new UndoMoveUseCase(repository, eventPublisher, uow, clock, history),
+    inject: [
+      SolitaireKlondikeRepository,
+      DomainEventPublisher,
+      UnitOfWork,
+      Clock,
+      GameActionHistory,
+    ],
+  },
   {
     provide: GetGameInProgressQuery,
     useFactory: (repository: SolitaireKlondikeRepository) => new GetGameInProgressQuery(repository),

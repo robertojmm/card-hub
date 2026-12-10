@@ -14,7 +14,9 @@ const game: Game = {
   isDeadEnd: false,
   canRestart: false,
   canFinish: false,
+  canUndo: false,
   restarts: 0,
+  undos: 0,
   score: 0,
   drawCount: 1,
   startedAt: '2026-01-01T10:00:00.000Z',
@@ -75,5 +77,11 @@ describe('turnedOver', () => {
     assert.deepEqual(ids(turnedOver(undefined, game)), []);
     assert.deepEqual(ids(turnedOver(game, { ...dealt, id: 'game-2' })), []);
     assert.deepEqual(ids(turnedOver(game, { ...dealt, restarts: 1 })), []);
+  });
+
+  test('are none when a move is undone, even if cards come back from the stock', () => {
+    const undone = { ...game, stockCount: 9, waste: [card('9', 'clubs'), card('2', 'spades')] };
+
+    assert.deepEqual(ids(turnedOver(game, { ...undone, undos: 1 })), []);
   });
 });

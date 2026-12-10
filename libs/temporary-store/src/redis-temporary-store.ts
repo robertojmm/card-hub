@@ -47,6 +47,27 @@ export class RedisTemporaryStore extends TemporaryStore implements OnModuleDestr
     return Number(count);
   }
 
+  async pushToList(key: string, value: unknown, ttlInSeconds: number): Promise<void> {
+    await this.connect();
+    await this.client.multi().rPush(key, JSON.stringify(value)).expire(key, ttlInSeconds).exec();
+  }
+
+  async lastOfList<Value>(key: string, count: number): Promise<Value[]> {
+    if (count <= 0) {
+      return [];
+    }
+
+    await this.connect();
+    const values = await this.client.lRange(key, -count, -1);
+
+    return values.map(value => JSON.parse(value));
+  }
+
+  async popFromList(key: string): Promise<void> {
+    await this.connect();
+    await this.client.rPop(key);
+  }
+
   onModuleDestroy(): void {
     if (this.client.isOpen) {
       this.client.destroy();

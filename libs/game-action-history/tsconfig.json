@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "outDir": "dist",
+    "declaration": true
+  },
+  // tsx only enables decorators in the files included here.
+  "include": ["src/**/*.ts", "../*/src/**/*.ts"]
+}

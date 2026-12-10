@@ -4,10 +4,11 @@ import { describe, test } from 'node:test';
 import type { BestWin, SolitaireKlondikeReadModel } from '../solitaire-klondike.read-model';
 import { GetLeaderboardQuery } from './get-leaderboard.query';
 
-const win = (playerName: string, score: number, restarts = 0): BestWin => ({
+const win = (playerName: string, score: number, restarts = 0, undos = 0): BestWin => ({
   playerName,
   score,
   restarts,
+  undos,
   wonAt: '2026-01-01T10:05:00.000Z',
 });
 
@@ -25,6 +26,7 @@ describe('GetLeaderboard', () => {
           win('carla', 800),
           win('dani', 800, 1),
           win('eva', 800, 1),
+          win('gael', 800, 1, 3),
           win('fran', 700),
         ];
       },
@@ -42,7 +44,9 @@ describe('GetLeaderboard', () => {
         // Same score, but they started the game over: behind those who did not.
         ['dani', 4],
         ['eva', 4],
-        ['fran', 6],
+        // Started over as many times, but undid moves: behind them too.
+        ['gael', 6],
+        ['fran', 7],
       ],
     );
   });

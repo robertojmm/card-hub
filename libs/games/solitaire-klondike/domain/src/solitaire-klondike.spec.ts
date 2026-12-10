@@ -148,6 +148,15 @@ describe('SolitaireKlondike', () => {
       assert.deepEqual(restored.toPrimitives(), game.toPrimitives());
     });
 
+    test('of games saved before undoing existed restore them with nothing to undo', () => {
+      const { undos: _, moves: __, ...old } = gamePrimitives({ undos: 2, moves: 3 });
+
+      const game = SolitaireKlondike.fromPrimitives(old);
+
+      assert.equal(game.undos, 0);
+      assert.equal(game.canUndo(), false);
+    });
+
     test('of games saved before seeds existed restore them, never started over', () => {
       const { seed: _, restarts: __, ...old } = gamePrimitives();
 
@@ -170,13 +179,15 @@ describe('SolitaireKlondike', () => {
         'unknown draw count': { drawCount: 2 as DrawCount },
         'malformed id': { id: 'nope' },
         'malformed player id': { playerId: 'nope' },
-        'negative score': { score: -1 },
+        'fractional score': { score: 1.5 },
         'malformed start': { startedAt: 'nope' },
         'malformed end': { finishedAt: 'nope' },
         'ended before starting': { finishedAt: '2025-12-31T10:00:00.000Z' },
         'fractional seed': { seed: 1.5 },
         'seed too big': { seed: 2 ** 32 },
         'negative restarts': { restarts: -1 },
+        'negative undos': { undos: -1 },
+        'fractional moves': { moves: 0.5 },
         'complete but not ended': gamePrimitives({
           foundations: { spades: 13, hearts: 13, diamonds: 13, clubs: 13 },
         }),
@@ -613,6 +624,14 @@ describe('SolitaireKlondike', () => {
       assert.equal(game.score, 5);
     });
 
+    test('may drop below zero', () => {
+      const game = createGame({ foundations: { hearts: 2 }, columns: { 0: { faceUp: '3S' } } });
+
+      game.moveFoundationToColumn(Suit.Hearts, 0);
+
+      assert.equal(game.score, -15);
+    });
+
     test('drops when taking a card back from a foundation', () => {
       const game = createGame({
         score: 100,
@@ -694,6 +713,126 @@ describe('SolitaireKlondike', () => {
 
       assert.equal(game.canRestart(), false);
       assertRejected(game, () => game.restart(NOW));
+    });
+  });
+
+  describe('undo', () => {
+    /** Plays the move on a game, returning how it was before. */
+    const playOn = (game: SolitaireKlondike, move: (game: SolitaireKlondike) => void) => {
+      const before = game.toPrimitives();
+      move(game);
+      return before;
+    };
+
+    test('is not possible before any move', () => {
+      const game = startGame();
+
+      assert.equal(game.canUndo(), false);
+      assertRejected(game, () => game.undo(game.toPrimitives(), NOW));
+    });
+
+    test('puts the cards back as they were before the last move', () => {
+      const game = createGame({
+        moves: 0,
+        columns: { 0: { faceDown: '5C', faceUp: 'AH' }, 1: { faceUp: '9S' } },
+        waste: '2H 8D',
+      });
+      const looks = [look(game)];
+      const saved = [playOn(game, it => it.moveWasteToColumn(1))];
+      looks.push(look(game));
+      saved.push(playOn(game, it => it.moveColumnToFoundation(0, NOW)));
+
+      assert.equal(game.canUndo(), true);
+      game.undo(saved[1], NOW);
+      assert.deepEqual(look(game), looks[1]);
+
+      game.undo(saved[0], NOW);
+      assert.deepEqual(look(game), looks[0]);
+      assert.equal(game.canUndo(), false);
+    });
+
+    test('takes back drawing and recycling too', () => {
+      const game = createGame({ moves: 0, drawCount: 3 });
+      const initial = look(game);
+      const beforeDrawing = playOn(game, it => it.drawFromStock());
+
+      game.undo(beforeDrawing, NOW);
+
+      assert.deepEqual(look(game), initial);
+
+      const recycling = createGame({ moves: 0, restTo: 'waste' });
+      const full = look(recycling);
+      const beforeRecycling = playOn(recycling, it => it.recycleWaste());
+
+      recycling.undo(beforeRecycling, NOW);
+
+      assert.deepEqual(look(recycling), full);
+    });
+
+    test('loses the points of the move, and 15 more each time, which add up', () => {
+      const game = createGame({
+        moves: 0,
+        columns: { 0: { faceDown: '5C', faceUp: 'AH' }, 1: { faceUp: '9S' } },
+        waste: '2H 8D',
+      });
+      const first = playOn(game, it => it.moveWasteToColumn(1));
+      const second = playOn(game, it => it.moveColumnToFoundation(0, NOW));
+      assert.equal(game.score, 20);
+
+      game.undo(second, NOW);
+      assert.equal(game.score, 5 - 15);
+
+      game.undo(first, NOW);
+      assert.equal(game.score, -30);
+
+      // Played again and taken back again, the earlier undos are not forgiven.
+      const again = playOn(game, it => it.moveWasteToColumn(1));
+      assert.equal(game.score, -25);
+      game.undo(again, NOW);
+      assert.equal(game.score, -45);
+      assert.equal(game.undos, 3);
+    });
+
+    test('keeps the clock, the restarts and the undos', () => {
+      const game = createGame({ moves: 0, seed: 7, restarts: 2, undos: 4 });
+      const before = playOn(game, it => it.drawFromStock());
+
+      game.undo(before, NOW);
+
+      const primitives = game.toPrimitives();
+      assert.equal(primitives.startedAt, STARTED_AT.toISOString());
+      assert.equal(primitives.seed, 7);
+      assert.equal(game.restarts, 2);
+      assert.equal(game.undos, 5);
+      assert.equal(SolitaireKlondike.fromPrimitives(primitives).undos, 5);
+    });
+
+    test('cannot go back past a restart', () => {
+      const game = createGame({ ...DEAD_END, seed: 7, moves: 3 });
+
+      game.restart(NOW);
+
+      assert.equal(game.canUndo(), false);
+    });
+
+    test('is rejected with a state that is not the one before the last move', () => {
+      const game = createGame({ moves: 0, drawCount: 3 });
+      const beforeFirst = playOn(game, it => it.drawFromStock());
+      const beforeSecond = playOn(game, it => it.drawFromStock());
+
+      assertRejected(game, () => game.undo(beforeFirst, NOW));
+      assertRejected(game, () => game.undo({ ...beforeSecond, id: gamePrimitives().id }, NOW));
+      assertRejected(game, () => game.undo({ ...beforeSecond, restarts: 1 }, NOW));
+      assert.doesNotThrow(() => game.undo(beforeSecond, NOW));
+    });
+
+    test('is not possible once the game is over', () => {
+      const game = createGame({ moves: 0, waste: 'KS', score: 10 });
+      const before = playOn(game, it => it.moveWasteToColumn(0));
+      game.abandon(NOW);
+
+      assert.equal(game.canUndo(), false);
+      assertRejected(game, () => game.undo(before, NOW));
     });
   });
 

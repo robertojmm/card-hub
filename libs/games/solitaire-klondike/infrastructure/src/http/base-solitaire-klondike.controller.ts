@@ -18,6 +18,7 @@ import {
   RecycleWasteUseCase,
   RestartGameUseCase,
   StartGameUseCase,
+  UndoMoveUseCase,
 } from '@card-hub/solitaire-klondike-application';
 
 import {
@@ -58,6 +59,8 @@ export abstract class BaseSolitaireKlondikeController {
     private readonly restartGame: RestartGameUseCase,
     @Inject(FinishGameUseCase)
     private readonly finishGame: FinishGameUseCase,
+    @Inject(UndoMoveUseCase)
+    private readonly undoMove: UndoMoveUseCase,
   ) {}
 
   @Get()
@@ -112,6 +115,18 @@ export abstract class BaseSolitaireKlondikeController {
   @ApiOkResponse(GAME_RESPONSE)
   finish(@CurrentUser() player: Player): Promise<GameResponse> {
     return this.finishGame.execute({ playerId: player.id });
+  }
+
+  @Post('undo')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Takes back the last move',
+    description:
+      'Moves made since the game was dealt, or dealt again, can be undone one by one. Each costs the points the move gave, and 15 more',
+  })
+  @ApiOkResponse(GAME_RESPONSE)
+  undo(@CurrentUser() player: Player): Promise<GameResponse> {
+    return this.undoMove.execute({ playerId: player.id });
   }
 
   @Post('draw')

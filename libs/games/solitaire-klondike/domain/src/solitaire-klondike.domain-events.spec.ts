@@ -44,6 +44,20 @@ describe('SolitaireKlondike events', () => {
     assert.equal(game.getEvents()[0].occurredOn, NOW);
   });
 
+  test('undoing a move', () => {
+    const game = createGame({ moves: 0, undos: 2 });
+    const before = game.toPrimitives();
+    game.drawFromStock();
+    game.pullEvents();
+
+    game.undo(before, NOW);
+
+    assert.deepEqual(eventsOf(game), [
+      ['move-undone', { playerId: game.playerId.toPrimitives(), undos: 3 }],
+    ]);
+    assert.equal(game.getEvents()[0].occurredOn, NOW);
+  });
+
   test('drawing from the stock', () => {
     const game = createGame({ drawCount: 3 });
 

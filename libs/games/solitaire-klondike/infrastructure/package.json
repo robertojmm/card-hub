@@ -14,6 +14,7 @@
     "@card-hub/database": "workspace:*",
     "@card-hub/demo-mode": "workspace:*",
     "@card-hub/domain-driven-design-application": "workspace:*",
+    "@card-hub/game-action-history": "workspace:*",
     "@card-hub/in-process-domain-event-publisher": "workspace:*",
     "@card-hub/kysely-unit-of-work": "workspace:*",
     "@card-hub/playing-cards": "workspace:*",

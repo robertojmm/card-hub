@@ -35,13 +35,18 @@ describe('StartGame', () => {
 
   test('abandons the game the player had in progress', async () => {
     const previous = createGame();
-    const { dependencies, eventPublisher, games } = createContext(previous);
+    const { dependencies, eventPublisher, games, repository } = createContext(previous);
 
     const view = await new StartGameUseCase(...dependencies).execute({ playerId: PLAYER_ID });
 
     assert.notEqual(view.id, previous.id);
     assert.equal(games.get(previous.id)?.finishedAt, NOW.toISOString());
     assert.deepEqual(eventPublisher.types, ['game-abandoned', 'game-started']);
+    // Each game is saved before its events are pulled, for the repository to read them.
+    assert.deepEqual(repository.eventsOnSave, [
+      ['games.solitaire-klondike.game-abandoned'],
+      ['games.solitaire-klondike.game-started'],
+    ]);
   });
 
   test('leaves alone finished games and those of other players', async () => {

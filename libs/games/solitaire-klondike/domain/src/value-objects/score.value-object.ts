@@ -1,18 +1,15 @@
 import { invariant, ValueObject } from '@card-hub/domain-driven-design-domain';
 
+/** May go below zero: undoing moves costs points, as does taking cards back from a foundation. */
 export class Score extends ValueObject<{ points: number }> {
   constructor(points: number) {
     super({ points });
 
-    invariant(
-      `Score must be a non negative integer: '${points}'`,
-      Number.isSafeInteger(points) && points >= 0,
-    );
+    invariant(`Score must be an integer: '${points}'`, Number.isSafeInteger(points));
   }
 
-  /** Points may be negative, but the score never drops below zero. */
   add(points: number): Score {
-    return new Score(Math.max(0, this.props.points + points));
+    return new Score(this.props.points + points);
   }
 
   toPrimitives(): number {

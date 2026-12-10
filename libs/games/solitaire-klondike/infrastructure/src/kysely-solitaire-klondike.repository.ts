@@ -1,6 +1,7 @@
 import type { Nullish } from '@card-hub/custom-types';
 import type { Database } from '@card-hub/database';
 import { ConflictException } from '@card-hub/domain-driven-design-application';
+import type { GameActionHistory } from '@card-hub/game-action-history';
 import type { KyselyUnitOfWork } from '@card-hub/kysely-unit-of-work';
 import type { PlayerId } from '@card-hub/shared-kernel';
 import { SolitaireKlondikeRepository } from '@card-hub/solitaire-klondike-application';
@@ -10,13 +11,18 @@ import {
   type SolitaireKlondikePrimitives,
 } from '@card-hub/solitaire-klondike-domain';
 
+import { recordActionHistory } from './solitaire-klondike-action-history';
+
 const GAME_ID = 'solitaire-klondike';
 const IN_PROGRESS: GameStatus = 'in-progress';
 const UNIQUE_VIOLATION = '23505';
 const IN_PROGRESS_INDEX = 'game_session_in_progress_idx';
 
 export class KyselySolitaireKlondikeRepository extends SolitaireKlondikeRepository {
-  constructor(private readonly uow: KyselyUnitOfWork<Database>) {
+  constructor(
+    private readonly uow: KyselyUnitOfWork<Database>,
+    private readonly history: GameActionHistory,
+  ) {
     super();
   }
 
@@ -41,6 +47,7 @@ export class KyselySolitaireKlondikeRepository extends SolitaireKlondikeReposito
       status: game.status,
       score: primitives.score,
       restarts: game.restarts,
+      undos: game.undos,
       finishedAt: primitives.finishedAt ? new Date(primitives.finishedAt) : null,
       state: JSON.stringify(primitives),
     };
@@ -65,6 +72,8 @@ export class KyselySolitaireKlondikeRepository extends SolitaireKlondikeReposito
 
       throw error;
     }
+
+    await recordActionHistory(game, this.history);
   }
 }
 

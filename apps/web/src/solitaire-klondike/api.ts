@@ -21,6 +21,7 @@ export const startGame = (mode: Mode, drawCount: DrawCount) => post(mode, '/star
 export const abandonGame = (mode: Mode) => post(mode, '/abandon');
 export const restartGame = (mode: Mode) => post(mode, '/restart');
 export const finishGame = (mode: Mode) => post(mode, '/finish');
+export const undoMove = (mode: Mode) => post(mode, '/undo');
 export const drawFromStock = (mode: Mode) => post(mode, '/draw');
 export const recycleWaste = (mode: Mode) => post(mode, '/recycle');
 export const moveCards = (mode: Mode, move: Move) => post(mode, '/move', move);

@@ -12,8 +12,12 @@ export interface Game {
   canRestart: boolean;
   /** Whether the cards left can be sent up at once: none face down, nor left to draw. */
   canFinish: boolean;
+  /** Whether the last move can be taken back: any made since the deal. */
+  canUndo: boolean;
   /** How many times the game has been started over. */
   restarts: number;
+  /** How many moves have been taken back. */
+  undos: number;
   score: number;
   drawCount: DrawCount;
   startedAt: string;

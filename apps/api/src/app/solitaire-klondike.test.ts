@@ -113,6 +113,16 @@ describe('Solitaire Klondike API', () => {
     assert.equal(drawn.body.stockCount, 23);
 
     assert.deepEqual((await admin('GET')).body, drawn.body);
+    assert.equal(drawn.body.canUndo, true);
+
+    const undone = await admin('POST', '/undo');
+    assert.equal(undone.status, 200);
+    assert.equal(undone.body.stockCount, 24);
+    assert.equal(undone.body.score, -15);
+    assert.equal(undone.body.undos, 1);
+    assert.equal(undone.body.canUndo, false);
+    assert.equal((await admin('POST', '/undo')).status, 422);
+    assert.deepEqual((await admin('GET')).body, undone.body);
 
     const abandoned = await admin('POST', '/abandon');
     assert.equal(abandoned.status, 200);
@@ -172,7 +182,8 @@ describe('Solitaire Klondike API', () => {
         select
           (select count(*) from "user") as users,
           (select count(*) from "session") as sessions,
-          (select count(*) from "game_session") as games
+          (select count(*) from "game_session") as games,
+          (select count(*) from "game_action_history") as actions
       `.execute(db);
 
       return rows;
@@ -216,6 +227,11 @@ describe('Solitaire Klondike API', () => {
       assert.equal((await guest('POST', '/finish')).status, 422);
       assert.equal((await guest('POST', '/move')).status, 400);
       assert.deepEqual((await guest('GET')).body, drawn.body);
+
+      const undone = await guest('POST', '/undo');
+      assert.equal(undone.body.stockCount, 24);
+      assert.equal(undone.body.undos, 1);
+      assert.deepEqual((await guest('GET')).body, undone.body);
 
       assert.equal((await guest('POST', '/abandon')).body.status, 'abandoned');
       assert.equal((await guest('GET')).status, 404);

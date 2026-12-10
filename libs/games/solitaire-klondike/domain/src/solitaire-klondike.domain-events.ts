@@ -46,9 +46,12 @@ export class GameAbandonedDomainEvent extends DomainEvent<{ playerId: string; sc
   readonly type = 'games.solitaire-klondike.game-abandoned';
 }
 
-/** The same cards were dealt again, with no points: `restarts` counts this time too. */
 export class GameRestartedDomainEvent extends DomainEvent<{ playerId: string; restarts: number }> {
   readonly type = 'games.solitaire-klondike.game-restarted';
+}
+
+export class MoveUndoneDomainEvent extends DomainEvent<{ playerId: string; undos: number }> {
+  readonly type = 'games.solitaire-klondike.move-undone';
 }
 
 export type SolitaireKlondikeDomainEvent =
@@ -59,4 +62,5 @@ export type SolitaireKlondikeDomainEvent =
   | CardTurnedOverDomainEvent
   | GameWonDomainEvent
   | GameAbandonedDomainEvent
-  | GameRestartedDomainEvent;
+  | GameRestartedDomainEvent
+  | MoveUndoneDomainEvent;

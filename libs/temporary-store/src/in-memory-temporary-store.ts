@@ -32,6 +32,27 @@ export class InMemoryTemporaryStore extends TemporaryStore {
     return count;
   }
 
+  async pushToList(key: string, value: unknown, ttlInSeconds: number): Promise<void> {
+    const list = (await this.get<unknown[]>(key)) ?? [];
+
+    await this.set(key, [...list, value], ttlInSeconds);
+  }
+
+  async lastOfList<Value>(key: string, count: number): Promise<Value[]> {
+    const list = (await this.get<Value[]>(key)) ?? [];
+
+    return count > 0 ? list.slice(-count) : [];
+  }
+
+  async popFromList(key: string): Promise<void> {
+    const list = await this.get<unknown[]>(key);
+
+    if (list?.length) {
+      // Keeping what is left of its time.
+      this.values.set(key, JSON.stringify(list.slice(0, -1)), { noUpdateTTL: true });
+    }
+  }
+
   async delete(key: string): Promise<void> {
     this.values.delete(key);
   }

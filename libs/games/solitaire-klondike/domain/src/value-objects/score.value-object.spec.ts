@@ -11,12 +11,13 @@ describe('Score', () => {
     assert.equal(new Score(10).add(-5).toPrimitives(), 5);
   });
 
-  test('never drops below zero', () => {
-    assert.equal(new Score(10).add(-15).toPrimitives(), 0);
+  test('may drop below zero', () => {
+    assert.equal(new Score(10).add(-15).toPrimitives(), -5);
+    assert.equal(new Score(-5).toPrimitives(), -5);
   });
 
   test('rejects invalid points', () => {
-    for (const points of [-1, 1.5, Number.NaN]) {
+    for (const points of [1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
       assert.throws(() => new Score(points), InvariantViolationException);
     }
   });

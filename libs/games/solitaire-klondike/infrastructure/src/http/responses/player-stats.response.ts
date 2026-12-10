@@ -32,6 +32,7 @@ export const PlayerStatsResponseSchema = Schema.create(Type => {
               minimum: 0,
               description: 'How many times the game was started over',
             }),
+            undos: Type.Integer({ minimum: 0, description: 'How many moves were taken back' }),
             startedAt: Type.String(),
             finishedAt: Type.String(),
           },

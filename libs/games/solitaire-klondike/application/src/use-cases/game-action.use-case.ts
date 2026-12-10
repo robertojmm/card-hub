@@ -36,7 +36,7 @@ export abstract class GameActionUseCase<
         throw new NotFoundException('Game in progress of player', input.playerId);
       }
 
-      this.performAction(game, input, this.clock.now());
+      await this.performAction(game, input, this.clock.now());
 
       await this.repository.save(game);
       await this.eventPublisher.publish(game.pullEvents());
@@ -45,5 +45,9 @@ export abstract class GameActionUseCase<
     });
   }
 
-  protected abstract performAction(game: SolitaireKlondike, input: Input, now: Date): void;
+  protected abstract performAction(
+    game: SolitaireKlondike,
+    input: Input,
+    now: Date,
+  ): void | Promise<void>;
 }

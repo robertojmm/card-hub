@@ -45,6 +45,9 @@ export interface GameSetup {
   /** Left out by default, like in games saved before seeds existed. */
   seed?: number;
   restarts?: number;
+  undos?: number;
+  /** Left out by default, like in games saved before undoing existed. */
+  moves?: number;
 }
 
 export function gamePrimitives(setup: GameSetup = {}): SolitaireKlondikePrimitives {
@@ -89,6 +92,8 @@ export function gamePrimitives(setup: GameSetup = {}): SolitaireKlondikePrimitiv
     waste: restToWaste ? [...rest, ...waste] : waste,
     seed: setup.seed,
     restarts: setup.restarts,
+    undos: setup.undos,
+    moves: setup.moves,
   };
 }
 

@@ -10,7 +10,7 @@ export interface GetLeaderboardInput {
 }
 
 export interface LeaderboardEntry extends BestWin {
-  /** Players with the same score share it, unless one of them had to start the game over. */
+  /** Players with the same score share it, unless they started over or undid moves more or less. */
   position: number;
 }
 
@@ -24,7 +24,7 @@ export class GetLeaderboardQuery extends Query<GetLeaderboardInput, LeaderboardE
     const wins = await this.readModel.bestWins(drawCount, SIZE);
 
     const tied = (one: BestWin, other: BestWin) =>
-      one.score === other.score && one.restarts === other.restarts;
+      one.score === other.score && one.restarts === other.restarts && one.undos === other.undos;
 
     return wins.map((win, index) => ({
       ...win,

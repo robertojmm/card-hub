@@ -1,4 +1,5 @@
 import type { Nullish } from '@card-hub/custom-types';
+import type { GameActionHistory } from '@card-hub/game-action-history';
 import type { PlayerId } from '@card-hub/shared-kernel';
 import { SolitaireKlondikeRepository } from '@card-hub/solitaire-klondike-application';
 import {
@@ -7,10 +8,16 @@ import {
 } from '@card-hub/solitaire-klondike-domain';
 import type { TemporaryStore } from '@card-hub/temporary-store';
 
-const ONE_HOUR = 60 * 60;
+import { recordActionHistory } from './solitaire-klondike-action-history';
+
+/** How long a guest's game is kept since it was last played, and its history too. */
+export const DEMO_GAME_TTL = 60 * 60;
 
 export class DemoSolitaireKlondikeRepository extends SolitaireKlondikeRepository {
-  constructor(private readonly store: TemporaryStore) {
+  constructor(
+    private readonly store: TemporaryStore,
+    private readonly history: GameActionHistory,
+  ) {
     super();
   }
 
@@ -27,10 +34,12 @@ export class DemoSolitaireKlondikeRepository extends SolitaireKlondikeRepository
     const key = createKey(primitives.playerId);
 
     if (game.status === 'in-progress') {
-      await this.store.set(key, primitives, ONE_HOUR);
+      await this.store.set(key, primitives, DEMO_GAME_TTL);
     } else {
       await this.store.delete(key);
     }
+
+    await recordActionHistory(game, this.history);
   }
 }
 

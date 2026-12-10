@@ -18,6 +18,8 @@ export interface FinishedGameSummary {
   score: number;
   /** How many times it was started over. */
   restarts: number;
+  /** How many moves were taken back. */
+  undos: number;
   startedAt: string;
   finishedAt: string;
 }
@@ -27,6 +29,8 @@ export interface BestWin {
   score: number;
   /** How many times the game was started over before winning it. */
   restarts: number;
+  /** How many moves were taken back before winning it. */
+  undos: number;
   wonAt: string;
 }
 
@@ -40,7 +44,7 @@ export abstract class SolitaireKlondikeReadModel {
 
   /**
    * The best won game of each player, best first. Among ties, the one started over the fewest
-   * times comes first, and then the earliest.
+   * times comes first, then the one with the fewest moves undone, and then the earliest.
    */
   abstract bestWins(drawCount: DrawCount, limit: number): Promise<BestWin[]>;
 }

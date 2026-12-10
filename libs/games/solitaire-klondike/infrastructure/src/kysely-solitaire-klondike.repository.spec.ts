@@ -5,6 +5,7 @@ import type { Kysely } from 'kysely';
 import type { Database } from '@card-hub/database';
 import { ConflictException } from '@card-hub/domain-driven-design-application';
 import { Uuid } from '@card-hub/domain-driven-design-domain';
+import { KyselyGameActionHistory } from '@card-hub/game-action-history';
 import { KyselyUnitOfWork } from '@card-hub/kysely-unit-of-work';
 import { PlayerId } from '@card-hub/shared-kernel';
 import { SolitaireKlondike } from '@card-hub/solitaire-klondike-domain';
@@ -26,7 +27,7 @@ describe('KyselySolitaireKlondikeRepository', () => {
   before(async () => {
     db = await createDatabase();
     uow = new KyselyUnitOfWork(db);
-    repository = new KyselySolitaireKlondikeRepository(uow);
+    repository = new KyselySolitaireKlondikeRepository(uow, new KyselyGameActionHistory(uow));
   });
 
   after(() => db.destroy());
@@ -52,6 +53,39 @@ describe('KyselySolitaireKlondikeRepository', () => {
 
     const found = await repository.findInProgressByPlayerId(playerId);
     assert.deepEqual(found?.toPrimitives(), game.toPrimitives());
+  });
+
+  test('keeps the history of the game in progress, to undo its moves', async () => {
+    const playerId = await createPlayer(db);
+    const game = startGame(playerId);
+    await repository.save(game);
+    game.pullEvents();
+    game.drawFromStock();
+    await repository.save(game);
+    game.pullEvents();
+
+    const history = () =>
+      db
+        .selectFrom('gameActionHistory')
+        .select(['sequence', 'events', 'stateAfter'])
+        .where('gameSessionId', '=', game.id.toPrimitives())
+        .orderBy('sequence')
+        .execute();
+
+    const rows = await history();
+    assert.deepEqual(
+      rows.map(row => [row.sequence, (row.events as { type: string }[]).map(event => event.type)]),
+      [
+        [1, ['games.solitaire-klondike.game-started']],
+        [2, ['games.solitaire-klondike.cards-drawn']],
+      ],
+    );
+    assert.deepEqual(rows[1].stateAfter, JSON.parse(JSON.stringify(game.toPrimitives())));
+
+    game.abandon(new Date());
+    await repository.save(game);
+
+    assert.deepEqual(await history(), []);
   });
 
   test('does not find finished games', async () => {

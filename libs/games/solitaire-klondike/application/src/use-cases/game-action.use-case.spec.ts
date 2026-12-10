@@ -182,6 +182,14 @@ describe('Game actions', () => {
     assert.deepEqual(await new GetGameInProgressQuery(repository).execute(input), view);
   });
 
+  test('saves the game before pulling its events, for the repository to read them', async () => {
+    const { dependencies, repository, input } = setUp();
+
+    await new DrawFromStockUseCase(...dependencies).execute(input);
+
+    assert.deepEqual(repository.eventsOnSave, [['games.solitaire-klondike.cards-drawn']]);
+  });
+
   test('changes nothing when the move is illegal', async () => {
     const { dependencies, eventPublisher, games, game, input } = setUp();
 

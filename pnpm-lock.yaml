@@ -415,6 +415,34 @@ importers:
         specifier: 'catalog:'
         version: 5.9.3
 
+  libs/game-action-history:
+    dependencies:
+      '@card-hub/database':
+        specifier: workspace:*
+        version: link:../database
+      '@card-hub/kysely-unit-of-work':
+        specifier: workspace:*
+        version: link:../kysely-unit-of-work
+      '@card-hub/temporary-store':
+        specifier: workspace:*
+        version: link:../temporary-store
+      kysely:
+        specifier: 'catalog:'
+        version: 0.29.6
+    devDependencies:
+      '@electric-sql/pglite':
+        specifier: 'catalog:'
+        version: 0.6.2
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.0.0
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+
   libs/games/solitaire-klondike/application:
     dependencies:
       '@card-hub/domain-driven-design-application':
@@ -423,6 +451,9 @@ importers:
       '@card-hub/domain-driven-design-domain':
         specifier: workspace:*
         version: link:../../../domain-driven-design/domain
+      '@card-hub/game-action-history':
+        specifier: workspace:*
+        version: link:../../../game-action-history
       '@card-hub/playing-cards':
         specifier: workspace:*
         version: link:../../../playing-cards
@@ -485,6 +516,9 @@ importers:
       '@card-hub/domain-driven-design-application':
         specifier: workspace:*
         version: link:../../../domain-driven-design/application
+      '@card-hub/game-action-history':
+        specifier: workspace:*
+        version: link:../../../game-action-history
       '@card-hub/in-process-domain-event-publisher':
         specifier: workspace:*
         version: link:../../../in-process-domain-event-publisher

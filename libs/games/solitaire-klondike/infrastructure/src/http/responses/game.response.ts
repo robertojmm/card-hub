@@ -45,10 +45,14 @@ export const GameResponseSchema = Schema.create(Type => {
         description:
           'Whether the cards left can be sent up at once: none face down, nor left to draw',
       }),
+      canUndo: Type.Boolean({
+        description: 'Whether the last move can be taken back: any made since the deal',
+      }),
       restarts: Type.Integer({
         minimum: 0,
         description: 'How many times the game was started over',
       }),
+      undos: Type.Integer({ minimum: 0, description: 'How many moves were taken back' }),
       score: Type.Integer(),
       drawCount: Type.Union([Type.Literal(1), Type.Literal(3)]),
       startedAt: Type.String(),

@@ -16,6 +16,7 @@ import {
   recycleWaste,
   restartGame,
   startGame,
+  undoMove,
 } from './api';
 import { applyMove } from './apply-move';
 import { finishingMoves } from './finishing';
@@ -30,6 +31,7 @@ type Action =
   | { type: 'abandon' }
   | { type: 'restart' }
   | { type: 'finish' }
+  | { type: 'undo' }
   | { type: 'draw' }
   | { type: 'recycle' }
   | { type: 'move'; move: Move };
@@ -130,6 +132,7 @@ export function useGame() {
     abandon: () => act({ type: 'abandon' }),
     restart: () => act({ type: 'restart' }),
     finish: () => act({ type: 'finish' }),
+    undo: () => act({ type: 'undo' }),
     draw: () => act({ type: 'draw' }),
     recycle: () => act({ type: 'recycle' }),
     move: (move: Move) => act({ type: 'move', move }),
@@ -146,6 +149,9 @@ function perform(mode: Mode, action: Action): Promise<Game> {
       return restartGame(mode);
     case 'finish':
       return finishGame(mode);
+    case 'undo':
+      // Not guessed ahead: the cards go back once the API says where they were.
+      return undoMove(mode);
     case 'draw':
       return drawFromStock(mode);
     case 'recycle':
@@ -164,6 +170,8 @@ function soundOf(action: Action): SoundEffect | undefined {
       return 'shuffle';
     case 'draw':
       return 'flip';
+    case 'undo':
+      return 'place';
     case 'move':
       return action.move.to.type === 'foundation' ? 'foundation' : 'place';
     case 'abandon':

@@ -28,7 +28,7 @@ export function Score({ gameId, score }: { gameId: string; score: number }) {
     <span className="relative inline-block">
       <strong
         key={last?.id}
-        className={`inline-block text-gold tabular-nums ${last ? 'score-pop' : ''}`}
+        className={`inline-block tabular-nums ${score < 0 ? 'text-red-300' : 'text-gold'} ${last ? 'score-pop' : ''}`}
       >
         {score}
       </strong>

@@ -22,6 +22,7 @@ interface GameSetup {
   /** When it started, in minutes after START. */
   startsAfter?: number;
   restarts?: number;
+  undos?: number;
 }
 
 describe('KyselySolitaireKlondikeReadModel', () => {
@@ -41,6 +42,7 @@ describe('KyselySolitaireKlondikeReadModel', () => {
         status: setup.status,
         score: setup.score,
         restarts: setup.restarts,
+        undos: setup.undos,
         startedAt,
         finishedAt:
           setup.status === 'in-progress'
@@ -92,17 +94,18 @@ describe('KyselySolitaireKlondikeReadModel', () => {
     const player = await createPlayer(db);
     await addGame(player, { status: 'won', score: 600, startsAfter: 0 });
     await addGame(player, { status: 'abandoned', score: 100, startsAfter: 10, drawCount: 3 });
-    await addGame(player, { status: 'won', score: 700, startsAfter: 20, restarts: 2 });
+    await addGame(player, { status: 'won', score: 700, startsAfter: 20, restarts: 2, undos: 3 });
     await addGame(player, { status: 'in-progress', score: 0, startsAfter: 30 });
 
     const games = await readModel.finishedGamesOf(player.toPrimitives(), 2);
 
     assert.deepEqual(
-      games.map(({ drawCount, status, score, restarts, startedAt, finishedAt }) => ({
+      games.map(({ drawCount, status, score, restarts, undos, startedAt, finishedAt }) => ({
         drawCount,
         status,
         score,
         restarts,
+        undos,
         startedAt,
         finishedAt,
       })),
@@ -112,6 +115,7 @@ describe('KyselySolitaireKlondikeReadModel', () => {
           status: 'won',
           score: 700,
           restarts: 2,
+          undos: 3,
           startedAt: minutesAfterStart(20).toISOString(),
           finishedAt: minutesAfterStart(25).toISOString(),
         },
@@ -120,6 +124,7 @@ describe('KyselySolitaireKlondikeReadModel', () => {
           status: 'abandoned',
           score: 100,
           restarts: 0,
+          undos: 0,
           startedAt: minutesAfterStart(10).toISOString(),
           finishedAt: minutesAfterStart(15).toISOString(),
         },
@@ -145,8 +150,20 @@ describe('KyselySolitaireKlondikeReadModel', () => {
       .execute();
 
     assert.deepEqual(await readModel.bestWins(3, 10), [
-      { playerName: 'Bea', score: 950, restarts: 0, wonAt: minutesAfterStart(15).toISOString() },
-      { playerName: 'Ana', score: 950, restarts: 0, wonAt: minutesAfterStart(35).toISOString() },
+      {
+        playerName: 'Bea',
+        score: 950,
+        restarts: 0,
+        undos: 0,
+        wonAt: minutesAfterStart(15).toISOString(),
+      },
+      {
+        playerName: 'Ana',
+        score: 950,
+        restarts: 0,
+        undos: 0,
+        wonAt: minutesAfterStart(35).toISOString(),
+      },
     ]);
     assert.deepEqual(
       (await readModel.bestWins(3, 1)).map(win => win.playerName),
@@ -172,6 +189,25 @@ describe('KyselySolitaireKlondikeReadModel', () => {
       [
         ['Dani', 0],
         ['Eva', 2],
+      ],
+    );
+  });
+
+  test('ranks behind, among ties, the wins with moves undone', async () => {
+    const fede = await createPlayer(db, 'Fede');
+    const gala = await createPlayer(db, 'Gala');
+    await addGame(fede, { status: 'won', score: 650, drawCount: 1, undos: 4 });
+    await addGame(gala, { status: 'won', score: 650, drawCount: 1, startsAfter: 10, undos: 1 });
+
+    const wins = (await readModel.bestWins(1, 10)).filter(win =>
+      ['Fede', 'Gala'].includes(win.playerName),
+    );
+
+    assert.deepEqual(
+      wins.map(({ playerName, undos }) => [playerName, undos]),
+      [
+        ['Gala', 1],
+        ['Fede', 4],
       ],
     );
   });

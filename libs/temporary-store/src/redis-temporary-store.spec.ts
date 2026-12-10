@@ -51,6 +51,35 @@ describe('RedisTemporaryStore', { timeout: 10_000 }, () => {
     );
   });
 
+  test('keeps lists, giving back their last values in order', async () => {
+    assert.deepEqual(await store.lastOfList('a', 2), []);
+
+    for (const value of [{ value: 1 }, { value: 2 }, { value: 3 }]) {
+      await store.pushToList('a', value, 60);
+    }
+
+    assert.deepEqual(await store.lastOfList('a', 2), [{ value: 2 }, { value: 3 }]);
+    assert.deepEqual(await store.lastOfList('a', 5), [{ value: 1 }, { value: 2 }, { value: 3 }]);
+    assert.deepEqual(await store.lastOfList('a', 0), []);
+
+    await store.popFromList('a');
+    assert.deepEqual(await store.lastOfList('a', 5), [{ value: 1 }, { value: 2 }]);
+
+    await store.delete('a');
+    assert.deepEqual(await store.lastOfList('a', 5), []);
+    await store.popFromList('a');
+  });
+
+  test('makes lists expire afresh with each value added', async () => {
+    await store.pushToList('a', 1, 60);
+
+    assert.deepEqual(redis.commands.slice(-3), [
+      ['RPUSH', 'a', '1'],
+      ['EXPIRE', 'a', '60'],
+      ['EXEC'],
+    ]);
+  });
+
   test('connects once for simultaneous commands', async () => {
     await Promise.all([store.set('a', 1, 60), store.set('b', 2, 60)]);
 

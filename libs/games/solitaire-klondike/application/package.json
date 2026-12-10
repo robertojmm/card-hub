@@ -12,6 +12,7 @@
   "dependencies": {
     "@card-hub/domain-driven-design-application": "workspace:*",
     "@card-hub/domain-driven-design-domain": "workspace:*",
+    "@card-hub/game-action-history": "workspace:*",
     "@card-hub/playing-cards": "workspace:*",
     "@card-hub/shared-kernel": "workspace:*",
     "@card-hub/solitaire-klondike-domain": "workspace:*"

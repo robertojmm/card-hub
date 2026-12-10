@@ -5,6 +5,8 @@ const MAX_TIME_BONUS = 1_000;
 
 export const CARD_TURNED_OVER_POINTS = 5;
 
+export const UNDO_PENALTY = 15;
+
 export function movePoints(from: Place, to: Place): number {
   if (to.type === 'foundation') {
     return 10;

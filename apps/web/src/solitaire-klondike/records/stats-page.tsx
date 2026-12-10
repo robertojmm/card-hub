@@ -6,7 +6,7 @@ import { withNextPath } from '../../auth/next-path';
 import { type DrawCountStats, useStats } from './api';
 import { formatDate, formatDuration, formatPercentage } from './format';
 import { Panel, RecordsLayout } from './records-layout';
-import { RestartsMark } from './restarts-mark';
+import { RestartsMark, UndosMark } from './restarts-mark';
 
 const PATH = '/solitaire-klondike/stats';
 
@@ -79,6 +79,7 @@ export default function StatsPage() {
                         </td>
                         <td className="py-2 pr-4 text-right tabular-nums">
                           <RestartsMark restarts={game.restarts} />
+                          <UndosMark undos={game.undos} />
                           {game.score}
                         </td>
                         <td className="py-2 text-right tabular-nums">

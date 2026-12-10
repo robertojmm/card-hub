@@ -29,6 +29,7 @@ function setUp() {
     'moveFoundationToColumn',
     'restartGame',
     'finishGame',
+    'undoMove',
   ].map(name => ({
     execute: async (input: unknown) => {
       calls.push([name, input]);
@@ -57,6 +58,7 @@ describe('SolitaireKlondikeController', () => {
     await controller.recycle(player);
     await controller.restart(player);
     await controller.finish(player);
+    await controller.undo(player);
     await controller.abandon(player);
 
     assert.deepEqual(calls, [
@@ -65,6 +67,7 @@ describe('SolitaireKlondikeController', () => {
       ['recycleWaste', { playerId }],
       ['restartGame', { playerId }],
       ['finishGame', { playerId }],
+      ['undoMove', { playerId }],
       ['abandonGame', { playerId }],
     ]);
   });

@@ -19,6 +19,7 @@ import { GameClock } from './components/game-clock';
 import { HintButton } from './components/hint-button';
 import { Score } from './components/score';
 import { Toast } from './components/toast';
+import { UndoButton } from './components/undo-button';
 import type { DrawCount } from './types';
 import { dealKeyOf, useGame } from './use-game';
 
@@ -38,6 +39,7 @@ export default function SolitaireKlondike() {
     abandon,
     restart,
     finish,
+    undo,
     draw,
     recycle,
     move,
@@ -127,6 +129,17 @@ export default function SolitaireKlondike() {
               <span>
                 <span className="text-cream/70">{t('solitaireKlondike.score')}</span>{' '}
                 <Score gameId={dealKey} score={game.score} />
+                {game.undos > 0 && (
+                  <span
+                    title={t('solitaireKlondike.undos', { count: game.undos })}
+                    className="ml-2 text-cream/70 text-sm tabular-nums"
+                  >
+                    <span aria-hidden="true">↶ {game.undos}</span>
+                    <span className="sr-only">
+                      {t('solitaireKlondike.undos', { count: game.undos })}
+                    </span>
+                  </span>
+                )}
               </span>
               <span>
                 <span className="text-cream/70 max-sm:sr-only">{t('solitaireKlondike.time')}</span>{' '}
@@ -181,12 +194,17 @@ export default function SolitaireKlondike() {
             />
           </PerformanceOverlay>
 
-          {game.status === 'in-progress' &&
-            (game.canFinish ? (
-              <FinishButton isBusy={isBusy} onFinish={finish} />
-            ) : (
-              <HintButton game={game} isBusy={isBusy} />
-            ))}
+          {/* In a corner, out of the crowded header. */}
+          {game.status === 'in-progress' && (
+            <div className="fixed right-4 bottom-4 z-40 flex items-center gap-2">
+              <UndoButton canUndo={game.canUndo} isBusy={isBusy} onUndo={undo} />
+              {game.canFinish ? (
+                <FinishButton isBusy={isBusy} onFinish={finish} />
+              ) : (
+                <HintButton game={game} isBusy={isBusy} />
+              )}
+            </div>
+          )}
 
           <Dialog isOpen={isChoosingNewGame} onClose={() => setIsChoosingNewGame(false)}>
             <h2 className="font-display text-3xl">{t('solitaireKlondike.newGame')}</h2>
