@@ -15,7 +15,6 @@ import { APP_CONFIG, AppConfig } from '../app.config.js';
 import { ExceptionFilter } from '../exception.filter.js';
 import { HealthCheckController } from '../health-check.controller.js';
 import { GamesModule } from './games/index.js';
-import { HelloModule } from './hello/index.js';
 import { REDACTED, redactHeaders } from './log-redaction.js';
 
 export class AppModule {
@@ -23,8 +22,6 @@ export class AppModule {
     return {
       module: AppModule,
       imports: [
-        HelloModule.forRoot(config),
-
         LoggerModule.forRoot({
           pinoHttp: {
             level: config.environment === 'prod' ? 'info' : 'debug',
