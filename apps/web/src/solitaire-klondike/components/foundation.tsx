@@ -39,7 +39,7 @@ export function Foundation({ foundation: { suit, cards }, isBusy }: FoundationPr
         />
       )}
       {next && (
-        <div className="absolute top-0 left-0">
+        <div data-card-id={next.id} className="absolute top-0 left-0">
           <CardImage card={next} />
         </div>
       )}

@@ -26,7 +26,7 @@ export function Waste({ game, isBusy, turnedOver, play }: WasteProps) {
     ) * TURNING_STAGGER;
 
   return (
-    <div className="relative">
+    <div data-waste className="relative">
       <Slot />
       {visible.map((card, index) => {
         const style = { left: `calc(var(--card-width) * ${isFanned ? index * 0.28 : 0})` };
@@ -45,7 +45,7 @@ export function Waste({ game, isBusy, turnedOver, play }: WasteProps) {
             style={style}
           />
         ) : (
-          <div key={card.id} className="absolute top-0" style={style}>
+          <div key={card.id} data-card-id={card.id} className="absolute top-0" style={style}>
             <TurningCard
               card={card}
               isTurning={turnedOver.has(card.id)}

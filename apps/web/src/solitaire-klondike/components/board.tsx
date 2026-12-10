@@ -10,7 +10,15 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
-import { type SyntheticEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  type RefObject,
+  type SyntheticEvent,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { performanceRecorder } from '../../debug/performance-recorder';
 import type { CardDeck } from '../../playing-cards/card-decks';
@@ -25,9 +33,11 @@ import { prefersReducedMotion, returnToPlace, shake } from './card-animations';
 import { Column } from './column';
 import { type Deal, dealCards } from './deal';
 import type { DragData } from './draggable-card';
+import { offsetFromStock } from './flight';
 import { Foundation } from './foundation';
 import { FACE_UP_GAP, overlap } from './overlap';
 import { Stock } from './stock';
+import { useGlide } from './use-glide';
 import { Waste } from './waste';
 
 interface BoardProps {
@@ -45,6 +55,8 @@ export function Board({ game, isBusy, justDealt, deck, draw, recycle, move }: Bo
   const [draggedCards, setDraggedCards] = useState<Card[]>([]);
   const turned = useTurnedOver(game);
   const { boardRef, isDealing, skipDeal } = useDeal(game, justDealt, deck);
+  const { dropAt } = useGlide(game, isDealing, boardRef);
+  const recycleWaste = useRecycle(boardRef, isBusy, recycle);
   const dealt = useMemo(
     () => new Set(game.columns.flatMap(column => column.faceUp.map(card => card.id))),
     [game],
@@ -66,6 +78,7 @@ export function Board({ game, isBusy, justDealt, deck, draw, recycle, move }: Bo
     const attempt = to && { from, to, amount: cards.length };
 
     if (attempt && isLegal(game, attempt)) {
+      dropAt(ids(cards), delta);
       move(attempt);
     } else {
       const isRefused = to !== undefined && !isWhereItWas(from, to);
@@ -104,7 +117,7 @@ export function Board({ game, isBusy, justDealt, deck, draw, recycle, move }: Bo
         onKeyDownCapture={skipDeal}
         className="mx-auto grid grow grid-cols-[repeat(7,var(--card-width))] grid-rows-[auto_1fr] gap-x-(--gap) gap-y-6 pb-6"
       >
-        <Stock game={game} draw={draw} recycle={recycle} />
+        <Stock game={game} draw={draw} recycle={recycleWaste} />
         <div className="col-span-2">
           <Waste game={game} isBusy={isBusy} turnedOver={turned} play={play} />
         </div>
@@ -213,4 +226,52 @@ function useDeal(game: Game, justDealt: string | undefined, deck: CardDeck) {
   };
 
   return { boardRef, isDealing, skipDeal };
+}
+
+/**
+ * Turning the waste over: its cards fly to the stock and fade there, and then it is recycled.
+ * They stay hidden there until the API answers; if it refuses, they come back.
+ */
+function useRecycle(
+  boardRef: RefObject<HTMLElement | null>,
+  isBusy: boolean,
+  recycle: () => void,
+): () => void {
+  const flying = useRef<Animation[]>([]);
+
+  useEffect(() => {
+    if (!isBusy) {
+      for (const animation of flying.current) {
+        animation.cancel();
+      }
+      flying.current = [];
+    }
+  }, [isBusy]);
+
+  return () => {
+    const cards = [
+      ...(boardRef.current?.querySelectorAll<HTMLElement>('[data-waste] [data-card-id]') ?? []),
+    ];
+
+    if (isBusy || flying.current.length > 0) {
+      return;
+    }
+    if (cards.length === 0 || prefersReducedMotion()) {
+      recycle();
+      return;
+    }
+
+    flying.current = cards.map(card => {
+      const { x, y } = offsetFromStock(card);
+
+      return card.animate(
+        [
+          { transform: 'translate(0, 0)', opacity: 1, zIndex: 50 },
+          { transform: `translate(${x}px, ${y}px)`, opacity: 0, zIndex: 50 },
+        ],
+        { duration: 220, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' },
+      );
+    });
+    Promise.all(flying.current.map(animation => animation.finished)).then(recycle, () => {});
+  };
 }
