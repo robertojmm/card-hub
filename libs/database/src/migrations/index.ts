@@ -9,6 +9,7 @@ import * as gameSession from './006_game_session';
 import * as usernames from './007_usernames';
 import * as gameSessionRestarts from './008_game_session_restarts';
 import * as gameActionHistory from './009_game_action_history';
+import * as dropTemplateTables from './010_drop_template_tables';
 
 /** Listed here, rather than read from the disk, because Vercel only deploys the files we import. */
 export const MIGRATIONS: Record<string, Migration> = {
@@ -21,4 +22,5 @@ export const MIGRATIONS: Record<string, Migration> = {
   '007_usernames': usernames,
   '008_game_session_restarts': gameSessionRestarts,
   '009_game_action_history': gameActionHistory,
+  '010_drop_template_tables': dropTemplateTables,
 };

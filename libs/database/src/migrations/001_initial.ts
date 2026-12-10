@@ -24,6 +24,6 @@ export async function up(db: Kysely<unknown>): Promise<void> {
 }
 
 export async function down(db: Kysely<unknown>): Promise<void> {
-  await db.schema.dropTable('comics').execute();
   await db.schema.dropTable('book').execute();
+  await db.schema.dropTable('author').execute();
 }

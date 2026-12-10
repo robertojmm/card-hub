@@ -1,7 +1,5 @@
 import {
   AccountTable,
-  AuthorTable,
-  BookTable,
   GameActionHistoryTable,
   GameSessionTable,
   GameTable,
@@ -11,8 +9,6 @@ import {
 
 export interface Database
   extends AccountTable,
-    AuthorTable,
-    BookTable,
     GameTable,
     GameActionHistoryTable,
     InviteTable,

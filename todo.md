@@ -21,9 +21,9 @@ Done: finishing at once, picking up and dropping, the victory celebration, cards
 ## Other
 
 - Difficulty levels.
-- Undo: being designed.
-- Template leftovers: the `book` and `author` tables, in the database library and its first migration.
 - "No exports found" on a Vercel cold start.
 - White cards on some phones: needs the device, browser and deck to reproduce.
 - Drag announcements of dnd-kit in the player's language.
 - To decide: shuffling the waste when recycling it (recommended: no), a looser dead end warning, a solver.
+
+Done: undoing moves, at 15 points each; and the template's `book` and `author` tables, dropped.
