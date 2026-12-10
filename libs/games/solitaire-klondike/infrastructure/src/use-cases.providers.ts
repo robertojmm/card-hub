@@ -8,6 +8,7 @@ import {
 import {
   AbandonGameUseCase,
   DrawFromStockUseCase,
+  FinishGameUseCase,
   GetGameInProgressQuery,
   MoveColumnToColumnUseCase,
   MoveColumnToFoundationUseCase,
@@ -31,6 +32,7 @@ const WRITE_USE_CASES = [
   MoveColumnToFoundationUseCase,
   MoveFoundationToColumnUseCase,
   RestartGameUseCase,
+  FinishGameUseCase,
 ];
 
 export const USE_CASES: Provider[] = [

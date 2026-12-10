@@ -446,6 +446,59 @@ describe('SolitaireKlondike', () => {
     });
   });
 
+  describe('finishing', () => {
+    // Every card face up, in the columns or the foundations.
+    const finishable = () =>
+      createGame({
+        score: 200,
+        foundations: { spades: 10, hearts: 10, diamonds: 10, clubs: 10 },
+        columns: {
+          0: { faceUp: 'KS QH JC' },
+          1: { faceUp: 'KH QC JD' },
+          2: { faceUp: 'KC QD JS' },
+          4: { faceUp: 'KD QS JH' },
+        },
+      });
+
+    test('is allowed with no card left face down, in the stock nor in the waste', () => {
+      assert.equal(finishable().canFinish(), true);
+      assert.equal(createGame({ columns: { 0: { faceUp: 'KS' } } }).canFinish(), false);
+      assert.equal(createGame({ restTo: 'waste' }).canFinish(), false);
+    });
+
+    test('sends every card to its foundation, lowest first, and wins', () => {
+      const game = finishable();
+
+      game.finish(NOW);
+
+      assert.equal(game.status, 'won');
+      assert.deepEqual(look(game).foundations, { spades: 13, hearts: 13, diamonds: 13, clubs: 13 });
+      assert.deepEqual(
+        game
+          .getEvents()
+          .filter(event => event.type === 'games.solitaire-klondike.cards-moved')
+          .map(event => (event.payload as { cards: { rank: string; suit: string }[] }).cards[0])
+          .map(({ rank, suit }) => `${rank}${suit[0]}`)
+          .slice(0, 4),
+        ['Jc', 'Jd', 'Js', 'Jh'],
+      );
+    });
+
+    test('scores each card as a move to its foundation', () => {
+      const game = finishable();
+
+      game.finish(NOW);
+
+      assert.ok(game.score >= 200 + 12 * 10);
+    });
+
+    test('is rejected while a card is still face down', () => {
+      const game = createGame({ columns: { 0: { faceDown: 'AS', faceUp: 'KH' } } });
+
+      assertRejected(game, () => game.finish(NOW));
+    });
+  });
+
   describe('legal moves', () => {
     test('come from the waste, the columns and the foundations', () => {
       const game = createGame({

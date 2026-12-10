@@ -41,6 +41,10 @@ export const GameResponseSchema = Schema.create(Type => {
       canRestart: Type.Boolean({
         description: 'Whether the same cards can be dealt again: only at a dead end',
       }),
+      canFinish: Type.Boolean({
+        description:
+          'Whether the cards left can be sent up at once: none face down, nor left to draw',
+      }),
       restarts: Type.Integer({
         minimum: 0,
         description: 'How many times the game was started over',

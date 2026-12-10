@@ -2,17 +2,9 @@
 
 ## Animations (Klondike)
 
-Estimates are working time, including tests and a check in the browser.
-
 Every animation must respect `prefers-reduced-motion`: without motion, the final state shows at once.
 
-| # | Animation | What it does | Estimate |
-|---|---|---|---|
-| 8 | Animated autocomplete | Once every card is face up and the stock is empty, a "Finish" button sends the cards to the foundations one by one. It is a feature too: the API has to chain the moves. | 1.5–2 h |
-
-Only 8 is left.
-
-Done: picking up and dropping, the victory celebration, cards gliding to where they go, dealing, turning over, dialogs fading and zooming in, foundations glowing as they take a card, and cards rising on hover.
+None left. Done: finishing at once, picking up and dropping, the victory celebration, cards gliding to where they go, dealing, turning over, dialogs fading and zooming in, foundations glowing as they take a card, and cards rising on hover.
 
 
 ## Other

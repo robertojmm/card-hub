@@ -10,6 +10,8 @@ export interface Game {
   isDeadEnd: boolean;
   /** Whether the same cards can be dealt again: only at a dead end. */
   canRestart: boolean;
+  /** Whether the cards left can be sent up at once: none face down, nor left to draw. */
+  canFinish: boolean;
   /** How many times the game has been started over. */
   restarts: number;
   score: number;

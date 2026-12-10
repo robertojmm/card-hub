@@ -4,7 +4,12 @@ import { describe, test } from 'node:test';
 import { SolitaireKlondike } from '@card-hub/solitaire-klondike-domain';
 
 import { toGameView } from './game-view';
-import { createDeadEndGame, createGame, STARTED_AT } from './test-support/games';
+import {
+  createDeadEndGame,
+  createFinishableGame,
+  createGame,
+  STARTED_AT,
+} from './test-support/games';
 
 describe('GameView', () => {
   const primitives = createGame();
@@ -56,6 +61,14 @@ describe('GameView', () => {
     assert.equal(viewOf(createGame({ seed: 7 })).canRestart, false);
     assert.equal(viewOf(createDeadEndGame()).canRestart, true);
     assert.equal(viewOf(createDeadEndGame({ seed: undefined })).canRestart, false);
+  });
+
+  test('offers to finish only with every card face up, and none left to draw', () => {
+    assert.equal(view.canFinish, false);
+    assert.equal(
+      toGameView(SolitaireKlondike.fromPrimitives(createFinishableGame())).canFinish,
+      true,
+    );
   });
 
   test('counts how many times the game was started over', () => {

@@ -47,6 +47,26 @@ const DEAD_END: Board = {
   waste: [],
 };
 
+/** One card left, face up: the king of clubs. */
+const FINISHABLE: Board = {
+  columns: [
+    { faceDown: [], faceUp: ['K-clubs'] },
+    ...Array.from({ length: 6 }, () => ({ faceDown: [], faceUp: [] })),
+  ],
+  foundations: {
+    [Suit.Spades]: completeSuit(Suit.Spades),
+    [Suit.Hearts]: completeSuit(Suit.Hearts),
+    [Suit.Diamonds]: completeSuit(Suit.Diamonds),
+    [Suit.Clubs]: completeSuit(Suit.Clubs).slice(0, -1),
+  },
+  waste: [],
+};
+
+/** A game that can be finished at once, with every card face up and none left to draw. */
+export function createFinishableGame(): SolitaireKlondikePrimitives {
+  return build(FINISHABLE, {});
+}
+
 /** A game where every move is possible but recycling the waste, as it has cards in the stock. */
 export function createGame(
   changes: Partial<SolitaireKlondikePrimitives> = {},

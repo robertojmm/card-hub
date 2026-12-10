@@ -9,6 +9,7 @@ import {
   ApiError,
   abandonGame,
   drawFromStock,
+  finishGame,
   getGame,
   type Mode,
   moveCards,
@@ -17,6 +18,7 @@ import {
   startGame,
 } from './api';
 import { applyMove } from './apply-move';
+import { finishingMoves } from './finishing';
 import type { DrawCount, Game, Move } from './types';
 
 const gameKey = (mode: Mode) => ['solitaire-klondike', mode];
@@ -27,6 +29,7 @@ type Action =
   | { type: 'start'; drawCount: DrawCount }
   | { type: 'abandon' }
   | { type: 'restart' }
+  | { type: 'finish' }
   | { type: 'draw' }
   | { type: 'recycle' }
   | { type: 'move'; move: Move };
@@ -57,10 +60,21 @@ export function useGame() {
       if (previous && action.type === 'move') {
         queryClient.setQueryData(key, applyMove(previous, action.move));
       }
+      // The cards go up one by one while the API answers, as it will.
+      if (previous && action.type === 'finish') {
+        return {
+          previous,
+          finishing: playOut(previous, finishingMoves(previous), game =>
+            queryClient.setQueryData(key, game),
+          ),
+        };
+      }
 
       return { previous };
     },
-    onSuccess: (game, action, context) => {
+    onSuccess: async (game, action, context) => {
+      await context?.finishing?.done;
+
       if (action.type === 'start' || action.type === 'restart') {
         setJustDealt(dealKeyOf(game));
       }
@@ -74,6 +88,8 @@ export function useGame() {
       queryClient.setQueryData(key, game.status === 'abandoned' ? null : game);
     },
     onError: (error, _action, context) => {
+      context?.finishing?.cancel();
+
       if (getReason(error) === 'illegalMove') {
         playSound('refuse');
       }
@@ -113,6 +129,7 @@ export function useGame() {
     start: (drawCount: DrawCount) => act({ type: 'start', drawCount }),
     abandon: () => act({ type: 'abandon' }),
     restart: () => act({ type: 'restart' }),
+    finish: () => act({ type: 'finish' }),
     draw: () => act({ type: 'draw' }),
     recycle: () => act({ type: 'recycle' }),
     move: (move: Move) => act({ type: 'move', move }),
@@ -127,6 +144,8 @@ function perform(mode: Mode, action: Action): Promise<Game> {
       return abandonGame(mode);
     case 'restart':
       return restartGame(mode);
+    case 'finish':
+      return finishGame(mode);
     case 'draw':
       return drawFromStock(mode);
     case 'recycle':
@@ -148,6 +167,7 @@ function soundOf(action: Action): SoundEffect | undefined {
     case 'move':
       return action.move.to.type === 'foundation' ? 'foundation' : 'place';
     case 'abandon':
+    case 'finish':
       return undefined;
   }
 }
@@ -170,4 +190,38 @@ function getReason(error: Error): ErrorReason {
 /** Which deal a game shows: starting over deals again. */
 export function dealKeyOf(game: Game): string {
   return `${game.id}:${game.restarts}`;
+}
+
+/** Between one card going up and the next, when finishing. */
+const FINISHING_STEP = 110;
+/** For the last card to land. */
+const FINISHING_LANDING = 260;
+const FOUNDATION_POINTS = 10;
+
+/** Shows the moves one after another, each sounding and scoring as the player's would. */
+function playOut(game: Game, moves: Move[], show: (game: Game) => void) {
+  const timeouts: number[] = [];
+  let current = game;
+  const done = new Promise<void>(resolve => {
+    moves.forEach((move, index) => {
+      timeouts.push(
+        window.setTimeout(() => {
+          current = { ...applyMove(current, move), score: current.score + FOUNDATION_POINTS };
+          show(current);
+          playSound('foundation');
+        }, index * FINISHING_STEP),
+      );
+    });
+    timeouts.push(
+      window.setTimeout(
+        resolve,
+        Math.max(0, moves.length - 1) * FINISHING_STEP + FINISHING_LANDING,
+      ),
+    );
+  });
+
+  return {
+    done,
+    cancel: () => timeouts.forEach(clearTimeout),
+  };
 }

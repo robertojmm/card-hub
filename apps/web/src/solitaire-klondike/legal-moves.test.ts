@@ -16,6 +16,7 @@ function gameWith(columns: Game['columns'], legalMoves: Move[]): Game {
     status: 'in-progress',
     isDeadEnd: false,
     canRestart: false,
+    canFinish: false,
     restarts: 0,
     score: 0,
     drawCount: 1,

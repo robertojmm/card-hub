@@ -12,6 +12,7 @@ import { GetGameInProgressQuery } from '../queries';
 import { createContext } from '../test-support/fakes';
 import {
   createDeadEndGame,
+  createFinishableGame,
   createGame,
   createRecyclableGame,
   NOW,
@@ -21,6 +22,7 @@ import {
 import {
   AbandonGameUseCase,
   DrawFromStockUseCase,
+  FinishGameUseCase,
   MoveColumnToColumnUseCase,
   MoveColumnToFoundationUseCase,
   MoveFoundationToColumnUseCase,
@@ -59,6 +61,15 @@ describe('Game actions', () => {
     assert.equal(view.stockCount, game.waste.length);
     assert.equal(view.waste.length, 0);
     assert.deepEqual(eventPublisher.types, ['waste-recycled']);
+  });
+
+  test('finishes the game, winning it', async () => {
+    const { dependencies, eventPublisher, input } = setUp(createFinishableGame());
+
+    const view = await new FinishGameUseCase(...dependencies).execute(input);
+
+    assert.equal(view.status, 'won');
+    assert.deepEqual(eventPublisher.types, ['cards-moved', 'game-won']);
   });
 
   test('moves from the waste to a column', async () => {

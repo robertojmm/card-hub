@@ -85,6 +85,8 @@ export const en: Translations = {
     restarts_other: 'Played again {{count}} times',
     card: 'card',
     hint: 'Hint',
+    finish: 'Finish',
+    finishDetail: 'Send every card up to the foundations',
     abandon: 'Abandon',
     abandonTitle: 'Abandon the game?',
     abandonWarning: 'It will count as abandoned in your stats.',

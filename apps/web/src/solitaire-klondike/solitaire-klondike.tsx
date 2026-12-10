@@ -14,6 +14,7 @@ import { prefersReducedMotion } from './components/card-animations';
 import { Celebration } from './components/celebration';
 import { Dialog } from './components/dialog';
 import { DrawCountPicker } from './components/draw-count-picker';
+import { FinishButton } from './components/finish-button';
 import { GameClock } from './components/game-clock';
 import { HintButton } from './components/hint-button';
 import { Score } from './components/score';
@@ -36,6 +37,7 @@ export default function SolitaireKlondike() {
     start,
     abandon,
     restart,
+    finish,
     draw,
     recycle,
     move,
@@ -179,7 +181,12 @@ export default function SolitaireKlondike() {
             />
           </PerformanceOverlay>
 
-          {game.status === 'in-progress' && <HintButton game={game} isBusy={isBusy} />}
+          {game.status === 'in-progress' &&
+            (game.canFinish ? (
+              <FinishButton isBusy={isBusy} onFinish={finish} />
+            ) : (
+              <HintButton game={game} isBusy={isBusy} />
+            ))}
 
           <Dialog isOpen={isChoosingNewGame} onClose={() => setIsChoosingNewGame(false)}>
             <h2 className="font-display text-3xl">{t('solitaireKlondike.newGame')}</h2>

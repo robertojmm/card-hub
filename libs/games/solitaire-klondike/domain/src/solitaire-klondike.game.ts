@@ -235,6 +235,39 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
     return this.seed != null && this.isDeadEnd();
   }
 
+  /**
+   * Whether {@link finish} is allowed: with nothing left in the stock or the waste, nor face down,
+   * the game is won by just moving the cards up.
+   */
+  canFinish(): boolean {
+    return (
+      this.status === 'in-progress' &&
+      this.stock.isEmpty() &&
+      this.waste.isEmpty() &&
+      this.columns.every(column => column.getCards().length === column.faceUpCount)
+    );
+  }
+
+  /**
+   * Sends every card left to its foundation, one move at a time, each scoring as usual: always
+   * the lowest card that fits, and of those, the leftmost. The lowest card left always fits, since
+   * the columns descend.
+   */
+  finish(now: Date): void {
+    this.assertInProgress();
+    this.assertAlreadyStarted(now);
+
+    if (!this.canFinish()) {
+      throw new IllegalMoveException(
+        'The game can only be finished with the stock and the waste empty, and no card face down',
+      );
+    }
+
+    while (this.status === 'in-progress') {
+      this.moveColumnToFoundation(this.nextToFinish(), now);
+    }
+  }
+
   /** In progress, but impossible to win whatever the player does. */
   isDeadEnd(): boolean {
     return this.status === 'in-progress' && new DeadEndDetector(this.toPrimitives()).isDeadEnd();
@@ -519,6 +552,29 @@ export class SolitaireKlondike extends CardGame<SolitaireKlondikeDomainEvent> {
     }
 
     return movable;
+  }
+
+  /** The column whose top card goes up next when finishing. See {@link finish}. */
+  private nextToFinish(): number {
+    let best: { index: number; height: number } | undefined;
+
+    this.columns.forEach((column, index) => {
+      const [top] = column.faceUpCount > 0 ? column.peek(1) : [];
+      const foundation = top && this.getFoundation(top.suit);
+
+      if (foundation?.canPlace(top)) {
+        const height = foundation.getCards().length;
+        if (!best || height < best.height) {
+          best = { index, height };
+        }
+      }
+    });
+
+    if (!best) {
+      throw new DomainException('No card can go up to the foundations');
+    }
+
+    return best.index;
   }
 
   private peekWaste(): Card {

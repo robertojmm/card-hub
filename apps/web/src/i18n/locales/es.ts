@@ -82,6 +82,8 @@ export const es = {
     restarts_other: 'Repetida {{count}} veces',
     card: 'carta',
     hint: 'Pista',
+    finish: 'Terminar',
+    finishDetail: 'Subir todas las cartas a las bases',
     abandon: 'Abandonar',
     abandonTitle: '¿Abandonar la partida?',
     abandonWarning: 'Contará como abandonada en tus estadísticas.',

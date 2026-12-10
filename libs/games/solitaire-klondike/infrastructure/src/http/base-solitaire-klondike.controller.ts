@@ -8,6 +8,7 @@ import { SchemaValidationPipe } from '@card-hub/schema-validation-pipe';
 import {
   AbandonGameUseCase,
   DrawFromStockUseCase,
+  FinishGameUseCase,
   GetGameInProgressQuery,
   MoveColumnToColumnUseCase,
   MoveColumnToFoundationUseCase,
@@ -55,6 +56,8 @@ export abstract class BaseSolitaireKlondikeController {
     private readonly moveFoundationToColumn: MoveFoundationToColumnUseCase,
     @Inject(RestartGameUseCase)
     private readonly restartGame: RestartGameUseCase,
+    @Inject(FinishGameUseCase)
+    private readonly finishGame: FinishGameUseCase,
   ) {}
 
   @Get()
@@ -98,6 +101,17 @@ export abstract class BaseSolitaireKlondikeController {
   @ApiOkResponse(GAME_RESPONSE)
   restart(@CurrentUser() player: Player): Promise<GameResponse> {
     return this.restartGame.execute({ playerId: player.id });
+  }
+
+  @Post('finish')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Sends every card left to the foundations, winning the game',
+    description: 'Only once no card is face down, and the stock and the waste are empty',
+  })
+  @ApiOkResponse(GAME_RESPONSE)
+  finish(@CurrentUser() player: Player): Promise<GameResponse> {
+    return this.finishGame.execute({ playerId: player.id });
   }
 
   @Post('draw')

@@ -93,7 +93,7 @@ describe('Solitaire Klondike API', () => {
 
     assert.equal(response.status, 404);
     assert.equal(response.body.error, 'NotFoundException');
-    for (const path of ['/abandon', '/draw', '/recycle', '/restart']) {
+    for (const path of ['/abandon', '/draw', '/recycle', '/restart', '/finish']) {
       assert.equal((await another('POST', path)).status, 404, path);
     }
   });
@@ -105,6 +105,7 @@ describe('Solitaire Klondike API', () => {
     assert.equal(started.body.drawCount, 1);
     assert.equal(started.body.restarts, 0);
     assert.equal(started.body.canRestart, false);
+    assert.equal(started.body.canFinish, false);
     assert.ok(!('seed' in started.body));
 
     const drawn = await admin('POST', '/draw');
@@ -212,6 +213,7 @@ describe('Solitaire Klondike API', () => {
       assert.deepEqual((await guest('GET')).body, drawn.body);
 
       assert.equal((await guest('POST', '/recycle')).status, 422);
+      assert.equal((await guest('POST', '/finish')).status, 422);
       assert.equal((await guest('POST', '/move')).status, 400);
       assert.deepEqual((await guest('GET')).body, drawn.body);
 

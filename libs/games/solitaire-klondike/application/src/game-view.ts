@@ -34,6 +34,8 @@ export interface GameView {
   isDeadEnd: boolean;
   /** Whether the same cards can be dealt again: only at a dead end. */
   canRestart: boolean;
+  /** Whether the cards left can be sent up at once: none face down, nor left to draw. */
+  canFinish: boolean;
   /** How many times the game has been started over. */
   restarts: number;
   score: number;
@@ -60,6 +62,7 @@ export function toGameView(game: SolitaireKlondike): GameView {
     isDeadEnd,
     // As game.canRestart(), without working out the dead end twice.
     canRestart: isDeadEnd && primitives.seed != null,
+    canFinish: game.canFinish(),
     restarts: game.restarts,
     score: primitives.score,
     drawCount: primitives.drawCount,
