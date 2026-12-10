@@ -1,5 +1,6 @@
-import { GetSchema, Schema } from '@card-hub/schema';
 import { Type } from '@sinclair/typebox';
+
+import { GetSchema, Schema } from '@card-hub/schema';
 
 const WellKnownSchemas = {
   NonEmptyString: Type.String({ minLength: 1 }),

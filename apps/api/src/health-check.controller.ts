@@ -80,7 +80,7 @@ export class HealthCheckController {
     try {
       const r = await fetch('https://www.google.com', { method: 'HEAD' });
       return r.ok ? ind.up() : ind.down({ httpStatus: r.status });
-    } catch (error) {
+    } catch {
       return ind.down({ message: 'sin red' });
     }
   }
@@ -90,7 +90,7 @@ export class HealthCheckController {
     try {
       await sql`select 1`.execute(this.database);
       return ind.up();
-    } catch (error) {
+    } catch {
       return ind.down({ message: 'DB unreachable' });
     }
   }

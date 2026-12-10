@@ -1,5 +1,6 @@
-import { Nullish } from '@card-hub/custom-types';
 import { ColumnType } from 'kysely';
+
+import { Nullish } from '@card-hub/custom-types';
 
 export interface InviteTable {
   invite: InviteTuple;

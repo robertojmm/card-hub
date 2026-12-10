@@ -1,7 +1,8 @@
 import { inspect } from 'node:util';
-import { UnknownAny } from '@card-hub/custom-types';
 import { type Kysely } from 'kysely';
 import { Migrator } from 'kysely/migration';
+
+import { UnknownAny } from '@card-hub/custom-types';
 
 import { MIGRATIONS } from './migrations';
 

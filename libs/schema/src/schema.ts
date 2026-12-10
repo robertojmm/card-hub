@@ -1,6 +1,7 @@
-import type { UnknownAny } from '@card-hub/custom-types';
 import { Static, type TSchema, Type } from '@sinclair/typebox';
 import { TypeCheck, TypeCompiler } from '@sinclair/typebox/compiler';
+
+import type { UnknownAny } from '@card-hub/custom-types';
 
 export class Schema<T extends TSchema> {
   private compiled: TypeCheck<T>;
