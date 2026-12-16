@@ -46,7 +46,7 @@ export default function LeaderboardPage() {
         ))}
       </fieldset>
 
-      <Panel>
+      <Panel className="max-sm:p-4">
         {leaderboard.isPending && <p aria-busy="true">{t('solitaireKlondike.loading')}</p>}
 
         {leaderboard.isError && (
@@ -67,13 +67,22 @@ export default function LeaderboardPage() {
         )}
 
         {leaderboard.data && leaderboard.data.length > 0 && (
-          <table className="w-full text-left">
-            <thead className="text-cream/60 text-sm">
+          <table className="w-full text-left max-sm:text-sm">
+            <thead className="text-cream/60 text-xs sm:text-sm">
               <tr>
-                <th className="py-2 pr-4 font-normal">{t('leaderboard.position')}</th>
-                <th className="py-2 pr-4 font-normal">{t('leaderboard.player')}</th>
-                <th className="py-2 pr-4 text-right font-normal">{t('leaderboard.score')}</th>
-                <th className="py-2 pr-4 text-right font-normal">{t('leaderboard.undos')}</th>
+                <th className="py-2 pr-2 font-normal sm:pr-4">
+                  <span className="max-sm:sr-only">{t('leaderboard.position')}</span>
+                </th>
+                <th className="py-2 pr-2 font-normal sm:pr-4">{t('leaderboard.player')}</th>
+                <th className="py-2 pr-2 text-right font-normal sm:pr-4">
+                  {t('leaderboard.score')}
+                </th>
+                <th className="py-2 pr-2 text-right font-normal sm:pr-4">
+                  {t('leaderboard.totalScore')}
+                </th>
+                <th className="py-2 text-right font-normal sm:pr-4">
+                  <span className="max-sm:sr-only">{t('leaderboard.undos')}</span>
+                </th>
                 <th className="py-2 text-right font-normal max-sm:hidden">
                   {t('leaderboard.date')}
                 </th>
@@ -88,17 +97,20 @@ export default function LeaderboardPage() {
                     key={entry.playerName}
                     className={`border-cream/10 border-t ${isMine ? 'font-semibold text-gold' : ''}`}
                   >
-                    <td className="py-2 pr-4 tabular-nums">{entry.position}</td>
-                    <td className="max-w-40 truncate py-2 pr-4">
+                    <td className="py-2 pr-2 tabular-nums sm:pr-4">{entry.position}</td>
+                    <td className="max-w-28 truncate py-2 pr-2 sm:max-w-40 sm:pr-4">
                       {entry.playerName} {isMine && t('leaderboard.you')}
                     </td>
-                    <td className="py-2 pr-4 text-right tabular-nums">
+                    <td className="py-2 pr-2 text-right tabular-nums sm:pr-4">
                       <RestartsMark restarts={entry.restarts} />
                       {entry.score}
                     </td>
+                    <td className="py-2 pr-2 text-right tabular-nums sm:pr-4">
+                      {entry.totalScore}
+                    </td>
                     <td
                       title={t('solitaireKlondike.undos', { count: entry.undos })}
-                      className={`py-2 pr-4 text-right tabular-nums ${entry.undos === 0 ? 'text-cream/40' : ''}`}
+                      className={`whitespace-nowrap py-2 text-right tabular-nums sm:pr-4 ${entry.undos === 0 ? 'text-cream/40' : ''}`}
                     >
                       ↶ {entry.undos}
                     </td>

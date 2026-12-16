@@ -10,6 +10,7 @@ const win = (playerName: string, score: number, restarts = 0, undos = 0): BestWi
   restarts,
   undos,
   wonAt: '2026-01-01T10:05:00.000Z',
+  totalScore: score,
 });
 
 describe('GetLeaderboard', () => {

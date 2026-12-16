@@ -93,6 +93,10 @@ export class KyselySolitaireKlondikeReadModel extends SolitaireKlondikeReadModel
         'gameSession.restarts',
         'gameSession.undos',
         'gameSession.finishedAt',
+        // Added up before only the best game of each player is kept.
+        sql<string>`sum(${sql.ref('gameSession.score')}) over (partition by ${sql.ref('gameSession.playerId')})`.as(
+          'totalScore',
+        ),
       ])
       .where('gameSession.gameId', '=', GAME_ID)
       .where('gameSession.mode', '=', toMode(drawCount))
@@ -120,6 +124,7 @@ export class KyselySolitaireKlondikeReadModel extends SolitaireKlondikeReadModel
       restarts: row.restarts,
       undos: row.undos,
       wonAt: (row.finishedAt as Date).toISOString(),
+      totalScore: Number(row.totalScore),
     }));
   }
 }

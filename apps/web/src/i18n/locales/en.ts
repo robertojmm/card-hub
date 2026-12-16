@@ -131,10 +131,12 @@ export const en: Translations = {
   },
   leaderboard: {
     title: 'Leaderboard',
-    detail: 'The best won game of each player.',
+    detail:
+      'Ranked by the best won game of each player. The total adds up every game they have won.',
     position: 'Rank',
     player: 'Player',
-    score: 'Score',
+    score: 'Best game',
+    totalScore: 'Total',
     date: 'Date',
     you: '(you)',
     empty: 'Nobody has won yet. Will you be the first?',

@@ -128,10 +128,12 @@ export const es = {
   },
   leaderboard: {
     title: 'Ranking',
-    detail: 'La mejor partida ganada de cada jugador.',
+    detail:
+      'Ordenado por la mejor partida ganada de cada jugador. El total suma todas las que ha ganado.',
     position: 'Puesto',
     player: 'Jugador',
-    score: 'Puntos',
+    score: 'Mejor partida',
+    totalScore: 'Total',
     date: 'Fecha',
     you: '(tú)',
     empty: 'Aún no ha ganado nadie. ¿Serás el primero?',

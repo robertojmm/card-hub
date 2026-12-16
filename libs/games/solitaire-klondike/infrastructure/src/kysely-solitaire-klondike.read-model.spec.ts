@@ -139,6 +139,9 @@ describe('KyselySolitaireKlondikeReadModel', () => {
     const banned = await createPlayer(db, 'Banned');
     await addGame(ana, { status: 'won', score: 800, drawCount: 3 });
     await addGame(ana, { status: 'won', score: 950, drawCount: 3, startsAfter: 30 });
+    // Neither adds to her total: one was not won, and the other is of another draw count.
+    await addGame(ana, { status: 'abandoned', score: 70, drawCount: 3 });
+    await addGame(ana, { status: 'won', score: 7, drawCount: 1 });
     await addGame(bea, { status: 'won', score: 950, drawCount: 3, startsAfter: 10 });
     await addGame(carla, { status: 'abandoned', score: 2000, drawCount: 3 });
     await addGame(carla, { status: 'won', score: 9000, drawCount: 1 });
@@ -156,6 +159,7 @@ describe('KyselySolitaireKlondikeReadModel', () => {
         restarts: 0,
         undos: 0,
         wonAt: minutesAfterStart(15).toISOString(),
+        totalScore: 950,
       },
       {
         playerName: 'Ana',
@@ -163,6 +167,7 @@ describe('KyselySolitaireKlondikeReadModel', () => {
         restarts: 0,
         undos: 0,
         wonAt: minutesAfterStart(35).toISOString(),
+        totalScore: 1750,
       },
     ]);
     assert.deepEqual(

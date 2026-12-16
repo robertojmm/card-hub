@@ -32,6 +32,8 @@ export interface BestWin {
   /** How many moves were taken back before winning it. */
   undos: number;
   wonAt: string;
+  /** What the player has scored in every won game with the same draw count, this one included. */
+  totalScore: number;
 }
 
 /** What has been played, read straight from where games are kept, with no aggregates involved. */

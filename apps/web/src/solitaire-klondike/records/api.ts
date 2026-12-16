@@ -43,6 +43,8 @@ export interface LeaderboardEntry {
   /** How many moves were taken back before winning it. */
   undos: number;
   wonAt: string;
+  /** The points of every game won with this draw count, added up. */
+  totalScore: number;
 }
 
 export function useStats() {
