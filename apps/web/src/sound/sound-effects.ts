@@ -8,7 +8,77 @@ import { soundSetting } from '../settings';
 export type SoundEffect = 'place' | 'deal' | 'flip' | 'foundation' | 'refuse' | 'shuffle' | 'win';
 
 const VOLUME = 0.5;
-const NOTES = { C5: 523.25, E5: 659.25, G5: 783.99, C6: 1046.5 };
+const NOTES = {
+  C4: 261.63,
+  E4: 329.63,
+  F4: 349.23,
+  G4: 392,
+  A4: 440,
+  B4: 493.88,
+  C5: 523.25,
+  D5: 587.33,
+  E5: 659.25,
+  F5: 698.46,
+  G5: 783.99,
+  A5: 880,
+  B5: 987.77,
+  C6: 1046.5,
+  E6: 1318.51,
+  G6: 1567.98,
+  C7: 2093,
+};
+
+type Note = keyof typeof NOTES;
+
+/** In seconds: the whole fanfare lasts about as long as the cards take to leap away. */
+const BEAT = 0.16;
+/** Each note with the beat it starts on and how many it lasts. */
+const FANFARE: { volume: number; notes: [Note, number, number][] }[] = [
+  {
+    // The tune, climbing up to the last note.
+    volume: 0.16,
+    notes: [
+      ['G4', 0, 1.5],
+      ['C5', 1, 1.5],
+      ['E5', 2, 1.5],
+      ['G5', 3, 4],
+      ['E5', 6, 1.5],
+      ['F5', 7, 1.5],
+      ['A5', 8, 4],
+      ['G5', 11, 1.5],
+      ['A5', 12, 1.5],
+      ['B5', 13, 1.5],
+      ['C6', 14, 9],
+    ],
+  },
+  {
+    // The chords under it.
+    volume: 0.07,
+    notes: [
+      ['C4', 3, 5],
+      ['E4', 3, 5],
+      ['G4', 3, 5],
+      ['F4', 8, 4],
+      ['A4', 8, 4],
+      ['C5', 8, 4],
+      ['G4', 11, 4],
+      ['B4', 11, 4],
+      ['D5', 11, 4],
+      ['C4', 14, 9],
+      ['G4', 14, 9],
+      ['E5', 14, 9],
+    ],
+  },
+  {
+    // A sparkle to end with.
+    volume: 0.05,
+    notes: [
+      ['E6', 15, 3],
+      ['G6', 16, 3],
+      ['C7', 17, 5],
+    ],
+  },
+];
 
 let context: AudioContext | undefined;
 let noise: AudioBuffer | undefined;
@@ -53,9 +123,11 @@ export function playSound(effect: SoundEffect): void {
       }
       break;
     case 'win':
-      [NOTES.C5, NOTES.E5, NOTES.G5, NOTES.C6].forEach((frequency, index) => {
-        tone(audio, now + index * 0.12, frequency, index === 3 ? 0.6 : 0.2, 0.15);
-      });
+      for (const { volume, notes } of FANFARE) {
+        for (const [note, start, beats] of notes) {
+          tone(audio, now + start * BEAT, NOTES[note], beats * BEAT, volume);
+        }
+      }
       break;
   }
 }
